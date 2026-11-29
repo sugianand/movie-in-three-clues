@@ -148,6 +148,8 @@ Every skip now opens a confirmation that states the exact points being given up 
 
 Daily Premiere rejects exact normalized repeat titles before they can spend another clue. Case, punctuation and accents do not bypass the guard; different sequels and genuinely different titles remain valid guesses. The UI identifies the repeat before submission, while the server enforces the same rule across reloads and tabs without changing marks, points or history.
 
+The reset countdown is anchored to server time and advances with a monotonic browser clock, so incorrect device time or a later wall-clock adjustment cannot end today’s puzzle early or delay tomorrow’s. At midnight UTC, a visible Daily Premiere opens the new puzzle once automatically; hidden tabs wait until they return, and older backends without server time keep their compatible fallback.
+
 A random browser pass in localStorage identifies a D1 profile stored under the `daily:` namespace in the existing rooms table. Progress survives reloads; atomic version checks prevent retries and simultaneous tabs from consuming multiple guesses. Completed attempts cannot be replayed on the same pass. Stats include played, win percentage, consecutive winning days, best streak, total points, and seven recent results. Share results omit the title and clues. These are casual browser stats, not identity-verified rankings; clearing browser data creates a fresh pass and stats do not transfer between devices.
 
 The streak card keeps yesterday’s valid run visible before today is played and now explains exactly what today means: extend an active streak, start a new one, confirm a secured result, or begin fresh tomorrow after a miss.

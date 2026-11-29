@@ -1,6 +1,8 @@
 'use client';
 import {isRepeatedDailyGuess,dailyRepeatMessage} from '@/lib/daily-repeat';
 import {dailySkipConfirmation} from '@/lib/daily-skip';
+import {createDailyClock} from '@/lib/daily-clock';
+import {shouldAutoOpenDaily} from '@/lib/daily-rollover';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {useEffect,useRef,useState} from 'react';
 import {CalendarDays,Flame,Share2,Trophy,Lock,LoaderCircle,Ticket} from 'lucide-react';
@@ -15,6 +17,7 @@ const passKey='three-clues-daily-pass';
 function resultText(d:DailyView,received:DailyChallenge|null){const marks=d.marks.map(m=>m==='hit'?'🟪':m==='skip'?'⬜':'⬛').join(''),challenge=d.score?`Match or beat my ${d.score} points.`:'Can you solve today’s movie?',reply=received?dailyChallengeReply(received.target,d.score,received.date,d.date):'';return [`Three Clues · Daily Premiere #${d.number}`,`${d.date} · ${d.score}/300 points`,marks,...(reply?[reply]:[]),challenge,dailyChallengeLink(window.location.origin,d.score,d.date)].join('\n');}
 export function DailyPremiere({onBack}:{onBack:()=>void}){
  const [data,setData]=useState<DailyView|null>(null),[guess,setGuess]=useState(''),[revealOpen,setRevealOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[storageWarning,setStorageWarning]=useState(''),[shareFallback,setShareFallback]=useState(''),[now,setNow]=useState(Date.now()),[challengeLink,setChallengeLink]=useState<DailyChallenge|null>(null);
+ const clock=useRef<((elapsedNow:number)=>number)|null>(null),rolloverDate=useRef('');
  const token=useRef(''),lock=useRef(false),latest=useRef<DailyView|null>(null),alive=useRef(true),field=useRef<HTMLInputElement>(null);
  async function request(action='state'){
   if(action==='guess'&&isRepeatedDailyGuess(guess,latest.current?.guesses)){setError(dailyRepeatMessage);return;}
@@ -24,11 +27,14 @@ export function DailyPremiere({onBack}:{onBack:()=>void}){
    const next=await dailyRequest({action,token:token.current,date:previous?.date,version:previous?.version,guess});if(!alive.current)return;
    let restored='';
    if(!previous)try{restored=readDailyDraft(sessionStorage.getItem(dailyDraftKey(token.current)),next);}catch{}
+   const elapsedAt=performance.now();clock.current=createDailyClock(next.serverNow,Date.now(),elapsedAt);setNow(clock.current(elapsedAt));
+   const dateChanged=!!previous&&next.date!==previous.date;
    latest.current=next;setData(next);
    // A background refresh must not erase typing; changed progress invalidates the draft.
    setGuess(value=>sameDailyProgress(previous,next)?value:restored);
    if(!sameDailyProgress(previous,next))setRevealOpen(false);
-   setNotice(action==='guess'?(next.date!==previous?.date?'A new Daily Premiere has arrived.':next.done?(next.score?'You got it! Your result is saved.':'That’s a wrap. Tomorrow is another movie.'):next.stage>previous!.stage?'Not quite. Here’s your next clue.':'Your progress is up to date.'):action==='skip'?(next.done?'Movie revealed. Your result is saved.':'Next clue revealed.'):restored?'Your unfinished guess is back. Review it, then tap Guess.':'');
+   if(dateChanged)setShareFallback('');
+   setNotice(dateChanged?'Today’s new Daily Premiere is ready.':action==='guess'?(next.done?(next.score?'You got it! Your result is saved.':'That’s a wrap. Tomorrow is another movie.'):next.stage>previous!.stage?'Not quite. Here’s your next clue.':'Your progress is up to date.'):action==='skip'?(next.done?'Movie revealed. Your result is saved.':'Next clue revealed.'):restored?'Your unfinished guess is back. Review it, then tap Guess.':'');
   }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Connection lost. Please try again.');}
   finally{lock.current=false;if(alive.current){setBusy(false);if(action!=='state')setTimeout(()=>field.current?.focus(),0);}}
  }
@@ -37,10 +43,14 @@ export function DailyPremiere({onBack}:{onBack:()=>void}){
   setChallengeLink(dailyChallengeFromSearch(window.location.search));
   try{const saved=localStorage.getItem(passKey);token.current=saved&&/^[0-9a-f-]{36}$/i.test(saved)?saved:crypto.randomUUID();localStorage.setItem(passKey,token.current);}
   catch{token.current||=crypto.randomUUID();setStorageWarning('Browser storage is blocked. Your progress lasts while this screen stays open.');}
-  void request();const timer=setInterval(()=>setNow(Date.now()),1000);
+  void request();const timer=setInterval(()=>{if(clock.current)setNow(clock.current(performance.now()));},1000);
   const sync=()=>{if(document.visibilityState==='visible')void request();};document.addEventListener('visibilitychange',sync);
   return()=>{alive.current=false;clearInterval(timer);document.removeEventListener('visibilitychange',sync);};
  },[]);
+ useEffect(()=>{
+  if(!data||!shouldAutoOpenDaily(data.date,data.nextAt,now,rolloverDate.current,document.visibilityState==='visible'))return;
+  rolloverDate.current=data.date;void request();
+ },[data,now]);
  useEffect(()=>{
   if(!data||!token.current)return;
   try{const key=dailyDraftKey(token.current),draft=writeDailyDraft(data,guess);if(draft)sessionStorage.setItem(key,draft);else sessionStorage.removeItem(key);}catch{}
