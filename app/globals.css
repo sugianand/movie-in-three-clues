@@ -431,3 +431,8 @@ main>header .header-actions{gap:18px}
    the gap so each copy of the set is exactly half the reel and the loop stays seamless. */
 .cinema-backdrop-reel{--wall-gap:10px;gap:var(--wall-gap);padding:var(--wall-gap) var(--wall-gap) var(--wall-gap) 0;box-sizing:border-box;grid-auto-columns:calc((100vh - var(--wall-gap) * 4) / 3 * 2 / 3)}
 .cinema-backdrop-reel img{border-radius:14px;box-shadow:0 10px 30px #0008,inset 0 0 0 1px #ffffff14;outline:1px solid #ffffff12;outline-offset:-1px}
+/* Screen-reader-only text. Defined here because the utility class is not always generated in the Vercel build. */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+/* Off the home page (room setup, Daily Premiere, games) the poster wall steps back so forms stay readable. */
+main:not(:has(.tc-landing)) .cinema-backdrop .cinema-backdrop-shade{background:linear-gradient(180deg,rgba(9,11,15,.78),rgba(9,11,15,.86))}
+main:not(:has(.tc-landing)) .cinema-backdrop-reel{filter:saturate(.7) brightness(.7)}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./home.css";
+import "./rooms.css";
+import "./daily.css";
 
 export const metadata: Metadata = {
   title: "Movie in Three Clues",
