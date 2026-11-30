@@ -1,1 +1,98 @@
 /* Daily Premiere screen styles (poster-style look shared with the home page). */
+.daily-area{font-family:var(--tc-font)}
+.daily-area h1,.daily-area h2{font-family:var(--tc-display);font-weight:400}
+
+/* Header sits on posters: white text, soft shadow */
+.daily-area .daily-nav .text-button{color:#fff;font-size:15px;font-weight:600;padding:10px 16px;min-height:44px;border:1px solid #ffffff59;border-radius:999px;background:rgba(10,12,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-decoration:none;text-shadow:0 1px 6px #000}
+.daily-area .daily-nav .text-button:hover{background:rgba(255,255,255,.14);border-color:#fffc}
+.daily-area .daily-badge{font-size:13px;font-weight:700;letter-spacing:.1em;color:#fff;padding:9px 16px;border-radius:999px;background:rgba(65,105,255,.85);border:1px solid #8aa2ff;text-shadow:0 1px 4px #0008;box-shadow:0 4px 20px #0006}
+.daily-area .daily-heading .eyebrow{color:#fff;font-size:13px;letter-spacing:.16em;text-shadow:0 1px 4px #000,0 2px 16px #000}
+.daily-area .daily-heading h1{font-family:var(--tc-display);font-weight:400;font-size:clamp(64px,8vw,104px);letter-spacing:.03em;line-height:.95;color:#fff;margin:6px 0 0;text-shadow:0 4px 30px #000,0 0 4px #0009}
+.daily-area .daily-heading h1 em{color:#6f8cff;text-shadow:0 4px 30px #000,0 0 4px #0009}
+.daily-area .daily-heading>p{flex:0 0 auto;white-space:nowrap;color:#fff;font-size:18px;font-weight:500;line-height:1.55;text-shadow:0 1px 3px #000,0 2px 18px #000;text-align:right}
+
+/* Glass panels */
+.daily-area .daily-screen,.daily-area .daily-stats,.daily-area .daily-history,.daily-area .daily-party{background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);border-radius:20px;box-shadow:0 20px 60px #0006}
+.daily-area .daily-screen{padding:36px}
+.daily-area .daily-stats,.daily-area .daily-history,.daily-area .daily-party{padding:28px}
+.daily-area .eyebrow{font-family:var(--tc-font);font-size:12px;font-weight:700;letter-spacing:.14em;color:#c9cfdb}
+.daily-area .daily-topline{border-bottom:1px solid rgba(255,255,255,.10);color:#d5d9e2}
+.daily-area .daily-topline .eyebrow{color:#7f98ff}
+.daily-area .daily-question{font-size:clamp(40px,5vw,56px);letter-spacing:.03em;line-height:1;margin:0 0 12px;color:#fff}
+.daily-area .daily-instructions{font-size:16px;color:#d5d9e2;line-height:1.6;margin:0}
+
+/* Clues */
+.daily-area .daily-screen .clues{gap:12px;margin:26px 0}
+.daily-area .clue{align-items:flex-start;gap:20px;padding:18px 22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:16px;box-shadow:none}
+.daily-area .clue-num{font-family:var(--tc-display);font-weight:400;font-size:40px;letter-spacing:.03em;line-height:1;min-width:44px;color:#e7eaf1}
+.daily-area .clue-points{font-size:12px;font-weight:700;letter-spacing:.12em;color:#c9cfdb}
+.daily-area .daily-screen .clue p{font-size:17px;line-height:1.55;margin:6px 0 0;color:#fff}
+.daily-area .clue.active{border-color:var(--brand-accent);background:linear-gradient(110deg,rgba(65,105,255,.18),rgba(65,105,255,.06));box-shadow:0 0 0 1px rgba(65,105,255,.35),0 8px 30px rgba(65,105,255,.15)}
+.daily-area .clue.active .clue-num,.daily-area .clue.active .clue-points{color:#8ea5ff}
+.daily-area .clue.locked{background:rgba(255,255,255,.015);border-color:rgba(255,255,255,.06)}
+.daily-area .clue.locked .clue-num,.daily-area .clue.locked .clue-points{color:#8b93a3}
+.daily-area .clue.locked p{color:#9aa2b1;font-size:15px}
+.daily-area .daily-attempt,.daily-area .clue .daily-attempt{font-size:14px}
+
+/* Guess row */
+.daily-area .daily-screen label{font-size:14px;font-weight:600;color:#e7eaf1;margin:0 0 10px}
+.daily-area .daily-screen .guess-row{display:flex;gap:12px;align-items:stretch;margin-top:0}
+.daily-area .daily-screen .guess-row>*:first-child{flex:1;min-width:0}
+.daily-area .daily-screen .guess-row input{height:54px;min-height:54px;padding:0 18px;font-size:16px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#fff}
+.daily-area .daily-screen .guess-row input:focus{border-color:var(--brand-accent);box-shadow:0 0 0 3px rgba(65,105,255,.25)}
+.daily-area .daily-screen .guess-row>button,.daily-area .daily-screen .guess-row .primary{flex:0 0 auto;align-self:flex-start;height:54px;min-height:54px;padding:0 30px;margin:0;border-radius:12px;font-size:16px;font-weight:700;background:var(--brand-accent);border:1px solid var(--brand-accent);color:#fff;box-shadow:0 6px 20px rgba(65,105,255,.35)}
+.daily-area .daily-screen .guess-row .primary:hover:not(:disabled){background:#5a7bff;transform:translateY(-1px)}
+.daily-area .daily-screen .guess-row .primary:disabled{opacity:.5;box-shadow:none}
+
+/* Skip / text buttons */
+.daily-area .daily-skip{display:inline-flex;align-items:center;margin-top:18px;padding:10px 4px;min-height:44px;font-size:15px;font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff80}
+.daily-area .daily-skip:hover:not(:disabled){text-decoration-color:#fff}
+.daily-area .daily-feedback{color:#8ea5ff;font-size:15px}
+.daily-area .daily-reset{border-top:1px solid rgba(255,255,255,.10);color:#d5d9e2}
+.daily-area .daily-reset b{color:#fff}
+.daily-area .daily-reset small{color:#aab1bf}
+
+/* Stats */
+.daily-area .daily-streak{padding:18px 0;color:var(--brand-accent);gap:12px}
+.daily-area .daily-streak strong{font-family:var(--tc-display);font-weight:400;font-size:76px;letter-spacing:.03em;line-height:.9;color:#fff}
+.daily-area .daily-streak span{font-size:15px;color:#d5d9e2}
+.daily-area .daily-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:0;padding-top:4px}
+.daily-area .daily-stat-grid>div{padding:16px 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px}
+.daily-area .daily-stat-grid b{font-family:var(--tc-display);font-weight:400;font-size:46px;letter-spacing:.03em;line-height:1;color:#fff}
+.daily-area .daily-stat-grid span{display:block;margin-top:4px;font-size:13px;color:#b9c0cd}
+.daily-area .daily-stats .quiet{color:#aab1bf;font-size:13px}
+.daily-area .daily-history-row{color:#e7eaf1;border-top:1px solid rgba(255,255,255,.06);padding:12px 0 0;margin-top:12px}
+.daily-area .daily-history>p,.daily-area .daily-party>p{color:#d5d9e2;font-size:15px}
+.daily-area .daily-party{border-color:rgba(65,105,255,.35)}
+.daily-area .daily-party h2{font-size:38px;letter-spacing:.03em;line-height:1;color:#fff}
+.daily-area .daily-party .secondary{border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;min-height:48px}
+.daily-area .daily-party .secondary:hover{background:rgba(255,255,255,.12)}
+
+/* Result state */
+.daily-area .daily-result-icon{background:rgba(65,105,255,.2);color:#8ea5ff;border:1px solid rgba(65,105,255,.5)}
+.daily-area .daily-answer{font-size:clamp(48px,6vw,80px);letter-spacing:.03em;line-height:1;color:#fff}
+.daily-area .daily-points{font-family:var(--tc-display);font-weight:400;font-size:96px;letter-spacing:.03em;line-height:1;color:#8ea5ff}
+.daily-area .daily-points span{font-family:var(--tc-font);font-size:16px;letter-spacing:0;color:#d5d9e2}
+.daily-area .daily-marks>span{border-radius:12px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.18);color:#e7eaf1}
+.daily-area .daily-marks .mark-hit{background:var(--brand-accent);border-color:var(--brand-accent);color:#fff}
+.daily-area .daily-recap{color:#e7eaf1}
+.daily-area .daily-recap b{font-family:var(--tc-display);font-weight:400;font-size:24px;color:#8ea5ff}
+.daily-area .daily-share-text{background:rgba(0,0,0,.4);border-radius:12px}
+
+@media(max-width:760px){
+ .daily-area .daily-heading>p{text-align:left;font-size:16px;white-space:normal}
+ .daily-area .daily-nav{flex-wrap:wrap}
+ .daily-area .daily-nav .text-button{white-space:nowrap;font-size:14px}
+ .daily-area .daily-heading h1{overflow-wrap:anywhere}
+ .daily-area .daily-heading h1{font-family:var(--tc-display);font-weight:400;font-size:clamp(56px,16vw,84px)}
+ .daily-area .daily-screen{padding:24px 18px}
+ .daily-area .daily-stats,.daily-area .daily-history,.daily-area .daily-party{padding:22px 18px}
+ .daily-area .daily-badge{font-size:11px;padding:8px 12px}
+ .daily-area .daily-question{font-size:44px}
+ .daily-area .clue{padding:16px;gap:14px}
+ .daily-area .clue-num{font-size:34px;min-width:36px}
+ .daily-area .daily-screen .guess-row{flex-wrap:nowrap}
+ .daily-area .daily-screen .guess-row input{min-width:0}
+ .daily-area .daily-screen .guess-row .primary{padding:0 22px}
+ .daily-area .daily-points{font-size:80px}
+}
