@@ -387,3 +387,4 @@ main .round-countdown p{font-size:16px;color:rgba(255,255,255,.72)}
 }
 main :is(.series-stakes,.series-timeline,.series-honors,.series-defender,.guess-board,.reveal-reactions){width:min(100%,760px);margin-inline:auto}
 main :is(.series-goal,.series-champion){width:min(100%,620px)}
+@media(max-width:650px){main .series-race-list{flex-direction:column;overflow-x:visible}main .series-race-list>div{flex:0 0 auto}main .reaction-choice>b{font-size:13px}}
