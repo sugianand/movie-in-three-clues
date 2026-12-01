@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""End-to-end browser smoke test for Three Clues.
+
+Usage:  python3 tests/e2e/smoke.py
+Env:    E2E_BASE_URL (default https://movie-in-three-clues.vercel.app)
+        E2E_HEADED=1 to watch the browser
+Needs:  pip install playwright && playwright install chromium
+Exits non-zero on any failed check, page error, or same-origin /api/ 5xx.
+"""
+import os
+import sys
+import time
+import traceback
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright, expect
+
+BASE = os.environ.get("E2E_BASE_URL", "https://movie-in-three-clues.vercel.app").rstrip("/")
+ART = Path(__file__).parent / "artifacts"
+ART.mkdir(exist_ok=True)
+T = 20_000  # default element timeout (ms)
+ORIGIN = urlparse(BASE).netloc
+
+problems = []  # page errors / api failures collected from all pages
+results = []   # (name, status, detail)
+
+
+def watch(page, label):
+    page.on("pageerror", lambda e: problems.append(f"[{label}] pageerror: {e}"))
+
+    def on_resp(r):
+        u = urlparse(r.url)
+        if u.netloc == ORIGIN and u.path.startswith("/api/") and r.status >= 500:
+            problems.append(f"[{label}] {r.request.method} {u.path} -> {r.status}")
+
+    page.on("response", on_resp)
+
+
+def new_page(browser, label, width=1280, height=900):
+    ctx = browser.new_context(viewport={"width": width, "height": height})
+    ctx.set_default_timeout(T)
+    page = ctx.new_page()
+    watch(page, label)
+    return ctx, page
+
+
+def shot(page, name):
+    try:
+        page.screenshot(path=str(ART / f"{name}.png"))
+    except Exception:
+        pass
+
+
+def poll(fn, timeout=90, every=1.0, what="condition"):
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            if fn():
+                return
+        except Exception:
+            pass
+        time.sleep(every)
+    raise AssertionError(f"timed out after {timeout}s waiting for {what}")
+
+
+def click_until(page, click_loc, target_loc, tries=8):
+    """Click until target appears (the SSR button can be clicked before React hydrates)."""
+    for _ in range(tries):
+        click_loc.click()
+        try:
+            target_loc.wait_for(state="visible", timeout=2500)
+            return
+        except Exception:
+            pass
+    raise AssertionError("click did not open the expected UI (hydration problem?)")
+
+
+def check(name, fn):
+    before = len(problems)
+    try:
+        fn()
+        new = problems[before:]
+        if new:
+            raise AssertionError("; ".join(new))
+        results.append((name, "PASS", ""))
+        print(f"PASS  {name}", flush=True)
+    except Exception as e:
+        msg = str(e).strip().splitlines()[0] if str(e).strip() else repr(e)
+        results.append((name, "FAIL", msg))
+        print(f"FAIL  {name}: {msg}", flush=True)
+        if os.environ.get("E2E_VERBOSE"):
+            traceback.print_exc()
+
+
+def no_hscroll(page):
+    return page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
+# ---------------------------------------------------------------- checks
+
+def home(browser):
+    ctx, page = new_page(browser, "home", 1440, 900)
+    try:
+        page.goto(BASE, wait_until="domcontentloaded")
+        expect(page.get_by_role("heading", name="Three Clues")).to_be_visible()
+        expect(page.get_by_role("button", name="Play with friends")).to_be_visible()
+        expect(page.get_by_role("button", name="Daily Premiere")).to_be_visible()
+        imgs = page.locator(".cinema-backdrop-reel img")
+        poll(lambda: imgs.count() == 72, 30, 0.5, "72 poster imgs in .cinema-backdrop-reel (36 x2)")
+        # all posters must finish loading
+        def loaded():
+            return page.evaluate(
+                "[...document.querySelectorAll('.cinema-backdrop-reel img')].every(i=>i.complete&&i.naturalWidth>0)")
+        try:
+            poll(loaded, 30, 0.5, "poster images loaded")
+        except AssertionError:
+            bad = page.evaluate(
+                "[...document.querySelectorAll('.cinema-backdrop-reel img')].filter(i=>!(i.complete&&i.naturalWidth>0)).map(i=>i.currentSrc||i.src)")
+            raise AssertionError(f"{len(bad)} poster(s) failed to load, e.g. {bad[:2]}")
+        shot(page, "home-1440")
+        assert no_hscroll(page), "horizontal scroll at 1440px"
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(500)
+        shot(page, "home-390")
+        assert no_hscroll(page), "horizontal scroll at 390px"
+    finally:
+        ctx.close()
+
+
+def daily(browser):
+    ctx, page = new_page(browser, "daily", 1280, 900)
+    try:
+        page.goto(f"{BASE}/?daily=1", wait_until="domcontentloaded")
+        expect(page.get_by_text("What’s today’s movie?")).to_be_visible()
+        clue = page.locator(".clue.active p")
+        expect(clue).to_be_visible()
+        assert clue.inner_text().strip(), "first clue is empty"
+        shot(page, "daily-1-clue")
+        # wrong guess
+        page.fill("#daily-guess", "zzzz not a movie")
+        page.get_by_role("button", name="Guess", exact=True).click()
+        fb = page.locator(".daily-attempt")
+        expect(fb.first).to_be_visible()
+        expect(fb.first).to_contain_text("zzzz not a movie")
+        shot(page, "daily-2-wrong")
+        # skip: first Keep guessing on the dialog, then go through
+        skip = page.get_by_role("button", name="Skip to clue", exact=False)
+        giveup = page.get_by_role("button", name="Give up", exact=False)
+        kept = False
+        for _ in range(4):
+            if page.locator("h2.daily-answer").count():
+                break
+            btn = skip if skip.count() else giveup
+            expect(btn.first).to_be_visible()
+            btn.first.click()
+            dlg = page.get_by_role("alertdialog")
+            expect(dlg).to_be_visible()
+            if not kept:
+                dlg.get_by_role("button", name="Keep guessing").click()
+                expect(dlg).to_be_hidden()
+                kept = True
+                btn.first.click()
+                expect(dlg).to_be_visible()
+            shot(page, "daily-3-dialog")
+            confirm = dlg.locator("button.leave-confirm")
+            confirm.click()
+            page.wait_for_timeout(500)
+        answer = page.locator("h2.daily-answer")
+        expect(answer).to_be_visible()
+        assert answer.inner_text().strip(), "daily result has no answer title"
+        shot(page, "daily-4-result")
+    finally:
+        ctx.close()
+
+
+def multiplayer(browser):
+    ca, a = new_page(browser, "host", 1280, 900)
+    cb, b = new_page(browser, "guest", 1280, 900)
+    try:
+        a.goto(BASE, wait_until="domcontentloaded")
+        click_until(a, a.get_by_role("button", name="Play with friends"), a.locator("#host-name"))
+        a.fill("#host-name", "Alice")
+        a.get_by_role("button", name="Create a room").click()
+        code_btn = a.locator(".room-code")
+        expect(code_btn).to_be_visible()
+        code = code_btn.inner_text().strip()
+        assert len(code) == 6, f"unexpected room code {code!r}"
+        shot(a, "mp-1-host-lobby")
+
+        b.goto(BASE, wait_until="domcontentloaded")
+        click_until(b, b.get_by_role("button", name="Play with friends"), b.get_by_role("tab", name="Join a room"))
+        b.get_by_role("tab", name="Join a room").click()
+        b.fill("#guest-name", "Bob")
+        b.fill("#code", code)
+        b.get_by_role("button", name="Join room").click()
+        expect(b.locator(".room-code")).to_have_text(code)
+
+        for pg in (a, b):
+            names = pg.locator(".players .player-name")
+            poll(lambda: names.count() == 2, 30, 0.5, "2 players in list")
+            txt = " ".join(names.all_inner_texts())
+            assert "Alice" in txt and "Bob" in txt, f"player list wrong: {txt!r}"
+        shot(b, "mp-2-guest-lobby")
+
+        b.get_by_role("button", name="I'm ready").or_(b.get_by_role("button", name="I’m ready")).first.click()
+        start = a.get_by_role("button", name="Start game")
+        expect(start).to_be_visible()
+        # host should see the guest flip to Ready before starting
+        expect(a.locator(".rematch-ready-people")).to_contain_text("Bob · Ready", timeout=30_000)
+        start.click()
+        anyway = a.get_by_role("alertdialog").get_by_role("button", name="Start anyway")
+        try:
+            anyway.wait_for(timeout=2500)
+            anyway.click()
+        except Exception:
+            pass
+
+        for pg, who in ((a, "host"), (b, "guest")):
+            expect(pg.locator(".timer").first).to_be_visible(timeout=45_000)
+            expect(pg.locator(".clue.active .clue-num").first).to_have_text("01")
+        shot(a, "mp-3-playing")
+
+        a.fill("#guess", "zzzz not a movie")
+        a.get_by_role("button", name="Guess", exact=True).click()
+        page_err = a.locator("p.error[role=alert]")
+        a.wait_for_timeout(800)
+        assert page_err.count() == 0, f"guess produced error: {page_err.first.inner_text()}"
+        shot(a, "mp-4-wrong-guess")
+
+        for pg, who in ((a, "host"), (b, "guest")):
+            ans = pg.locator("h1.answer")
+            poll(lambda: ans.count() > 0 and ans.first.inner_text().strip() != "", 100, 1.0,
+                 f"reveal answer title for {who}")
+        shot(a, "mp-5-reveal-host")
+        shot(b, "mp-5-reveal-guest")
+
+        a.get_by_role("button", name="Leave room").first.click()
+        dlg = a.get_by_role("alertdialog")
+        expect(dlg).to_be_visible()
+        dlg.get_by_role("button", name="Leave", exact=False).last.click()
+        expect(a.get_by_role("button", name="Play with friends")).to_be_visible()
+        shot(a, "mp-6-left")
+    finally:
+        ca.close()
+        cb.close()
+
+
+def practice(browser):
+    ctx, page = new_page(browser, "practice", 1280, 900)
+    try:
+        page.goto(BASE, wait_until="domcontentloaded")
+        expect(page.get_by_role("button", name="Play with friends")).to_be_visible()
+        btn = page.get_by_role("button", name="Practice solo")
+        if btn.count() == 0:
+            raise Skip("no 'Practice solo' button on home page")
+        click_until(page, btn.first, page.locator("#practice-title"))
+        shot(page, "practice-setup")
+        expect(page.locator("#practice-title")).to_contain_text("PRACTICE")
+        expect(page.get_by_role("button", name="Start practice")).to_be_visible()
+    finally:
+        ctx.close()
+
+
+class Skip(Exception):
+    pass
+
+
+def main():
+    print(f"E2E smoke test against {BASE}", flush=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=not os.environ.get("E2E_HEADED"))
+        try:
+            check("1. Home page", lambda: home(browser))
+            check("2. Daily Premiere", lambda: daily(browser))
+            check("3. Multiplayer room", lambda: multiplayer(browser))
+
+            def prac():
+                try:
+                    practice(browser)
+                except Skip as s:
+                    raise SkipResult(str(s))
+            try:
+                prac()
+                results.append(("4. Practice solo", "PASS", ""))
+                print("PASS  4. Practice solo", flush=True)
+            except SkipResult as s:
+                results.append(("4. Practice solo", "SKIP", str(s)))
+                print(f"SKIP  4. Practice solo: {s}", flush=True)
+            except Exception as e:
+                msg = str(e).strip().splitlines()[0] if str(e).strip() else repr(e)
+                results.append(("4. Practice solo", "FAIL", msg))
+                print(f"FAIL  4. Practice solo: {msg}", flush=True)
+        finally:
+            browser.close()
+    failed = [r for r in results if r[1] == "FAIL"]
+    print(f"\n{len(results) - len(failed)}/{len(results)} checks ok, {len(failed)} failed. Screenshots: {ART}")
+    return 1 if failed else 0
+
+
+class SkipResult(Exception):
+    pass
+
+
+if __name__ == "__main__":
+    sys.exit(main())
