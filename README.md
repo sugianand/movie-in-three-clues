@@ -96,6 +96,18 @@ npm run build            # production build
 
 `tests/integration.mjs` can also test a running server when `GAME_TEST_URL` is set to its origin.
 
+### End-to-end smoke test
+
+`tests/e2e/smoke.py` drives a real headless Chromium against the live site: home page (poster wall, no horizontal scroll at 1440 and 390 px), a throwaway Daily Premiere run, a two-player room from create through reveal and leave, and Practice solo. It fails on any page error, same-origin `/api/` 5xx, or missing element.
+
+```
+pip install playwright && playwright install chromium
+python3 tests/e2e/smoke.py                              # production
+E2E_BASE_URL=http://localhost:3000 python3 tests/e2e/smoke.py
+```
+
+It takes about two minutes (the multiplayer check waits for a full round to reveal). Screenshots go to `tests/e2e/artifacts/` (gitignored).
+
 ## Development
 
 Requires Node.js 22.13 or newer.
