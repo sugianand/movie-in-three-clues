@@ -96,15 +96,15 @@ def home(browser):
         expect(page.get_by_role("link", name="Daily Premiere")).to_be_visible()
         imgs = page.locator(".cinema-backdrop-reel img")
         poll(lambda: imgs.count() == 72, 30, 0.5, "72 poster imgs in .cinema-backdrop-reel (36 x2)")
-        # all posters must finish loading
+        # every poster currently on screen must be loaded (off-screen ones are lazy and load before they scroll in)
         def loaded():
             return page.evaluate(
-                "[...document.querySelectorAll('.cinema-backdrop-reel img')].every(i=>i.complete&&i.naturalWidth>0)")
+                "[...document.querySelectorAll('.cinema-backdrop-reel img')].filter((i=>{const r=i.getBoundingClientRect();return r.right>0&&r.left<innerWidth})).every(i=>i.complete&&i.naturalWidth>0)")
         try:
             poll(loaded, 30, 0.5, "poster images loaded")
         except AssertionError:
             bad = page.evaluate(
-                "[...document.querySelectorAll('.cinema-backdrop-reel img')].filter(i=>!(i.complete&&i.naturalWidth>0)).map(i=>i.currentSrc||i.src)")
+                "[...document.querySelectorAll('.cinema-backdrop-reel img')].filter((i=>{const r=i.getBoundingClientRect();return r.right>0&&r.left<innerWidth})).filter(i=>!(i.complete&&i.naturalWidth>0)).map(i=>i.currentSrc||i.src)")
             raise AssertionError(f"{len(bad)} poster(s) failed to load, e.g. {bad[:2]}")
         shot(page, "home-1440")
         assert no_hscroll(page), "horizontal scroll at 1440px"
