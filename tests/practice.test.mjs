@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {movies} from '../lib/game.ts';
-import {poolIndices,poolCount,buildDeck,shuffle,resolveGuess,pointsForClue,summarize,currentStreak,updateBest,parseBests,readBests,writeBests,guessMatches,runLength,practiceStorageKey} from '../lib/practice.ts';
+import {poolIndices,poolCount,buildDeck,shuffle,resolveGuess,pointsForClue,summarize,currentStreak,updateBest,parseBests,readBests,writeBests,guessMatches,runLength,practiceStorageKey,bestFor,blitzDurationMs,blitzRemainingMs,blitzExpired,blitzUrgent,formatClock,blitzScoredRounds,blitzFlashFor,shareSquare,buildShareText,shareUrl} from '../lib/practice.ts';
 
 const seeded=seed=>()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
 
@@ -74,4 +74,41 @@ assert.deepEqual(readBests(store),u2.bests);
 assert.ok(mem.has(practiceStorageKey));
 assert.equal(writeBests({setItem(){throw Error('blocked');}},u2.bests),false);
 assert.deepEqual(readBests({getItem(){throw Error('blocked');}}),{});
+
+// Blitz time math (injected clock)
+assert.equal(blitzDurationMs,90000);
+assert.equal(blitzRemainingMs(1000,1000),90000);
+assert.equal(blitzRemainingMs(1000,31000),60000);
+assert.equal(blitzRemainingMs(1000,91000),0);
+assert.equal(blitzRemainingMs(1000,500000),0,'never negative');
+assert.equal(blitzRemainingMs(1000,0),90000,'clock skew never exceeds duration');
+assert.equal(blitzExpired(0,89999),false);assert.equal(blitzExpired(0,90000),true);
+assert.equal(blitzUrgent(10000),true);assert.equal(blitzUrgent(10001),false);assert.equal(blitzUrgent(0),false);
+assert.equal(formatClock(90000),'1:30');assert.equal(formatClock(89001),'1:30');assert.equal(formatClock(9000),'0:09');assert.equal(formatClock(1),'0:01');assert.equal(formatClock(0),'0:00');assert.equal(formatClock(-5),'0:00');
+const fr=(points,at)=>({round:r(points),finishedAt:at});
+assert.equal(blitzScoredRounds([fr(300,10),fr(200,90000),fr(100,90001)],0).length,2,'round finished after the deadline does not score');
+assert.ok(blitzFlashFor(r(0))>blitzFlashFor(r(300)));
+
+// Blitz bests: separate per pool and mode, old saves still load
+assert.deepEqual(parseBests('{"mixed":{"score":500,"streak":2,"solved":3}}'),{mixed:{score:500,streak:2,solved:3}},'old v1 data loads');
+let b1=updateBest({mixed:{score:500,streak:2,solved:3}},'mixed',{total:300,solved:2,bestStreak:2,rounds:3},'blitz');
+assert.equal(b1.isNew,true,'blitz best is separate from classic');
+assert.equal(b1.bests.mixed.score,500);assert.equal(b1.bests.blitz.mixed.score,300);
+assert.equal(updateBest(b1.bests,'mixed',{total:200,solved:1,bestStreak:1,rounds:2},'blitz').isNew,false);
+assert.equal(updateBest(b1.bests,'indian',{total:100,solved:1,bestStreak:1,rounds:2},'blitz').isNew,true,'blitz per pool');
+assert.equal(bestFor(b1.bests,'mixed','blitz').score,300);assert.equal(bestFor(b1.bests,'mixed').score,500);assert.equal(bestFor(b1.bests,'tv','blitz'),undefined);
+const mem2=new Map(),st2={getItem:k=>mem2.get(k)??null,setItem:(k,v)=>mem2.set(k,v)};
+writeBests(st2,b1.bests);assert.deepEqual(readBests(st2),b1.bests,'blitz round-trips');
+assert.deepEqual(parseBests('{"blitz":{"tv":{"score":-1},"mixed":"x"},"indian":{"score":200}}'),{indian:{score:200,streak:0,solved:0}},'bad blitz entries dropped');
+assert.deepEqual(parseBests('{"blitz":5}'),{});
+
+// Share text
+const sr=[{...r(300),title:'SECRET A',solvedOn:1},{...r(200),title:'SECRET B',solvedOn:2},{...r(100),title:'SECRET C',solvedOn:3},r(0)];
+sr[3]={...sr[3],title:'SECRET D'};
+assert.deepEqual(sr.map(shareSquare),['🟩','🟨','🟧','⬛']);
+const txt=buildShareText('blitz','mixed',sr);
+assert.equal(txt,`Three Clues · Solo Practice (Blitz · Mixed movies)\n🟩🟨🟧⬛ 600 pts · 3/4 solved\n${shareUrl}`);
+assert.ok(!/SECRET/.test(txt),'no titles');
+assert.ok(buildShareText('classic','tv',sr).startsWith('Three Clues · Solo Practice (Classic · TV shows)'));
+assert.ok(buildShareText('blitz','mixed',[]).includes('0 pts · 0/0 solved'));
 console.log('practice ok');

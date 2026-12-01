@@ -63,23 +63,60 @@ export function summarize(rounds:PracticeRound[]):RunSummary{
 export function currentStreak(rounds:PracticeRound[]){let n=0;for(let i=rounds.length-1;i>=0&&rounds[i].points>0;i--)n++;return n;}
 
 export type PracticeBest={score:number;streak:number;solved:number};
-export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>;
+export type PracticeMode='classic'|'blitz';
+export const practiceModes=[{value:'classic',label:'Classic'},{value:'blitz',label:'Blitz'}] as const;
+/** Classic bests stay at the top level (the original v1 shape); Blitz bests live under `blitz`. Old saves have no `blitz` key and still load. */
+export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>&{blitz?:Partial<Record<PracticePool,PracticeBest>>};
+function cleanBest(b:any):PracticeBest|undefined{
+ return b&&typeof b==='object'&&Number.isFinite(b.score)&&b.score>=0?{score:b.score|0,streak:Math.max(0,b.streak|0),solved:Math.max(0,b.solved|0)}:undefined;
+}
 export function parseBests(raw:string|null|undefined):PracticeBests{
  try{
   const data=JSON.parse(raw||'{}'),out:PracticeBests={};
   if(!data||typeof data!=='object')return {};
+  const blitz:Partial<Record<PracticePool,PracticeBest>>={};
   for(const {value} of practicePools){
-   const b=data[value];
-   if(b&&Number.isFinite(b.score)&&b.score>=0)out[value]={score:b.score|0,streak:Math.max(0,b.streak|0),solved:Math.max(0,b.solved|0)};
+   const c=cleanBest(data[value]);if(c)out[value]=c;
+   const b=data.blitz&&typeof data.blitz==='object'?cleanBest(data.blitz[value]):undefined;if(b)blitz[value]=b;
   }
+  if(Object.keys(blitz).length)out.blitz=blitz;
   return out;
  }catch{return {};}
 }
+export function bestFor(bests:PracticeBests,pool:PracticePool,mode:PracticeMode='classic'):PracticeBest|undefined{
+ return mode==='blitz'?bests.blitz?.[pool]:bests[pool];
+}
 /** "New best" needs a score above the stored one; the first scoring run in a pool counts, a zero never does. */
-export function updateBest(bests:PracticeBests,pool:PracticePool,run:RunSummary):{bests:PracticeBests;isNew:boolean;previous:number}{
- const old=bests[pool],previous=old?.score??0,isNew=run.total>previous;
+export function updateBest(bests:PracticeBests,pool:PracticePool,run:RunSummary,mode:PracticeMode='classic'):{bests:PracticeBests;isNew:boolean;previous:number}{
+ const old=bestFor(bests,pool,mode),previous=old?.score??0,isNew=run.total>previous;
  const next:PracticeBest={score:Math.max(previous,run.total),streak:Math.max(old?.streak??0,run.bestStreak),solved:Math.max(old?.solved??0,run.solved)};
- return {bests:{...bests,[pool]:next},isNew,previous};
+ return {bests:mode==='blitz'?{...bests,blitz:{...bests.blitz,[pool]:next}}:{...bests,[pool]:next},isNew,previous};
 }
 export function readBests(storage:Pick<Storage,'getItem'>|undefined){try{return parseBests(storage?.getItem(practiceStorageKey));}catch{return {};}}
 export function writeBests(storage:Pick<Storage,'setItem'>|undefined,bests:PracticeBests){try{storage?.setItem(practiceStorageKey,JSON.stringify(bests));return true;}catch{return false;}}
+
+/* Blitz: one countdown for the whole run. Remaining time is derived from a start timestamp and an injected clock, never from counting ticks. */
+export const blitzDurationMs=90_000;
+export const blitzUrgentMs=10_000;
+export const blitzFlashMs={solved:800,missed:1400} as const;
+export function blitzRemainingMs(startedAt:number,now:number,duration:number=blitzDurationMs){return Math.max(0,Math.min(duration,startedAt+duration-now));}
+export function blitzExpired(startedAt:number,now:number,duration:number=blitzDurationMs){return blitzRemainingMs(startedAt,now,duration)<=0;}
+export function blitzUrgent(remainingMs:number){return remainingMs>0&&remainingMs<=blitzUrgentMs;}
+/** m:ss, rounding up so the clock shows 0:00 only when time is truly out. */
+export function formatClock(ms:number){const t=Math.ceil(Math.max(0,ms)/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;}
+/** A Blitz round that finishes after the deadline does not count. Returns the rounds that score. */
+export function blitzScoredRounds(rounds:{round:PracticeRound;finishedAt:number}[],startedAt:number,duration:number=blitzDurationMs):PracticeRound[]{
+ return rounds.filter(r=>r.finishedAt<=startedAt+duration).map(r=>r.round);
+}
+/** Blitz uses the same one-guess-per-clue rules; a miss on clue 3 (or skipping it) moves straight on to the next title. */
+export function blitzFlashFor(round:PracticeRound){return round.points>0?blitzFlashMs.solved:blitzFlashMs.missed;}
+
+export const shareUrl='https://movie-in-three-clues.vercel.app/?practice=1';
+/** 🟩 clue 1, 🟨 clue 2, 🟧 clue 3, ⬛ missed. */
+export function shareSquare(round:Pick<PracticeRound,'points'|'solvedOn'>){return round.points>0?(['🟩','🟨','🟧'][round.solvedOn-1]??'🟧'):'⬛';}
+/** Spoiler-free: no titles, only the outcome of each round. */
+export function buildShareText(mode:PracticeMode,pool:PracticePool,rounds:PracticeRound[],url:string=shareUrl){
+ const s=summarize(rounds),label=practicePools.find(p=>p.value===pool)?.label??'';
+ const squares=rounds.length?rounds.map(shareSquare).join(''):'⬛';
+ return `Three Clues · Solo Practice (${mode==='blitz'?'Blitz':'Classic'} · ${label})\n${squares} ${s.total} pts · ${s.solved}/${s.rounds} solved\n${url}`;
+}
