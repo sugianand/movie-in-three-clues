@@ -5,8 +5,18 @@ import "./rooms.css";
 import "./daily.css";
 
 export const metadata: Metadata = {
-  title: "Movie in Three Clues",
-  description: "A live movie guessing game for 2–8 players. Join a room, read the clues, and claim the spotlight.",
+  title: "Three Clues · The movie guessing game",
+  description: "Three clues, one movie. Guess Hollywood and Indian hits with friends in live rooms, or take on the Daily Premiere.",
+  openGraph: {
+    title: "Three Clues · The movie guessing game",
+    description: "Three clues, one movie. Guess Hollywood and Indian hits with friends in live rooms, or take on the Daily Premiere.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Three Clues · The movie guessing game",
+    description: "Three clues, one movie. Play with friends or take on the Daily Premiere.",
+  },
   icons: {
     icon: "/favicon.svg?v=frame-question",
     shortcut: "/favicon.svg?v=frame-question",
