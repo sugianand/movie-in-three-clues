@@ -296,3 +296,94 @@ main .settings-panel .game-preset-grid button:hover:not(:disabled){background:rg
 main .settings-panel .game-preset-grid button[aria-pressed="true"]{border-color:var(--brand-accent);box-shadow:0 0 0 1px var(--brand-accent)}
 main .settings-panel .game-preset-grid b{font-size:15px;font-weight:700}
 main .settings-panel .game-preset-grid span{font-size:12.5px;color:rgba(255,255,255,.72)}
+
+/* ---- Visual consistency pass: series, ready check, reactions, guess board, auto-advance, host actions, countdown ---- */
+main :is(.round-ready,.reveal-reactions,.guess-board,.series-standings,.series-stakes,.series-timeline,.series-honors,.series-defender,.series-champion,.series-goal,.auto-advance,.movie-night-passport,.private-guess-tray){
+ background:rgba(10,12,18,.72);border:1px solid rgba(255,255,255,.10);border-radius:20px;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:var(--tc-font)}
+.private-guess-tray{background:rgba(10,12,18,.88);border:1px solid rgba(255,255,255,.10);border-radius:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-family:var(--tc-font)}
+main :is(.round-ready,.reveal-reactions,.guess-board,.series-standings,.series-stakes,.series-timeline,.series-honors,.series-defender,.series-champion,.movie-night-passport){padding:22px}
+main :is(.series-stakes,.series-timeline,.series-honors,.series-defender,.series-champion){border-color:rgba(255,255,255,.10)}
+main :is(.series-stakes,.series-champion){border-color:rgba(244,201,93,.38)}
+main .series-champion{background:linear-gradient(135deg,rgba(244,201,93,.10),rgba(10,12,18,.72))}
+main .series-goal{border-radius:999px;padding:12px 18px;font-size:13px}
+main .series-goal b,main .series-dynasty{font-size:12px}
+/* eyebrow labels: tiny but tracked */
+main :is(.round-ready-heading span,.reaction-heading span,.guess-board-heading span,.series-heading span,.series-stakes span,.series-defender span,.series-timeline-heading span,.series-honors-heading span,.series-champion>span,.series-mvp span,.passport-heading span,.passport-goals>div:first-child span,.passport-achievement-heading span,.passport-attendance span,.passport-unlocked span,.passport-personal-best span,.private-guess-tray>div:first-child span){
+ font-family:var(--tc-font);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+main :is(.series-stakes,.series-defender,.series-honors-heading,.series-mvp) span{color:#f4c95d}
+main :is(.round-ready-heading,.reaction-heading,.guess-board-heading,.series-heading,.series-timeline-heading,.series-honors-heading,.passport-heading,.passport-achievement-heading) span{color:var(--brand-accent)}
+/* headings: Bebas */
+main :is(.round-ready-heading strong,.reaction-heading strong,.guess-board-heading strong,.series-heading h2,.series-stakes strong,.series-defender strong,.series-timeline-heading strong,.series-honors-heading strong,.series-champion h2,.passport-heading h2,.passport-goals h3,.passport-achievement-heading h3,.private-guess-tray>div:first-child strong){
+ font-family:var(--tc-display);font-weight:400;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;white-space:normal}
+main :is(.round-ready-heading strong,.reaction-heading strong,.guess-board-heading strong,.series-stakes strong,.series-defender strong,.series-timeline-heading strong,.series-honors-heading strong){font-size:28px}
+main :is(.series-heading h2,.passport-heading h2){font-size:32px}
+main .series-champion h2{font-size:clamp(36px,6vw,52px)}
+main .round-ready-heading>b{font-family:var(--tc-display);font-size:34px;font-weight:400;letter-spacing:.03em}
+/* body copy sizes */
+main :is(.series-stakes p,.series-defender p,.series-champion p,.series-standings>p,.round-ready>p,.guess-board>p,.series-mvp small,.series-honors article>small,.series-timeline li>small,.passport-attendance p,.passport-unlocked p,.passport-personal-best p,.passport-complete p,.passport-goal-grid p,.passport-achievement-grid p,.private-guess-tray small,.reaction-heading small,.movie-night-passport>small,.passport-share span){
+ font-size:13px;line-height:1.5;color:rgba(255,255,255,.72)}
+main :is(.series-race-list>div>span,.series-timeline li>span,.series-honors article>span,.passport-achievement-grid span){font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.65)}
+main :is(.series-race-list b,.series-timeline li>strong,.series-honors article>strong,.series-list b,.passport-goal-grid strong,.passport-attendance strong,.passport-unlocked strong,.passport-personal-best strong,.passport-achievement-grid strong,.passport-crown,.passport-highlights>span){font-size:14px}
+main :is(.series-mvp-list>span,.passport-goal-grid b,.passport-stats span,.passport-complete p){font-size:13px}
+main .series-mvp strong{font-size:16px}
+main :is(.series-list>div>span:last-child,.series-heading>strong){font-size:13px}
+main :is(.series-race-list>div,.series-timeline li,.series-honors article,.series-list>div,.guess-board article,.reaction-choice,.series-mvp-list>span,.passport-stats>div,.passport-goal-grid article,.passport-achievement-grid>div){border-radius:12px;border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.04)}
+main .series-race-list>div.series-race-leader,main .series-mvp-list>span.is-leading{border-color:rgba(244,201,93,.55);background:rgba(244,201,93,.08)}
+main .series-list .series-leader{border-color:var(--brand-accent);background:color-mix(in srgb,var(--brand-accent) 16%,transparent)}
+main .series-race-list>div{flex-basis:170px}
+main .series-race-dots i{height:5px}
+main .series-timeline li{flex-basis:160px}
+/* ready check */
+main .round-ready{width:min(100%,620px);gap:14px;border-color:color-mix(in srgb,var(--brand-accent) 45%,rgba(255,255,255,.10))}
+main .round-ready-people span,main .guess-board article span,main .guess-board article small,main .private-guess-tray>div:nth-child(2) span{font-size:13px;padding:6px 12px;border-radius:999px}
+main .round-ready-people span{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:rgba(255,255,255,.75)}
+main .round-ready-people span.is-ready{border-color:rgba(55,214,122,.55);color:#78efa8}
+main .round-ready .secondary,main .auto-advance button,main .reaction-choice:not(.reaction-readonly){min-height:48px;border-radius:12px;font-family:var(--tc-font)}
+main .round-ready .secondary{padding:10px 22px;font-size:15px;font-weight:700;justify-self:stretch}
+/* reactions */
+main .reaction-grid{gap:10px}
+main .reaction-choice{min-height:52px;padding:10px 14px}
+main .reaction-choice>b{font-size:14px;font-weight:700;white-space:normal}
+main .reaction-choice>strong{font-size:14px}
+main .reaction-choice[aria-pressed="true"]{border-color:var(--brand-accent);background:color-mix(in srgb,var(--brand-accent) 18%,transparent)}
+/* guess board */
+main .guess-board article>b{font-size:14px}
+main .guess-board-list{gap:10px}
+main .guess-board article{padding:14px}
+/* auto-advance */
+main .auto-advance{border-radius:999px;padding:12px 14px 12px 22px;width:min(100%,620px)}
+main .auto-advance strong{font-size:15px}
+main .auto-advance small{font-size:13px;color:rgba(255,255,255,.7)}
+main .auto-advance button{min-width:110px;font-size:14px;font-weight:700;border-radius:999px;padding:8px 18px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+main .auto-advance button[aria-pressed=true]{border-color:var(--brand-accent);background:color-mix(in srgb,var(--brand-accent) 26%,transparent)}
+/* host buttons in player list */
+main :is(.host-transfer,.host-remove){min-height:44px;padding:8px 16px;border-radius:12px;font-family:var(--tc-font);font-size:14px;font-weight:700;letter-spacing:.02em;margin-top:10px}
+main .host-remove{border-color:rgba(255,120,135,.55);background:rgba(143,34,48,.16);color:#ffd0d5}
+main .host-player-actions{gap:8px}
+/* countdown curtain */
+main .round-countdown{background:rgba(6,8,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+main .round-countdown span{font-family:var(--tc-font);font-size:13px;letter-spacing:.24em;color:var(--brand-accent)}
+main .round-countdown strong{font-family:var(--tc-display);font-weight:400;color:#fff}
+main .round-countdown h2{font-family:var(--tc-display);font-weight:400;letter-spacing:.03em;text-transform:uppercase;font-size:clamp(40px,7vw,64px)}
+main .round-countdown p{font-size:16px;color:rgba(255,255,255,.72)}
+/* dialogs */
+[role=alertdialog]{background:rgba(10,12,18,.94)!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:20px!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-family:var(--tc-font);padding:28px!important}
+[role=alertdialog] :is(h1,h2,[data-slot=alert-dialog-title]){font-family:var(--tc-display)!important;font-weight:400!important;letter-spacing:.03em;text-transform:uppercase;font-size:34px!important;line-height:1.05;color:#fff}
+[role=alertdialog] :is(p,[data-slot=alert-dialog-description]){font-size:15px;line-height:1.55;color:rgba(255,255,255,.75)}
+[role=alertdialog] [data-slot=alert-dialog-footer]{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-top:20px}
+[role=alertdialog] button{min-height:48px;padding:10px 22px;border-radius:12px;font-family:var(--tc-font);font-size:15px;font-weight:700}
+[role=alertdialog] :is(.secondary,[data-slot=alert-dialog-cancel]){border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff}
+@media(max-width:650px){
+ main :is(.round-ready,.reveal-reactions,.guess-board,.series-standings,.series-stakes,.series-timeline,.series-honors,.series-defender,.series-champion,.movie-night-passport){padding:16px;border-radius:16px}
+ main .reaction-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .auto-advance{border-radius:20px;padding:14px 16px;width:100%}
+ main .auto-advance button{width:100%}
+ main :is(.round-ready-heading strong,.reaction-heading strong,.guess-board-heading strong,.series-stakes strong,.series-defender strong,.series-timeline-heading strong,.series-honors-heading strong){font-size:24px}
+ [role=alertdialog]{padding:20px!important}
+ [role=alertdialog] [data-slot=alert-dialog-footer]{flex-direction:column-reverse}
+ [role=alertdialog] [data-slot=alert-dialog-footer]>*{width:100%}
+ .private-guess-tray{border-radius:16px}
+}
+main :is(.series-stakes,.series-timeline,.series-honors,.series-defender,.guess-board,.reveal-reactions){width:min(100%,760px);margin-inline:auto}
+main :is(.series-goal,.series-champion){width:min(100%,620px)}
