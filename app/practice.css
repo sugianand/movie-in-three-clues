@@ -105,3 +105,4 @@
  .practice-stats span,.practice-score span{letter-spacing:.08em;font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){.practice-area *{transition:none!important;animation:none!important}}
+.tc-practice-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1.55}

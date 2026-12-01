@@ -64,18 +64,6 @@ def poll(fn, timeout=90, every=1.0, what="condition"):
     raise AssertionError(f"timed out after {timeout}s waiting for {what}")
 
 
-def click_until(page, click_loc, target_loc, tries=8):
-    """Click until target appears (the SSR button can be clicked before React hydrates)."""
-    for _ in range(tries):
-        click_loc.click()
-        try:
-            target_loc.wait_for(state="visible", timeout=2500)
-            return
-        except Exception:
-            pass
-    raise AssertionError("click did not open the expected UI (hydration problem?)")
-
-
 def check(name, fn):
     before = len(problems)
     try:
@@ -104,8 +92,8 @@ def home(browser):
     try:
         page.goto(BASE, wait_until="domcontentloaded")
         expect(page.get_by_role("heading", name="Three Clues")).to_be_visible()
-        expect(page.get_by_role("button", name="Play with friends")).to_be_visible()
-        expect(page.get_by_role("button", name="Daily Premiere")).to_be_visible()
+        expect(page.get_by_role("link", name="Play with friends")).to_be_visible()
+        expect(page.get_by_role("link", name="Daily Premiere")).to_be_visible()
         imgs = page.locator(".cinema-backdrop-reel img")
         poll(lambda: imgs.count() == 72, 30, 0.5, "72 poster imgs in .cinema-backdrop-reel (36 x2)")
         # all posters must finish loading
@@ -179,7 +167,8 @@ def multiplayer(browser):
     cb, b = new_page(browser, "guest", 1280, 900)
     try:
         a.goto(BASE, wait_until="domcontentloaded")
-        click_until(a, a.get_by_role("button", name="Play with friends"), a.locator("#host-name"))
+        a.get_by_role("link", name="Play with friends").click()
+        expect(a.locator("#host-name")).to_be_visible()
         a.fill("#host-name", "Alice")
         a.get_by_role("button", name="Create a room").click()
         code_btn = a.locator(".room-code")
@@ -189,7 +178,8 @@ def multiplayer(browser):
         shot(a, "mp-1-host-lobby")
 
         b.goto(BASE, wait_until="domcontentloaded")
-        click_until(b, b.get_by_role("button", name="Play with friends"), b.get_by_role("tab", name="Join a room"))
+        b.get_by_role("link", name="Play with friends").click()
+        expect(b.get_by_role("tab", name="Join a room")).to_be_visible()
         b.get_by_role("tab", name="Join a room").click()
         b.fill("#guest-name", "Bob")
         b.fill("#code", code)
@@ -239,7 +229,7 @@ def multiplayer(browser):
         dlg = a.get_by_role("alertdialog")
         expect(dlg).to_be_visible()
         dlg.get_by_role("button", name="Leave", exact=False).last.click()
-        expect(a.get_by_role("button", name="Play with friends")).to_be_visible()
+        expect(a.get_by_role("link", name="Play with friends")).to_be_visible()
         shot(a, "mp-6-left")
     finally:
         ca.close()
@@ -250,11 +240,12 @@ def practice(browser):
     ctx, page = new_page(browser, "practice", 1280, 900)
     try:
         page.goto(BASE, wait_until="domcontentloaded")
-        expect(page.get_by_role("button", name="Play with friends")).to_be_visible()
-        btn = page.get_by_role("button", name="Practice solo")
+        expect(page.get_by_role("link", name="Play with friends")).to_be_visible()
+        btn = page.get_by_role("link", name="Practice solo")
         if btn.count() == 0:
             raise Skip("no 'Practice solo' button on home page")
-        click_until(page, btn.first, page.locator("#practice-title"))
+        btn.first.click()
+        expect(page.locator("#practice-title")).to_be_visible()
         shot(page, "practice-setup")
         expect(page.locator("#practice-title")).to_contain_text("PRACTICE")
         expect(page.get_by_role("button", name="Start practice")).to_be_visible()

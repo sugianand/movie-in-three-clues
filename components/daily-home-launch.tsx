@@ -6,7 +6,7 @@ import {dailyRequest} from '@/lib/daily-request';
 
 const passKey='three-clues-daily-pass';
 
-export function DailyHomeLaunch({className,onOpen}:{className:string;onOpen:()=>void}){
+export function DailyHomeLaunch({className,href,onOpen}:{className:string;href:string;onOpen:()=>void}){
  const [status,setStatus]=useState('Today’s movie is ready');
  useEffect(()=>{
   let active=true,pending=false;
@@ -21,5 +21,5 @@ export function DailyHomeLaunch({className,onOpen}:{className:string;onOpen:()=>
   retry();window.addEventListener('online',retry);document.addEventListener('visibilitychange',resume);
   return()=>{active=false;window.removeEventListener('online',retry);document.removeEventListener('visibilitychange',resume);};
  },[]);
- return <button className={`${className} daily-home-launch`} onClick={onOpen}><span>Daily Premiere</span><small role="status">{status}</small></button>;
+ return <a href={href} className={`${className} daily-home-launch`} onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}><span>Daily Premiere</span><small role="status">{status}</small></a>;
 }
