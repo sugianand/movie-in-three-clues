@@ -1,4 +1,5 @@
 import {movies,matches} from './game.ts';
+import {dailyBankEnd} from './movie-bank.ts';
 import {dailyPerformance} from './daily-performance.ts';
 import {isRepeatedDailyGuess,dailyRepeatMessage} from './daily-repeat.ts';
 import type {DailyResult,DailyView} from './daily-types.ts';
@@ -6,7 +7,8 @@ export type DailyProfile={date:string;title:string;stage:number;done:boolean;sco
 const dayMs=86400000;
 export const dailyDate=(now=Date.now())=>new Date(now).toISOString().slice(0,10);
 export function dailyMovie(date:string){
- const bank=movies.filter(m=>m.region!=='tv').sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
+ // Only the original bank: titles appended after dailyBankEnd never change the date-to-movie mapping.
+ const bank=movies.slice(0,dailyBankEnd).filter(m=>m.region!=='tv').sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
  // TV shows are excluded so the film rotation never changes. 73 is coprime to the film bank: no repeats during one full rotation.
  const day=Math.floor(Date.parse(date+'T00:00:00Z')/dayMs);
  return bank[((day*73)%bank.length+bank.length)%bank.length];

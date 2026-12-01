@@ -6248,5 +6248,344 @@
     "title": "Fargo",
     "year": 2014,
     "aliases": []
+  },
+  {
+    "title": "Gentleman",
+    "year": 1993,
+    "aliases": []
+  },
+  {
+    "title": "Kadhalan",
+    "year": 1994,
+    "aliases": [
+      "Kaadhalan",
+      "Premikudu",
+      "Humse Hai Muqabala"
+    ]
+  },
+  {
+    "title": "Indian",
+    "year": 1996,
+    "aliases": [
+      "Hindustani",
+      "Bharateeyudu",
+      "Indian 1"
+    ]
+  },
+  {
+    "title": "Jeans",
+    "year": 1998,
+    "aliases": []
+  },
+  {
+    "title": "Mudhalvan",
+    "year": 1999,
+    "aliases": [
+      "Muthalvan"
+    ]
+  },
+  {
+    "title": "Boys",
+    "year": 2003,
+    "aliases": []
+  },
+  {
+    "title": "Nanban",
+    "year": 2012,
+    "aliases": []
+  },
+  {
+    "title": "I",
+    "year": 2015,
+    "aliases": [
+      "Ai",
+      "I 2015"
+    ]
+  },
+  {
+    "title": "2.0",
+    "year": 2018,
+    "aliases": [
+      "2 Point 0",
+      "Two Point O",
+      "Enthiran 2",
+      "Robot 2",
+      "2point0"
+    ]
+  },
+  {
+    "title": "Student No. 1",
+    "year": 2001,
+    "aliases": [
+      "Student No 1",
+      "Student Number 1",
+      "Student No.1"
+    ]
+  },
+  {
+    "title": "Simhadri",
+    "year": 2003,
+    "aliases": []
+  },
+  {
+    "title": "Sye",
+    "year": 2004,
+    "aliases": []
+  },
+  {
+    "title": "Chatrapathi",
+    "year": 2005,
+    "aliases": [
+      "Chhatrapati",
+      "Chatrapati"
+    ]
+  },
+  {
+    "title": "Vikramarkudu",
+    "year": 2006,
+    "aliases": []
+  },
+  {
+    "title": "Yamadonga",
+    "year": 2007,
+    "aliases": []
+  },
+  {
+    "title": "Maryada Ramanna",
+    "year": 2010,
+    "aliases": [
+      "Maryadha Ramanna"
+    ]
+  },
+  {
+    "title": "K.G.F: Chapter 1",
+    "year": 2018,
+    "aliases": [
+      "KGF",
+      "KGF 1",
+      "KGF Chapter 1",
+      "K.G.F Chapter 1",
+      "KGF Part 1"
+    ]
+  },
+  {
+    "title": "K.G.F: Chapter 2",
+    "year": 2022,
+    "aliases": [
+      "KGF 2",
+      "KGF Chapter 2",
+      "K.G.F Chapter 2",
+      "KGF Part 2",
+      "KGF2"
+    ]
+  },
+  {
+    "title": "Kantara",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Pushpa 2: The Rule",
+    "year": 2024,
+    "aliases": [
+      "Pushpa 2",
+      "Pushpa The Rule",
+      "Pushpa 2 The Rule",
+      "Pushpa Part 2"
+    ]
+  },
+  {
+    "title": "Kalki 2898 AD",
+    "year": 2024,
+    "aliases": [
+      "Kalki",
+      "Kalki 2898",
+      "Kalki 2898 A.D."
+    ]
+  },
+  {
+    "title": "Jailer",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "Leo",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "Salaar: Part 1 – Ceasefire",
+    "year": 2023,
+    "aliases": [
+      "Salaar",
+      "Salaar Part 1",
+      "Salaar Ceasefire",
+      "Salaar Part 1 Ceasefire"
+    ]
+  },
+  {
+    "title": "Animal",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "Stree 2",
+    "year": 2024,
+    "aliases": [
+      "Stree 2: Sarkate Ka Aatank",
+      "Stree 2 Sarkate Ka Aatank"
+    ]
+  },
+  {
+    "title": "12th Fail",
+    "year": 2023,
+    "aliases": [
+      "Twelfth Fail"
+    ]
+  },
+  {
+    "title": "Tanhaji: The Unsung Warrior",
+    "year": 2020,
+    "aliases": [
+      "Tanhaji",
+      "Tanaji",
+      "Tanhaji The Unsung Warrior"
+    ]
+  },
+  {
+    "title": "Uri: The Surgical Strike",
+    "year": 2019,
+    "aliases": [
+      "Uri",
+      "Uri The Surgical Strike"
+    ]
+  },
+  {
+    "title": "Bajirao Mastani",
+    "year": 2015,
+    "aliases": []
+  },
+  {
+    "title": "Chennai Express",
+    "year": 2013,
+    "aliases": []
+  },
+  {
+    "title": "Ponniyin Selvan: I",
+    "year": 2022,
+    "aliases": [
+      "Ponniyin Selvan",
+      "Ponniyin Selvan 1",
+      "Ponniyin Selvan Part 1",
+      "PS1",
+      "PS-1",
+      "PS 1"
+    ]
+  },
+  {
+    "title": "Master",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Vikram Vedha",
+    "year": 2017,
+    "aliases": [
+      "Vikram Vetha"
+    ]
+  },
+  {
+    "title": "Manjummel Boys",
+    "year": 2024,
+    "aliases": []
+  },
+  {
+    "title": "Avengers: Infinity War",
+    "year": 2018,
+    "aliases": [
+      "Avengers Infinity War",
+      "Infinity War",
+      "Avengers 3"
+    ]
+  },
+  {
+    "title": "Spider-Man: No Way Home",
+    "year": 2021,
+    "aliases": [
+      "Spider Man No Way Home",
+      "Spiderman No Way Home",
+      "No Way Home"
+    ]
+  },
+  {
+    "title": "Joker",
+    "year": 2019,
+    "aliases": [
+      "Joker 2019"
+    ]
+  },
+  {
+    "title": "The Batman",
+    "year": 2022,
+    "aliases": [
+      "Batman 2022"
+    ]
+  },
+  {
+    "title": "Dune: Part Two",
+    "year": 2024,
+    "aliases": [
+      "Dune 2",
+      "Dune Part 2",
+      "Dune Part Two"
+    ]
+  },
+  {
+    "title": "John Wick",
+    "year": 2014,
+    "aliases": [
+      "John Wick 1",
+      "John Wick Chapter 1"
+    ]
+  },
+  {
+    "title": "Mission: Impossible – Fallout",
+    "year": 2018,
+    "aliases": [
+      "MI Fallout",
+      "Mission Impossible Fallout",
+      "Mission Impossible 6",
+      "M:I Fallout"
+    ]
+  },
+  {
+    "title": "Harry Potter and the Deathly Hallows – Part 2",
+    "year": 2011,
+    "aliases": [
+      "Harry Potter and the Deathly Hallows Part 2",
+      "Deathly Hallows Part 2",
+      "Harry Potter 8",
+      "Harry Potter 7 Part 2"
+    ]
+  },
+  {
+    "title": "Frozen II",
+    "year": 2019,
+    "aliases": [
+      "Frozen 2"
+    ]
+  },
+  {
+    "title": "Encanto",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Everything Everywhere All at Once",
+    "year": 2022,
+    "aliases": [
+      "EEAAO",
+      "Everything Everywhere"
+    ]
   }
 ]

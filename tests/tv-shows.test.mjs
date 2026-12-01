@@ -3,16 +3,17 @@ import {readFileSync} from 'node:fs';
 import {movies,newRoom,player,act,advance,eligibleMovies,matches} from '../lib/game.ts';
 import {parseSettings,collections,settingsLabel} from '../lib/game-settings.ts';
 import {dailyMovie} from '../lib/daily.ts';
+import {dailyBankEnd} from '../lib/movie-bank.ts';
 import {findTitles} from '../lib/title-search.ts';
 const shows=movies.filter(m=>m.region==='tv'),all=era=>c=>eligibleMovies({collection:c,era}).length;
 assert.equal(shows.length,107);
 assert(shows.every(m=>m.clues.length===3&&m.clues.every(c=>typeof c==='string'&&c.length>10)),'every show has 3 clues');
-// Appended at the end so saved decks keep their indices.
+// Appended after the films so saved decks keep their indices; the blockbuster pack is appended after them (dailyBankEnd).
 const firstTv=movies.findIndex(m=>m.region==='tv');
-assert(movies.slice(firstTv).every(m=>m.region==='tv'));assert.equal(movies.length-firstTv,107);
+assert.equal(dailyBankEnd-firstTv,107);assert(movies.slice(firstTv,dailyBankEnd).every(m=>m.region==='tv'));assert(movies.slice(dailyBankEnd).every(m=>m.region!=='tv'));
 assert.equal(eligibleMovies({collection:'shows',era:'all'}).length,107);
 assert(eligibleMovies({collection:'shows',era:'all'}).every(i=>movies[i].region==='tv'));
-assert.equal(all('all')('mixed'),200);assert.equal(all('all')('indian'),100);assert.equal(all('all')('hollywood'),100);
+assert.equal(all('all')('mixed'),257);assert.equal(all('all')('indian'),135);assert.equal(all('all')('hollywood'),122);
 for(const c of ['mixed','indian','hollywood'])assert(eligibleMovies({collection:c,era:'all'}).every(i=>movies[i].region!=='tv'));
 const classic=eligibleMovies({collection:'shows',era:'classic'}),modern=eligibleMovies({collection:'shows',era:'modern'});
 assert.equal(classic.length+modern.length,107);assert(classic.every(i=>movies[i].year<2010));assert(modern.every(i=>movies[i].year>=2010));
@@ -40,7 +41,7 @@ for(let round=0;round<3;round++){
 assert(matches(withAlias.title,withAlias)&&matches(withAlias.aliases[0],withAlias));
 assert(!matches('Not A Real Show Title',withAlias));
 // Daily Premiere never selects a TV show, and its mapping ignores them.
-const filmBank=movies.filter(m=>m.region!=='tv');
+const filmBank=movies.slice(0,dailyBankEnd).filter(m=>m.region!=='tv');
 for(let d=0;d<800;d++){
  const date=new Date(Date.UTC(2026,0,1)+d*86400000).toISOString().slice(0,10),pick=dailyMovie(date);
  assert.notEqual(pick.region,'tv');

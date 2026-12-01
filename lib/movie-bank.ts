@@ -1,5 +1,6 @@
 import tvShowRecords from '../data/tv-shows.json' with {type:'json'};
 import {expandedMovies} from './expanded-movies.ts';
+import blockbusterRecords from '../data/blockbuster-additions.json' with {type:'json'};
 export type Movie={title:string;year:number;language:string;region:"indian"|"hollywood"|"tv";aliases:string[];clues:string[]};
 export const movies:Movie[] = [
  {region:"hollywood",language:"English",year:1997,title:'Titanic',aliases:[],clues:['A drawing found inside a recovered safe leads a survivor to tell her story.','Two passengers fall in love during an ill-fated maiden voyage.','Jack and Rose meet aboard a ship that strikes an iceberg.']},
@@ -106,4 +107,8 @@ export const movies:Movie[] = [
  ,...expandedMovies,
  // TV shows are appended last so saved rooms' deck indices keep pointing at the same movies.
  ...(tvShowRecords as Movie[]),
+ // Hand-written blockbuster additions come after the TV shows for the same reason. Keep appending new titles here.
+ ...(blockbusterRecords as Movie[]),
 ];
+/** Everything before this index is the original film bank. Daily Premiere draws only from it so every date keeps its movie. */
+export const dailyBankEnd=movies.length-blockbusterRecords.length;
