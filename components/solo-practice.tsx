@@ -5,6 +5,7 @@ import {MovieTitleInput} from '@/components/movie-title-input';
 import {movies} from '@/lib/game';
 import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,practiceModes,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
 
+const clock=()=>Date.now();
 const poolLabel=(pool:PracticePool)=>practicePools.find(p=>p.value===pool)?.label??'';
 export function SoloPractice({onBack}:{onBack:()=>void}){
  const [phase,setPhase]=useState<'setup'|'run'|'end'>('setup');
@@ -45,7 +46,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  }
  function submit(){
   if(!movie||over||!guess.trim())return;
-  if(blitz&&blitzRemainingMs(startedAt.current,Date.now())<=0){finish(resultsRef.current);return;}
+  if(blitz&&blitzRemainingMs(startedAt.current,clock())<=0){finish(resultsRef.current);return;}
   const ok=guessMatches(guess,movie),out=resolveGuess(stage,ok);
   if(out.done){settle(out.points,ok?stage+1:0,ok?`Correct! ${out.points} points.`:'Not quite. No points this round.');return;}
   setWrong(w=>{const n=[...w];n[stage]=guess.trim();return n;});setGuess('');setStage(out.nextClue);
@@ -53,7 +54,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  }
  function reveal(){
   if(!movie||over)return;
-  if(blitz&&blitzRemainingMs(startedAt.current,Date.now())<=0){finish(resultsRef.current);return;}
+  if(blitz&&blitzRemainingMs(startedAt.current,clock())<=0){finish(resultsRef.current);return;}
   if(stage>=2){settle(0,0,'Revealed.');return;}
   setWrong(w=>{const n=[...w];n[stage]='';return n;});setStage(stage+1);
   setAnnounce(`Clue ${stage+2} of 3, worth ${pointsForClue(stage+1)} points: ${movie.clues[stage+1]}`);
@@ -74,7 +75,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const n=idx+1;setIdx(n);setStage(0);setGuess('');setWrong([]);setOver(null);
   setAnnounce(`Round ${n+1} of ${effLength===0?'endless':total}. Clue 1: ${movies[deck[n]].clues[0]}`);
  }
- advanceRef.current=()=>{if(phaseRef.current==='run'&&blitzRemainingMs(startedAt.current,Date.now())>0)next();else finish(resultsRef.current);};
+ useEffect(()=>{advanceRef.current=()=>{if(phaseRef.current==='run'&&blitzRemainingMs(startedAt.current,Date.now())>0)next();else finish(resultsRef.current);};});
  useEffect(()=>{
   if(phase!=='run'||!blitz)return;
   const tick=()=>{
