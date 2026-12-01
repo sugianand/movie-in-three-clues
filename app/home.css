@@ -190,3 +190,11 @@ footer>.footer-note{order:2;margin-left:auto;padding-top:10px;font-family:var(--
 @media (max-width:900px){
  header.tc-header{background:linear-gradient(180deg,rgba(9,11,15,.94),rgba(9,11,15,.78));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
 }
+
+/* Footer: "How to play" pill and tagline share one row, aligned with the page width; the open panel takes the full row. */
+footer:has(>.rules){max-width:none;align-items:center}
+footer>.rules:not([open]){flex:0 0 auto;width:auto}
+footer>.rules[open]{flex:1 1 100%;order:1}
+footer>.footer-note{align-self:center;padding-top:0}
+footer:has(>.rules[open])>.footer-note{order:2;margin-left:auto}
+@media (max-width:560px){footer:has(>.rules){flex-direction:row;flex-wrap:wrap;justify-content:space-between}footer>.footer-note{font-size:15px}}
