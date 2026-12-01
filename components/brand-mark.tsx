@@ -19,6 +19,6 @@ export function LogoSymbol({size = 40}: {size?: number}) {
 export function BrandMark() {
   return <span className="tc-logo">
     <LogoSymbol size={42}/>
-    <span className="tc-logo-word"><span>THREE</span><span>CLUES</span></span>
+    <span className="tc-logo-word"><span>THREE</span>{" "}<span>CLUES</span></span>
   </span>;
 }

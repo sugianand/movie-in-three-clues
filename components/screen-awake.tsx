@@ -30,5 +30,5 @@ export function ScreenAwake({status}:Readonly<{status?:string|null}>){
  },[enabled,matchActive,supported]);
  if(!supported)return null;
  function toggle(){const next=!enabled;setEnabled(next);setNotice(next?(matchActive?'Keeping this screen awake.':'Screen awake is armed for the next match.'):'Screen can sleep normally.');try{localStorage.setItem(screenAwakeKey,next?'on':'off');}catch{}}
- return <div className="screen-awake"><button type="button" aria-pressed={enabled} aria-label={`Keep screen awake ${enabled?'on':'off'}`} title="Keep screen awake during matches" onClick={toggle}>{enabled?<Sun size={17}/>:<Moon size={17}/>}<span>{active?'Awake':enabled?'Awake armed':'Screen sleep'}</span></button><span className="sr-only" role="status">{notice}</span></div>;
+ return <div className="screen-awake"><button type="button" aria-pressed={enabled} aria-label={`${active?'Awake':enabled?'Awake armed':'Screen sleep'}: keep screen awake ${enabled?'on':'off'}`} title="Keep screen awake during matches" onClick={toggle}>{enabled?<Sun size={17}/>:<Moon size={17}/>}<span>{active?'Awake':enabled?'Awake armed':'Screen sleep'}</span></button><span className="sr-only" role="status">{notice}</span></div>;
 }
