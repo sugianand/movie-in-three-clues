@@ -140,3 +140,33 @@
  .daily-area .daily-marks>span{width:48px;height:48px}
  .daily-area .daily-card-panel{padding:12px}
 }
+
+/* Merge consistency pass: repeat-guess notice, skip dialog, challenge banner, streak hint, solve breakdown. */
+/* Tailwind utilities are not guaranteed in the production build, so position the dialog explicitly. */
+[data-slot=alert-dialog-overlay]{position:fixed;inset:0;z-index:90;background:rgba(4,6,10,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.leave-dialog[data-slot=alert-dialog-content]{position:fixed;z-index:91;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;gap:14px;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;font-family:var(--tc-font)}
+.leave-dialog{background:rgba(10,12,18,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10)!important;border-radius:20px!important;padding:28px!important;box-shadow:0 30px 90px #000c;color:#fff!important}
+.leave-dialog [data-slot=alert-dialog-header]{display:grid;gap:10px;text-align:left}
+.leave-dialog [data-slot=alert-dialog-title]{margin:0;font-family:var(--tc-display);font-weight:400;font-size:38px;letter-spacing:.03em;line-height:1;text-transform:uppercase;color:#fff}
+.leave-dialog [data-slot=alert-dialog-description]{margin:0;font-size:16px;line-height:1.6;color:#d5d9e2}
+.leave-dialog [data-slot=alert-dialog-footer]{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-top:8px}
+.leave-dialog [data-slot=alert-dialog-cancel],.leave-dialog [data-slot=alert-dialog-footer]>button:not(.leave-confirm){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;font:600 15px/1 var(--tc-font);cursor:pointer}
+.leave-dialog [data-slot=alert-dialog-cancel]:hover{background:rgba(255,255,255,.12)}
+.leave-dialog .leave-confirm{min-height:48px;padding:0 24px;border-radius:12px;background:var(--brand-accent);border:1px solid var(--brand-accent);color:#fff;font:700 15px/1 var(--tc-font);box-shadow:0 6px 20px rgba(65,105,255,.35);cursor:pointer}
+.leave-dialog .leave-confirm:hover:not(:disabled){background:#5a7bff}
+.leave-dialog .leave-confirm:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
+.leave-dialog .error{margin:0;padding:12px 14px;font-size:14px;color:#ffd0d0;background:rgba(255,80,80,.14);border:1px solid rgba(255,120,120,.4);border-radius:12px}
+@media (max-width:480px){.leave-dialog{padding:22px!important}.leave-dialog [data-slot=alert-dialog-title]{font-size:32px}.leave-dialog [data-slot=alert-dialog-footer]{flex-direction:column-reverse}.leave-dialog [data-slot=alert-dialog-footer]>*{width:100%}}
+
+.daily-area .notice{margin:12px 0 0;padding:12px 16px;font-size:14px;font-weight:500;line-height:1.5;color:#fff;background:rgba(65,105,255,.14);border:1px solid rgba(65,105,255,.45);border-radius:12px}
+.daily-area .daily-challenge{display:grid;gap:4px;width:100%;max-width:none;margin:0 0 20px;padding:18px 22px;font-family:var(--tc-font);color:#fff;background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(65,105,255,.55);border-radius:20px;box-shadow:0 20px 60px #0006}
+.daily-area .daily-challenge>span{font-size:12px;font-weight:700;letter-spacing:.14em;color:#8ea5ff}
+.daily-area .daily-challenge>strong{font-family:var(--tc-display);font-weight:400;font-size:30px;letter-spacing:.03em;line-height:1.05;text-transform:uppercase;color:#fff}
+.daily-area .daily-challenge>small{font-size:14px;line-height:1.5;color:#d5d9e2}
+.daily-area .daily-challenge-expired,.daily-area .daily-challenge-out-of-reach{border-color:rgba(255,255,255,.14)}
+.daily-area .daily-streak small{flex:1 0 100%;font-size:13px;line-height:1.4;color:#c9cfdb;text-align:left}
+.daily-area .daily-streak{flex-wrap:wrap}
+.daily-area .daily-stats :is(p,small),.daily-area .daily-history p{font-size:13px;line-height:1.5}
+.daily-area .daily-performance{background:rgba(10,12,18,.72)}
+.daily-area .daily-stats .quiet{font-size:13px}
+.daily-area .daily-screen .error{margin:16px 0 0;padding:13px 16px;font-size:15px;line-height:1.45;color:#ffd0d0;background:rgba(255,80,80,.14);border:1px solid rgba(255,120,120,.4);border-radius:12px}
