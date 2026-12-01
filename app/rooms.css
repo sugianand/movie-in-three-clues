@@ -251,3 +251,33 @@ main .room-tabs[data-slot=tabs-list]{box-sizing:border-box;height:auto!important
 main .room-tabs [data-slot=tabs-trigger]{box-sizing:border-box;flex:1 1 0;height:40px!important;min-height:40px!important;margin:0;padding:0 14px!important;border:0;line-height:1;border-radius:999px}
 main .room-tabs [data-slot=tabs-trigger][data-state=active]{box-shadow:0 2px 8px rgba(65,105,255,.35)}
 @media (min-width:700px){main .room-tabs[data-slot=tabs-list]{width:auto;min-width:280px}}
+
+/* Settings panel: poster-style dark glass, Bebas Neue headings, DM Sans text. */
+main .settings-panel{font-family:var(--tc-font);color:#fff;background:rgba(10,12,18,.72)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10)!important;border-radius:20px!important;padding:clamp(20px,3vw,32px);box-shadow:0 18px 60px rgba(0,0,0,.45)}
+main .settings-heading{display:flex;align-items:center;gap:16px}
+main .settings-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--brand-accent) 22%,transparent);border:1px solid color-mix(in srgb,var(--brand-accent) 55%,transparent);color:#fff}
+main .settings-panel .eyebrow{font-family:var(--tc-font);font-size:12px;font-weight:700;letter-spacing:.16em;color:rgba(255,255,255,.66)}
+main .settings-panel h2{font-family:var(--tc-display);font-weight:400;font-size:clamp(36px,6vw,52px);letter-spacing:.04em;line-height:1;margin:2px 0 0;text-transform:uppercase}
+main .settings-description{font-size:16px;line-height:1.5;color:rgba(255,255,255,.80);max-width:62ch;margin:14px 0 22px}
+main .settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px}
+main .settings-fields>div{min-width:0}
+main .settings-fields label{display:block;margin:0 0 8px;font-family:var(--tc-display);font-weight:400;font-size:22px;letter-spacing:.06em;line-height:1;color:#fff}
+main .settings-fields .movie-select[data-slot=select-trigger]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:52px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-family:var(--tc-font);font-size:16px;font-weight:600;text-align:left;cursor:pointer;box-shadow:none}
+main .settings-fields .movie-select [data-slot=select-value]{flex:1 1 auto;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main .settings-fields .movie-select svg{flex:0 0 auto;width:18px;height:18px;opacity:.75}
+main .settings-fields .movie-select[data-state=open],main .settings-fields .movie-select:focus-visible{border-color:var(--brand-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-accent) 30%,transparent);outline:0}
+main .settings-fields .movie-select:disabled{opacity:.6;cursor:not-allowed}
+main .settings-fields .form-hint{margin:8px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.68)}
+main .pool-preview{display:flex;align-items:center;gap:16px;margin:26px 0 16px;padding:16px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--brand-accent) 50%,transparent);background:color-mix(in srgb,var(--brand-accent) 14%,rgba(10,12,18,.6));font-family:var(--tc-font);color:#fff}
+main .pool-preview strong{display:block;font-family:var(--tc-display);font-weight:400;font-size:34px;letter-spacing:.04em;line-height:1;color:#fff}
+main .pool-preview span{font-size:14px;color:rgba(255,255,255,.76)}
+main .pool-preview .pool-total{margin-left:auto;font-size:13px;white-space:nowrap}
+main .settings-rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+main .settings-rules span{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:13px;font-weight:600;color:#fff}
+main .settings-panel>.quiet{font-size:14px;line-height:1.5;color:rgba(255,255,255,.66);margin:0 0 18px;max-width:70ch}
+main .settings-panel>.primary{min-height:54px;border-radius:12px;padding:0 28px;font-family:var(--tc-font);font-size:16px;font-weight:700}
+.movie-select-menu[data-slot=select-content]{background:rgba(10,12,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;color:#fff;font-family:var(--tc-font);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.movie-select-menu [data-slot=select-item]{display:flex;align-items:center;min-height:44px;padding:0 36px 0 12px;border-radius:9px;font-size:15px;font-weight:500;cursor:pointer;color:rgba(255,255,255,.88)}
+.movie-select-menu [data-slot=select-item]:hover,.movie-select-menu [data-slot=select-item][data-highlighted]{background:rgba(255,255,255,.08);color:#fff;outline:0}
+.movie-select-menu [data-slot=select-item][data-state=checked]{background:color-mix(in srgb,var(--brand-accent) 28%,transparent);color:#fff;font-weight:700;box-shadow:inset 0 0 0 1px var(--brand-accent)}
+@media (max-width:700px){main .settings-fields{grid-template-columns:1fr}main .pool-preview{flex-wrap:wrap}main .pool-preview .pool-total{margin-left:0;width:100%}main .settings-panel>.primary{width:100%}}
