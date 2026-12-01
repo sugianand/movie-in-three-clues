@@ -22,6 +22,10 @@ header.tc-header{position:sticky;top:0;z-index:60;height:auto;display:block;padd
 .tc-nav .theme-popover{right:0;left:auto;top:calc(100% + 12px)}
 .tc-home:focus-visible,.tc-nav-link:focus-visible,.tc-nav summary:focus-visible,.tc-btn:focus-visible{outline:3px solid var(--focus-ring,var(--brand-accent));outline-offset:3px}
 .theme-option-original .theme-art{background:linear-gradient(125deg,#1b2b6b,#0b0d12);color:#fff;font-weight:800;letter-spacing:.14em}
+.tc-nav :is(.cinema-sound,.screen-awake) button{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid color-mix(in srgb,var(--foreground) 40%,transparent);border-radius:999px;background:transparent;color:var(--foreground);font:600 15px/1 var(--tc-font);text-shadow:0 1px 8px #000;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.tc-nav :is(.cinema-sound,.screen-awake) button:hover{background:color-mix(in srgb,var(--foreground) 15%,transparent);border-color:color-mix(in srgb,var(--foreground) 28%,transparent)}
+.tc-nav :is(.cinema-sound,.screen-awake) button[aria-pressed=true] svg{color:var(--ring,var(--brand-accent));filter:drop-shadow(0 0 7px color-mix(in srgb,var(--brand-accent) 65%,transparent))}
+.tc-nav :is(.cinema-sound,.screen-awake) button:focus-visible{outline:3px solid var(--focus-ring,var(--brand-accent));outline-offset:3px}
 
 /* Hero */
 .tc-landing{overflow-x:clip;font-family:var(--tc-font);color:var(--foreground);padding:clamp(40px,7vw,84px) 0 clamp(48px,7vw,88px)}
@@ -79,6 +83,7 @@ header.tc-header{position:sticky;top:0;z-index:60;height:auto;display:block;padd
  .tc-clues{grid-template-columns:minmax(0,1fr);gap:10px}
  .tc-clues li{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'n b' 'h h';align-items:center;column-gap:12px;row-gap:2px;padding:14px 16px}
  .tc-clue-n{grid-area:n}.tc-clues b{grid-area:b;justify-self:end;font-size:30px}.tc-clue-hint{grid-area:h}
+ .tc-nav :is(.cinema-sound,.screen-awake) button{width:40px;min-height:40px;justify-content:center;padding:0}.tc-nav :is(.cinema-sound,.screen-awake) button span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 }
 @media (max-width:380px){
  .tc-logo-word{display:none}

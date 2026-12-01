@@ -286,3 +286,13 @@ main .settings-panel>.primary{min-height:54px;border-radius:12px;padding:0 28px;
 main .ticket>.error,main .ticket .error,main .screen .error,main .settings-panel .error{margin:16px 0 0;padding:13px 16px;font-family:var(--tc-font);font-size:15px;font-weight:500;line-height:1.45;color:#ffd0d0;background:rgba(255,80,80,.14);border:1px solid rgba(255,120,120,.40);border-radius:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* Settings heading uses the poster display face like every other screen heading. */
 main .settings-heading h2{font-family:var(--tc-display)!important;font-weight:400!important;letter-spacing:.03em!important;text-transform:uppercase;line-height:.95}
+/* Quick setup presets (merged from the Series/Passport branch) in the poster-style glass look. */
+main .settings-panel .game-presets{padding:16px 18px;border:1px solid rgba(255,255,255,.10);border-radius:20px;background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-family:var(--tc-font)}
+main .settings-panel .game-presets>div:first-child span{font-size:11px;letter-spacing:.2em}
+main .settings-panel .game-presets>div:first-child strong{font-family:var(--tc-display);font-weight:400;font-size:24px;letter-spacing:.03em;line-height:1}
+main .settings-panel .game-presets>div:first-child small{font-size:13px;color:rgba(255,255,255,.7)}
+main .settings-panel .game-preset-grid button{gap:4px;min-height:64px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);font-family:var(--tc-font)}
+main .settings-panel .game-preset-grid button:hover:not(:disabled){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}
+main .settings-panel .game-preset-grid button[aria-pressed="true"]{border-color:var(--brand-accent);box-shadow:0 0 0 1px var(--brand-accent)}
+main .settings-panel .game-preset-grid b{font-size:15px;font-weight:700}
+main .settings-panel .game-preset-grid span{font-size:12.5px;color:rgba(255,255,255,.72)}
