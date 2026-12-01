@@ -170,3 +170,13 @@
 .daily-area .daily-performance{background:rgba(10,12,18,.72)}
 .daily-area .daily-stats .quiet{font-size:13px}
 .daily-area .daily-screen .error{margin:16px 0 0;padding:13px 16px;font-size:15px;line-height:1.45;color:#ffd0d0;background:rgba(255,80,80,.14);border:1px solid rgba(255,120,120,.4);border-radius:12px}
+
+/* ---- Accessibility pass: reduced motion ---- */
+/* globals.css already disables animation and transitions; also remove the movement left in hover/press states. */
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ button,.primary,.secondary,.tc-btn,a{transform:none!important}
+ button:hover,button:active,.primary:hover,.tc-btn:hover,.tc-btn:active,.theme-option:hover{transform:none!important}
+ .round-countdown *,.celebrate *,[class*=confetti] *,[class*=celebrat] *{animation:none!important;transition:none!important}
+ .spin{animation:none!important}
+}
