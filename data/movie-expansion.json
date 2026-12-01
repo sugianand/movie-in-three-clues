@@ -1137,7 +1137,12 @@
   "character": "Lieutenant Aldo \"The Apache\" Raine",
   "genre": "drama / action",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/16869"
+  "source": "https://www.themoviedb.org/movie/16869",
+  "clues": [
+   "A dairy farmer in occupied France is questioned by a polite but menacing SS colonel.",
+   "A squad of Jewish-American soldiers and a vengeful cinema owner separately plot against Nazi leaders at a film premiere.",
+   "Brad Pitt’s Aldo Raine and Christoph Waltz’s Hans Landa star in Quentin Tarantino’s war film."
+  ]
  },
  {
   "title": "The Hangover",
@@ -1154,7 +1159,12 @@
   "character": "Phil Wenneck",
   "genre": "comedy",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/18785"
+  "source": "https://www.themoviedb.org/movie/18785",
+  "clues": [
+   "Three friends wake in a wrecked Las Vegas suite with a tiger in the bathroom and a baby in the closet.",
+   "Groomsmen retrace a forgotten night to find the missing groom before the wedding.",
+   "Bradley Cooper, Ed Helms and Zach Galifianakis play Phil, Stu and Alan."
+  ]
  },
  {
   "title": "The Empire Strikes Back",
@@ -1244,7 +1254,12 @@
   "aliases": [
    "Seven"
   ],
-  "source": "https://www.themoviedb.org/movie/807"
+  "source": "https://www.themoviedb.org/movie/807",
+  "clues": [
+   "A detective one week from retirement is paired with an eager new partner in a rain-soaked city.",
+   "Two detectives hunt a killer whose murders are each modeled on one of the deadly sins.",
+   "Morgan Freeman’s Somerset and Brad Pitt’s Mills chase a killer known only as John Doe."
+  ]
  },
  {
   "title": "Harry Potter and the Goblet of Fire",
@@ -1553,7 +1568,12 @@
   "character": "Robert Angier",
   "genre": "drama / mystery",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/1124"
+  "source": "https://www.themoviedb.org/movie/1124",
+  "clues": [
+   "A magician’s assistant drowns in a water tank during a performance, turning two colleagues into lifelong rivals.",
+   "Two stage illusionists in Victorian London sabotage each other in pursuit of the perfect teleportation trick.",
+   "Hugh Jackman and Christian Bale compete, with David Bowie as Nikola Tesla, in Christopher Nolan’s thriller."
+  ]
  },
  {
   "title": "Taken",
@@ -1587,7 +1607,12 @@
   "character": "William \"Billy\" Costigan, Jr.",
   "genre": "drama / thriller",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/1422"
+  "source": "https://www.themoviedb.org/movie/1422",
+  "clues": [
+   "A crime boss grooms a boy who later joins the state police as his mole.",
+   "An undercover cop inside the Irish mob and a gangster inside the police race to expose each other in Boston.",
+   "Leonardo DiCaprio, Matt Damon and Jack Nicholson star in Martin Scorsese’s Oscar-winning thriller."
+  ]
  },
  {
   "title": "Schindler's List",
@@ -1689,7 +1714,12 @@
   "character": "Paul Edgecomb",
   "genre": "fantasy / drama",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/497"
+  "source": "https://www.themoviedb.org/movie/497",
+  "clues": [
+   "An elderly man in a nursing home is moved to tears by an old film and recalls the year 1935.",
+   "A guard on death row discovers that a gentle giant convicted of murder has a healing gift.",
+   "Tom Hanks plays Paul Edgecomb, with Michael Clarke Duncan as John Coffey and a mouse named Mr. Jingles."
+  ]
  },
  {
   "title": "Transformers",
@@ -1859,7 +1889,12 @@
   "character": "James Bond",
   "genre": "adventure / action",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/36557"
+  "source": "https://www.themoviedb.org/movie/36557",
+  "clues": [
+   "A newly promoted double-0 agent chases a bomb-maker across a construction site in Madagascar.",
+   "A spy enters a high-stakes poker game in Montenegro to bankrupt a terrorist financier.",
+   "Daniel Craig’s first Bond film pits him against Mads Mikkelsen’s Le Chiffre, with Eva Green as Vesper Lynd."
+  ]
  },
  {
   "title": "Raiders of the Lost Ark",
@@ -3410,7 +3445,12 @@
   "character": "Cady Heron",
   "genre": "comedy",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/10625"
+  "source": "https://www.themoviedb.org/movie/10625",
+  "clues": [
+   "A teenager raised in Africa by researcher parents enrolls in an American high school for the first time.",
+   "A new student infiltrates a powerful clique to sabotage its queen bee, then starts becoming just like her.",
+   "Lindsay Lohan’s Cady faces Rachel McAdams’s Regina George and the Plastics."
+  ]
  },
  {
   "title": "A Bug's Life",
@@ -4825,7 +4865,12 @@
   "character": "Pete 'Maverick' Mitchell",
   "genre": "action / romance",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/744"
+  "source": "https://www.themoviedb.org/movie/744",
+  "clues": [
+   "A cocky naval aviator gets a place at an elite school after a rattled squadron-mate hands in his wings.",
+   "Hotshot fighter pilots compete for a trophy at a flight school while one romances an instructor.",
+   "Tom Cruise plays Maverick opposite Val Kilmer’s Iceman, with Goose in the back seat."
+  ]
  },
  {
   "title": "Meet the Parents",
@@ -9058,7 +9103,12 @@
   "character": "James Bond",
   "genre": "action / adventure",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/37724"
+  "source": "https://www.themoviedb.org/movie/37724",
+  "clues": [
+   "A field agent is accidentally shot by a colleague while fighting on top of a moving train in Turkey.",
+   "A former agent with a grudge against his old boss attacks MI6 and its leadership.",
+   "Daniel Craig’s James Bond faces Javier Bardem’s Silva while protecting Judi Dench’s M."
+  ]
  },
  {
   "title": "Suicide Squad",
@@ -10061,7 +10111,12 @@
   "character": "Andrew Neimann",
   "genre": "drama",
   "aliases": [],
-  "source": "https://www.themoviedb.org/movie/244786"
+  "source": "https://www.themoviedb.org/movie/244786",
+  "clues": [
+   "A first-year drummer is invited into an elite conservatory band by a feared conductor.",
+   "An ambitious young jazz drummer endures brutal, abusive training in his quest for greatness.",
+   "Miles Teller and J. K. Simmons clash over “Caravan” and whether he is rushing or dragging."
+  ]
  },
  {
   "title": "The Amazing Spider-Man 2",

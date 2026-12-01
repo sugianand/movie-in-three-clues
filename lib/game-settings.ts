@@ -1,4 +1,4 @@
-export const collections=[{value:'mixed',label:'Mixed cinema',description:'100 Indian + 100 American'},{value:'indian',label:'Indian cinema',description:'100 Hindi, Tamil & Telugu favorites'},{value:'hollywood',label:'American cinema',description:'100 popular Hollywood favorites'},{value:'shows',label:'TV shows',description:'107 hit series from around the world'}] as const;
+export const collections=[{value:'mixed',label:'Mixed cinema',description:'135 Indian + 122 American'},{value:'indian',label:'Indian cinema',description:'135 Hindi, Tamil, Telugu, Kannada & Malayalam favorites'},{value:'hollywood',label:'American cinema',description:'122 popular Hollywood favorites'},{value:'shows',label:'TV shows',description:'107 hit series from around the world'}] as const;
 export const eras=[{value:'all',label:'All years'},{value:'classic',label:'Before 2010'},{value:'modern',label:'2010 onward'}] as const;
 export const difficulties=[{value:'easy',label:'Easy',seconds:30},{value:'normal',label:'Normal',seconds:15},{value:'hard',label:'Hard',seconds:10}] as const;
 export const teams=[{id:'purple',name:'Team Purple'},{id:'gold',name:'Team Gold'}] as const;
