@@ -264,3 +264,8 @@ footer:has(>.rules[open])>.footer-note{order:2;margin-left:auto}
 .movie-night-passport>small,.movie-night-passport>p:last-child,.passport-stats small{font-size:13px;color:#aab1bf}
 .passport-achievement-grid :is(span,b),.passport-goal-grid span{font-size:12px}
 .encore-home-copy>span{display:block}.encore-home-copy>small{display:block;margin-top:6px;font-size:13px}
+
+/* ---- Accessibility pass: contrast ---- */
+/* White text on the default #4169ff accent measured 4.47:1; this shade clears WCAG AA (4.5:1) for small text.
+   Specificity (0,1,1) beats :root/.dark but stays below the themed :root[data-cinema-theme] overrides. */
+html:root,html.dark{--brand-accent:#3d63f5;--primary:#3d63f5}
