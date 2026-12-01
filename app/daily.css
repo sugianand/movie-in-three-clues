@@ -79,6 +79,46 @@
 .daily-area .daily-recap b{font-family:var(--tc-display);font-weight:400;font-size:24px;color:#8ea5ff}
 .daily-area .daily-share-text{background:rgba(0,0,0,.4);border-radius:12px}
 
+/* Result polish */
+.daily-area .daily-result-icon{margin:0 0 16px;width:60px;height:60px}
+.daily-area .daily-screen .eyebrow+.daily-answer{margin-top:6px}
+.daily-area .daily-answer{margin:6px 0 10px;overflow-wrap:anywhere}
+.daily-area .movie-meta{font-family:var(--tc-font);font-size:14px!important;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:#c9cfdb!important;margin:0 0 4px!important}
+.daily-area .daily-points{display:flex;align-items:baseline;gap:12px;margin:12px 0 18px}
+.daily-area .daily-points span{margin:0;font-weight:500}
+.daily-area .daily-marks{gap:12px;margin-bottom:24px}
+.daily-area .daily-marks>span{width:52px;height:52px;border:1px solid rgba(255,255,255,.18)}
+.daily-area .daily-marks .mark-miss{background:rgba(255,255,255,.10);color:#fff}
+.daily-area .daily-marks .mark-hit{box-shadow:0 6px 20px rgba(65,105,255,.4)}
+.daily-area .daily-screen .primary.wide{min-height:54px;border-radius:12px;font-size:16px;font-weight:700;background:var(--brand-accent);border:1px solid var(--brand-accent);color:#fff;box-shadow:0 6px 20px rgba(65,105,255,.35)}
+.daily-area .daily-card{margin-top:14px}
+.daily-area .daily-card .secondary,.daily-area .daily-card a.secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.35);color:#fff;font-family:var(--tc-font);font-size:15px;font-weight:600;text-decoration:none}
+.daily-area .daily-card .secondary:hover{background:rgba(255,255,255,.14)}
+.daily-area .daily-card-panel{margin-top:14px;padding:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);border-radius:16px}
+.daily-area .daily-card-preview{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+.daily-area .daily-card-actions{display:flex;gap:10px;margin-top:14px}
+.daily-area .daily-card-actions>*{flex:1}
+.daily-area .daily-card .quiet,.daily-area .daily-card-panel [role=status]{color:#aab1bf;font-size:13px;margin:10px 0 0}
+.daily-area .daily-recap{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.10)}
+.daily-area .daily-recap summary{font-size:15px;font-weight:700;letter-spacing:.04em;color:#fff;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.daily-area .daily-recap>div{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.daily-area .daily-recap>div:first-of-type{border-top:0}
+.daily-area .daily-recap>div>p:first-child{display:flex;gap:16px;align-items:baseline;margin:0;font-size:16px;line-height:1.55;color:#fff}
+.daily-area .daily-recap b{flex:0 0 34px;line-height:1}
+.daily-area .daily-recap .daily-attempt{margin:10px 0 0 50px;padding-top:8px;border-top:0;font-size:13px;color:#c9cfdb}
+.daily-area .daily-attempt strong{color:#8b93a3;letter-spacing:.12em}
+.daily-area .daily-attempt-hit strong{color:#8ea5ff}
+.daily-area .daily-history-row{display:flex;align-items:center;gap:12px;font-size:14px}
+.daily-area .daily-history-row>span:first-child{flex:0 0 52px;color:#c9cfdb;font-weight:600}
+.daily-area .daily-history-row>span:nth-child(2){flex:1;display:flex;gap:6px}
+.daily-area .daily-history-row i{width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.28)}
+.daily-area .daily-history-row .history-hit{background:var(--brand-accent)}
+.daily-area .daily-history-row .history-skip{background:transparent;border:1px solid rgba(255,255,255,.35)}
+.daily-area .daily-history-row b{font-weight:700;color:#fff}
+.daily-area .daily-history .eyebrow,.daily-area .daily-stats .eyebrow{display:block;margin-bottom:6px}
+.daily-area .daily-streak svg{color:var(--brand-accent)}
+.daily-area .daily-stat-grid>div{display:flex;flex-direction:column}
+
 @media(max-width:760px){
  .daily-area .daily-heading>p{text-align:left;font-size:16px;white-space:normal}
  .daily-area .daily-nav{flex-wrap:wrap}
@@ -95,4 +135,8 @@
  .daily-area .daily-screen .guess-row input{min-width:0}
  .daily-area .daily-screen .guess-row .primary{padding:0 22px}
  .daily-area .daily-points{font-size:80px}
+ .daily-area .daily-recap .daily-attempt{margin-left:0}
+ .daily-area .daily-recap>div>p:first-child{gap:12px}
+ .daily-area .daily-marks>span{width:48px;height:48px}
+ .daily-area .daily-card-panel{padding:12px}
 }
