@@ -5653,5 +5653,600 @@
     "title": "Contraband",
     "year": 2012,
     "aliases": []
+  },
+  {
+    "title": "Stranger Things",
+    "year": 2016,
+    "aliases": []
+  },
+  {
+    "title": "Squid Game",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Alice in Borderland",
+    "year": 2020,
+    "aliases": [
+      "Imawa no Kuni no Arisu"
+    ]
+  },
+  {
+    "title": "Severance",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Money Heist",
+    "year": 2017,
+    "aliases": [
+      "La Casa de Papel",
+      "Casa de Papel"
+    ]
+  },
+  {
+    "title": "Breaking Bad",
+    "year": 2008,
+    "aliases": []
+  },
+  {
+    "title": "Cobra Kai",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "All of Us Are Dead",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Better Call Saul",
+    "year": 2015,
+    "aliases": [
+      "BCS"
+    ]
+  },
+  {
+    "title": "Game of Thrones",
+    "year": 2011,
+    "aliases": [
+      "GoT"
+    ]
+  },
+  {
+    "title": "House of the Dragon",
+    "year": 2022,
+    "aliases": [
+      "HotD"
+    ]
+  },
+  {
+    "title": "The Last of Us",
+    "year": 2023,
+    "aliases": [
+      "TLOU"
+    ]
+  },
+  {
+    "title": "The Witcher",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Wednesday",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "The Mandalorian",
+    "year": 2019,
+    "aliases": [
+      "Mando"
+    ]
+  },
+  {
+    "title": "The Boys",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "The Office",
+    "year": 2005,
+    "aliases": [
+      "The Office US"
+    ]
+  },
+  {
+    "title": "Friends",
+    "year": 1994,
+    "aliases": []
+  },
+  {
+    "title": "Brooklyn Nine-Nine",
+    "year": 2013,
+    "aliases": [
+      "B99",
+      "Brooklyn 99"
+    ]
+  },
+  {
+    "title": "Sherlock",
+    "year": 2010,
+    "aliases": []
+  },
+  {
+    "title": "Black Mirror",
+    "year": 2011,
+    "aliases": []
+  },
+  {
+    "title": "Dark",
+    "year": 2017,
+    "aliases": []
+  },
+  {
+    "title": "Narcos",
+    "year": 2015,
+    "aliases": []
+  },
+  {
+    "title": "Ozark",
+    "year": 2017,
+    "aliases": []
+  },
+  {
+    "title": "The Crown",
+    "year": 2016,
+    "aliases": []
+  },
+  {
+    "title": "Succession",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "The Bear",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Ted Lasso",
+    "year": 2020,
+    "aliases": []
+  },
+  {
+    "title": "Loki",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "WandaVision",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Arcane",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Invincible",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Westworld",
+    "year": 2016,
+    "aliases": []
+  },
+  {
+    "title": "Chernobyl",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "True Detective",
+    "year": 2014,
+    "aliases": []
+  },
+  {
+    "title": "Mindhunter",
+    "year": 2017,
+    "aliases": []
+  },
+  {
+    "title": "The Umbrella Academy",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Lucifer",
+    "year": 2016,
+    "aliases": []
+  },
+  {
+    "title": "Prison Break",
+    "year": 2005,
+    "aliases": []
+  },
+  {
+    "title": "Vikings",
+    "year": 2013,
+    "aliases": []
+  },
+  {
+    "title": "The Walking Dead",
+    "year": 2010,
+    "aliases": [
+      "TWD"
+    ]
+  },
+  {
+    "title": "Sex Education",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Bridgerton",
+    "year": 2020,
+    "aliases": []
+  },
+  {
+    "title": "Shōgun",
+    "year": 2024,
+    "aliases": [
+      "Shogun"
+    ]
+  },
+  {
+    "title": "Fallout",
+    "year": 2024,
+    "aliases": []
+  },
+  {
+    "title": "Sacred Games",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "Mirzapur",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "The Family Man",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Scam 1992: The Harshad Mehta Story",
+    "year": 2020,
+    "aliases": [
+      "Scam 1992",
+      "Scam 92",
+      "The Harshad Mehta Story"
+    ]
+  },
+  {
+    "title": "Panchayat",
+    "year": 2020,
+    "aliases": []
+  },
+  {
+    "title": "Kota Factory",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Asur",
+    "year": 2020,
+    "aliases": [
+      "Asur: Welcome to Your Dark Side"
+    ]
+  },
+  {
+    "title": "Paatal Lok",
+    "year": 2020,
+    "aliases": [
+      "Pataal Lok"
+    ]
+  },
+  {
+    "title": "Delhi Crime",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Farzi",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "Rocket Boys",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Aspirants",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Special OPS",
+    "year": 2020,
+    "aliases": [
+      "Special Ops"
+    ]
+  },
+  {
+    "title": "Gullak",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Aarya",
+    "year": 2020,
+    "aliases": []
+  },
+  {
+    "title": "The Sopranos",
+    "year": 1999,
+    "aliases": []
+  },
+  {
+    "title": "The Wire",
+    "year": 2002,
+    "aliases": []
+  },
+  {
+    "title": "Mad Men",
+    "year": 2007,
+    "aliases": []
+  },
+  {
+    "title": "Dexter",
+    "year": 2006,
+    "aliases": []
+  },
+  {
+    "title": "House",
+    "year": 2004,
+    "aliases": [
+      "House M.D.",
+      "House MD"
+    ]
+  },
+  {
+    "title": "Lost",
+    "year": 2004,
+    "aliases": []
+  },
+  {
+    "title": "How I Met Your Mother",
+    "year": 2005,
+    "aliases": [
+      "HIMYM"
+    ]
+  },
+  {
+    "title": "Modern Family",
+    "year": 2009,
+    "aliases": []
+  },
+  {
+    "title": "The Big Bang Theory",
+    "year": 2007,
+    "aliases": [
+      "TBBT"
+    ]
+  },
+  {
+    "title": "Rick and Morty",
+    "year": 2013,
+    "aliases": []
+  },
+  {
+    "title": "The Simpsons",
+    "year": 1989,
+    "aliases": []
+  },
+  {
+    "title": "Avatar: The Last Airbender",
+    "year": 2005,
+    "aliases": [
+      "ATLA",
+      "Avatar"
+    ]
+  },
+  {
+    "title": "Euphoria",
+    "year": 2019,
+    "aliases": []
+  },
+  {
+    "title": "Yellowstone",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "Reacher",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Daredevil",
+    "year": 2015,
+    "aliases": []
+  },
+  {
+    "title": "The Night Agent",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "3 Body Problem",
+    "year": 2024,
+    "aliases": [
+      "Three Body Problem"
+    ]
+  },
+  {
+    "title": "You",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "Outer Banks",
+    "year": 2020,
+    "aliases": [
+      "OBX"
+    ]
+  },
+  {
+    "title": "Lupin",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "The Queen's Gambit",
+    "year": 2020,
+    "aliases": []
+  },
+  {
+    "title": "Andor",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "The Penguin",
+    "year": 2024,
+    "aliases": []
+  },
+  {
+    "title": "Silo",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "Only Murders in the Building",
+    "year": 2021,
+    "aliases": [
+      "OMITB"
+    ]
+  },
+  {
+    "title": "One Piece",
+    "year": 1999,
+    "aliases": []
+  },
+  {
+    "title": "Attack on Titan",
+    "year": 2013,
+    "aliases": [
+      "AoT",
+      "Shingeki no Kyojin"
+    ]
+  },
+  {
+    "title": "Death Note",
+    "year": 2006,
+    "aliases": []
+  },
+  {
+    "title": "Demon Slayer: Kimetsu no Yaiba",
+    "year": 2019,
+    "aliases": [
+      "Demon Slayer",
+      "Kimetsu no Yaiba"
+    ]
+  },
+  {
+    "title": "Jujutsu Kaisen",
+    "year": 2020,
+    "aliases": [
+      "JJK"
+    ]
+  },
+  {
+    "title": "Naruto",
+    "year": 2002,
+    "aliases": []
+  },
+  {
+    "title": "Sweet Home",
+    "year": 2020,
+    "aliases": []
+  },
+  {
+    "title": "Hellbound",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Moving",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "The Glory",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Vincenzo",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Crash Landing on You",
+    "year": 2019,
+    "aliases": [
+      "CLOY"
+    ]
+  },
+  {
+    "title": "Suits",
+    "year": 2011,
+    "aliases": []
+  },
+  {
+    "title": "Peacemaker",
+    "year": 2022,
+    "aliases": []
+  },
+  {
+    "title": "Gen V",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "Blue Eye Samurai",
+    "year": 2023,
+    "aliases": []
+  },
+  {
+    "title": "The Haunting of Hill House",
+    "year": 2018,
+    "aliases": []
+  },
+  {
+    "title": "Baby Reindeer",
+    "year": 2024,
+    "aliases": []
+  },
+  {
+    "title": "Adolescence",
+    "year": 2025,
+    "aliases": []
+  },
+  {
+    "title": "The White Lotus",
+    "year": 2021,
+    "aliases": []
+  },
+  {
+    "title": "Fargo",
+    "year": 2014,
+    "aliases": []
   }
 ]

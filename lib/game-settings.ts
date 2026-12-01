@@ -1,9 +1,9 @@
-export const collections=[{value:'mixed',label:'Mixed cinema',description:'100 Indian + 100 American'},{value:'indian',label:'Indian cinema',description:'100 Hindi, Tamil & Telugu favorites'},{value:'hollywood',label:'American cinema',description:'100 popular Hollywood favorites'}] as const;
+export const collections=[{value:'mixed',label:'Mixed cinema',description:'100 Indian + 100 American'},{value:'indian',label:'Indian cinema',description:'100 Hindi, Tamil & Telugu favorites'},{value:'hollywood',label:'American cinema',description:'100 popular Hollywood favorites'},{value:'shows',label:'TV shows',description:'107 hit series from around the world'}] as const;
 export const eras=[{value:'all',label:'All years'},{value:'classic',label:'Before 2010'},{value:'modern',label:'2010 onward'}] as const;
 export const difficulties=[{value:'easy',label:'Easy',seconds:30},{value:'normal',label:'Normal',seconds:15},{value:'hard',label:'Hard',seconds:10}] as const;
 export const teams=[{id:'purple',name:'Team Purple'},{id:'gold',name:'Team Gold'}] as const;
 export const matchLengths=[{rounds:3,label:'Quick Match'},{rounds:5,label:'Classic'},{rounds:10,label:'Marathon'}] as const;
-export type GameSettings={rounds?:3|5|10;collection:'mixed'|'indian'|'hollywood';era:'all'|'classic'|'modern';mode?:'individual'|'teams';difficulty?:'easy'|'normal'|'hard';speedBonus?:boolean};
+export type GameSettings={rounds?:3|5|10;collection:'mixed'|'indian'|'hollywood'|'shows';era:'all'|'classic'|'modern';mode?:'individual'|'teams';difficulty?:'easy'|'normal'|'hard';speedBonus?:boolean};
 export const defaultSettings:GameSettings={collection:'mixed',era:'all',mode:'individual',difficulty:'normal',speedBonus:false};
 export function parseSettings(value:unknown):GameSettings{
  if(!value||typeof value!=='object')throw Error('Choose a movie collection and era.');
