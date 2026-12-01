@@ -129,3 +129,45 @@ header.tc-header{background:linear-gradient(180deg,color-mix(in srgb,var(--backg
 .tc-lede{max-width:40ch;font-size:20px;line-height:1.55}
 .tc-micro{font-size:16px}
 @media (max-width:560px){.cinema-backdrop .cinema-backdrop-shade{background:linear-gradient(180deg,rgba(9,11,15,.55),rgba(9,11,15,.72) 50%,rgba(9,11,15,.85))}.tc-lede{font-size:17px}}
+
+/* Shared chrome polish: themes popover, How to play panel, footer. Dark glass, Bebas headings. */
+.tc-nav .theme-gallery{background:rgba(10,12,18,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);border-radius:20px;box-shadow:0 24px 70px #000c;font-family:var(--tc-font);color:#fff}
+.tc-nav .theme-gallery-heading>span{font-family:var(--tc-font);font-size:11px;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.62)}
+.tc-nav .theme-gallery-heading>strong{font-family:var(--tc-display);font-weight:400;font-size:32px;letter-spacing:.04em;line-height:1}
+.tc-nav .theme-option{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.tc-nav .theme-option:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}
+.tc-nav .theme-option[aria-pressed=true]{border-color:var(--brand-accent);box-shadow:0 0 0 1px var(--brand-accent)}
+.tc-nav .theme-option-copy strong{font-size:15px;font-weight:700}
+.tc-nav .theme-option-copy small{font-size:12.5px;color:rgba(255,255,255,.78)}
+.tc-nav .theme-option-number{font-size:11px;color:rgba(255,255,255,.6)}
+.tc-nav .theme-gallery .theme-gallery-note{font-size:12.5px;color:rgba(255,255,255,.7)}
+.tc-nav .theme-notice{font-size:12.5px;color:rgba(255,255,255,.78)}
+.tc-nav .theme-option:focus-visible{outline:3px solid var(--brand-accent);outline-offset:2px}
+
+footer:has(>.rules){max-width:960px;margin:clamp(40px,6vw,72px) auto 0;padding:18px 0 28px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px 24px;font-family:var(--tc-font)}
+footer>.footer-note{order:2;margin-left:auto;padding-top:10px;font-family:var(--tc-display);font-size:20px;letter-spacing:.14em;color:#fff;opacity:.85;text-shadow:0 1px 3px #000,0 2px 14px #000;text-align:right}
+.rules{order:1;flex:1 1 100%;max-width:100%;font-family:var(--tc-font);color:#fff}
+.rules>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(10,12,18,.55);font-size:15px;font-weight:700;cursor:pointer;text-shadow:0 1px 6px #000;list-style:none}
+.rules>summary::-webkit-details-marker{display:none}
+.rules>summary::before{content:'+';margin-right:8px;font-weight:800;color:var(--brand-accent)}
+.rules[open]>summary::before{content:'\2212'}
+.rules>summary:hover{background:rgba(255,255,255,.12)}
+.rules>summary:focus-visible{outline:3px solid var(--brand-accent);outline-offset:3px}
+.rules[open]{padding:0;margin-top:0}
+.rules[open]>ol,.rules[open]>p{background:rgba(10,12,18,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-left:1px solid rgba(255,255,255,.10);border-right:1px solid rgba(255,255,255,.10);margin:0;text-shadow:none}
+.rules[open]>ol{margin-top:14px;padding:26px clamp(20px,3vw,36px) 6px 56px;border-top:1px solid rgba(255,255,255,.10);border-radius:20px 20px 0 0;display:grid;gap:14px;font-size:16px;line-height:1.6;color:#fff;max-width:100%;list-style:decimal}
+.rules[open]>ol li{padding-left:6px;color:rgba(255,255,255,.92)}
+.rules[open]>ol li::marker{font-family:var(--tc-display);font-size:22px;color:var(--brand-accent)}
+.rules[open]>p{padding:6px clamp(20px,3vw,36px);font-size:15px;line-height:1.6;color:rgba(255,255,255,.82)}
+.rules[open]>p:last-child{padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.10);border-radius:0 0 20px 20px;font-size:13.5px;color:rgba(255,255,255,.7)}
+.rules[open]>ol:last-child{border-radius:20px}
+
+@media (max-width:650px){
+ .tc-nav .theme-picker .theme-popover.theme-gallery{position:fixed;top:68px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 84px);padding:16px}
+ .tc-nav .theme-art{height:52px}
+ footer:has(>.rules){padding:14px 20px 28px;flex-direction:column;gap:12px}
+ footer>.footer-note{order:3;margin:0;padding:0;font-size:17px;text-align:left}
+ .rules[open]>ol{padding:20px 18px 4px 42px;font-size:15px;line-height:1.55}
+ .rules[open]>p{padding:6px 18px;font-size:14px}
+ .rules[open]>p:last-child{padding-bottom:20px}
+}
