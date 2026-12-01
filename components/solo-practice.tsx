@@ -19,7 +19,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const o={preventScroll:true};
   if(phase==='setup')heading.current?.focus(o);
   else if(phase==='end')endHeading.current?.focus(o);
-  else if(over)nextButton.current?.focus(o);
+  else if(over)nextButton.current?.focus();
   else field.current?.focus(o);
  },[phase,idx,over]);
  useEffect(()=>{window.scrollTo({top:0});},[phase,idx]);

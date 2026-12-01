@@ -94,3 +94,14 @@
  .practice-actions>*{width:100%}
  .practice-stats b{font-size:34px}
 }
+@media (max-width:640px){
+ .practice-nav .practice-badge{display:none}
+ .practice-nav .text-button{white-space:nowrap}
+ .practice-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .practice-score>div{padding:8px 10px}
+ .practice-score .practice-end{grid-column:1/-1;width:100%}
+ .practice-stats{gap:8px}
+ .practice-stats>div{padding:10px}
+ .practice-stats span,.practice-score span{letter-spacing:.08em;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){.practice-area *{transition:none!important;animation:none!important}}
