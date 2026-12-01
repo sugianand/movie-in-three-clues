@@ -245,3 +245,9 @@ main .round-spotlight{padding:14px 16px!important}
 main .round-spotlight strong{font-size:30px!important}
 main .round-spotlight p{font-size:14px!important}
 }
+
+/* Lobby/Settings pill: both segments share one height and sit evenly inside the pill. */
+main .room-tabs[data-slot=tabs-list]{box-sizing:border-box;height:auto!important;min-height:0;padding:4px!important;gap:4px;align-items:stretch;border-radius:999px}
+main .room-tabs [data-slot=tabs-trigger]{box-sizing:border-box;flex:1 1 0;height:40px!important;min-height:40px!important;margin:0;padding:0 14px!important;border:0;line-height:1;border-radius:999px}
+main .room-tabs [data-slot=tabs-trigger][data-state=active]{box-shadow:0 2px 8px rgba(65,105,255,.35)}
+@media (min-width:700px){main .room-tabs[data-slot=tabs-list]{width:auto;min-width:280px}}
