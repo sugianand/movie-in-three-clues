@@ -1,5 +1,6 @@
+import tvShowRecords from '../data/tv-shows.json' with {type:'json'};
 import {expandedMovies} from './expanded-movies.ts';
-export type Movie={title:string;year:number;language:string;region:"indian"|"hollywood";aliases:string[];clues:string[]};
+export type Movie={title:string;year:number;language:string;region:"indian"|"hollywood"|"tv";aliases:string[];clues:string[]};
 export const movies:Movie[] = [
  {region:"hollywood",language:"English",year:1997,title:'Titanic',aliases:[],clues:['A drawing found inside a recovered safe leads a survivor to tell her story.','Two passengers fall in love during an ill-fated maiden voyage.','Jack and Rose meet aboard a ship that strikes an iceberg.']},
  {region:"hollywood",language:"English",year:2003,title:'Finding Nemo',aliases:[],clues:['A school excursion near a boat sends an overprotective father on an ocean-wide search.','A forgetful companion helps search for a missing child.','A clownfish father searches the ocean for his son Nemo.']},
@@ -103,4 +104,6 @@ export const movies:Movie[] = [
 {"title": "Knives Out", "year": 2019, "language": "English", "region": "hollywood", "aliases": [], "clues": ["A wealthy author’s death brings together relatives with conflicting stories and a detective who suspects more.", "An eccentric detective questions a mystery writer’s family and the nurse who cared for him.", "Daniel Craig’s Benoit Blanc investigates Harlan Thrombey’s death alongside nurse Marta."]},
 {"title": "The Grand Budapest Hotel", "year": 2014, "language": "English", "region": "hollywood", "aliases": ["Grand Budapest Hotel"], "clues": ["A concierge and his young protégé become caught up in an inheritance dispute and a murder accusation.", "A hotel employee and a lobby boy flee enemies over a valuable painting in a fictional European country.", "Ralph Fiennes plays Monsieur Gustave, mentor to lobby boy Zero, in Wes Anderson’s pink-hotel film."]}
  ,...expandedMovies,
+ // TV shows are appended last so saved rooms' deck indices keep pointing at the same movies.
+ ...(tvShowRecords as Movie[]),
 ];

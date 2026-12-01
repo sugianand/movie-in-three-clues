@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {movies as catalog,activeMovieIds,newRoom,player,chooseDeck,act,view,advance} from '../lib/game.ts';
-const movies=activeMovieIds.map(i=>catalog[i]);
+const movies=activeMovieIds.map(i=>catalog[i]).filter(m=>m.region!=='tv'); // TV shows have their own tests/tv-shows.test.mjs
 for(const [region,expected] of [['indian',50],['hollywood',50]]){
  assert.equal(movies.filter(m=>m.region===region&&m.year<2010).length,expected);
  assert.equal(movies.filter(m=>m.region===region&&m.year>=2010).length,expected);
