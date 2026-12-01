@@ -44,7 +44,7 @@ export function PersonalMatchSummary({result,matchId}:{result:PersonalMatchResul
    {outcome.invited&&<div className="encore-outcome-share">
     <p>Friend challenge finished. Send back a spoiler-free result.</p>
     <button type="button" className="secondary" disabled={sharing} onClick={()=>void shareChallengeResult(true)}><Share2 size={14}/>{sharing?'Preparing…':'Share result'}</button>
-    <button type="button" className="encore-copy" disabled={sharing} onClick={()=>void shareChallengeResult(false)}><Copy size={13}/>Copy</button>
+    <button type="button" className="encore-copy" aria-label="Copy challenge result" disabled={sharing} onClick={()=>void shareChallengeResult(false)}><Copy size={13} aria-hidden="true"/>Copy</button>
     {(shareNotice||shareFallback)&&<div><p role="status">{shareNotice}</p>{shareFallback&&<textarea className="daily-share-text" aria-label="Copyable Encore result" readOnly rows={5} value={shareFallback} onFocus={event=>event.currentTarget.select()}/>}</div>}
    </div>}
   </div>}
