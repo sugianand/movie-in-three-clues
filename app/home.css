@@ -171,3 +171,22 @@ footer>.footer-note{order:2;margin-left:auto;padding-top:10px;font-family:var(--
  .rules[open]>p{padding:6px 18px;font-size:14px}
  .rules[open]>p:last-child{padding-bottom:20px}
 }
+
+/* Tablet and phone spacing */
+@media (max-width:900px){
+ .tc-how ol{grid-template-columns:minmax(0,1fr);max-width:480px;margin:0 auto;gap:20px}
+ .tc-how p{max-width:40ch}
+}
+@media (max-width:760px){
+ .tc-landing{padding-bottom:20px}
+ .tc-how{margin-top:44px;padding-top:8px;padding-bottom:8px}
+ footer:has(>.rules){margin-top:24px}
+}
+@media (max-width:650px){
+ footer:has(>.rules){padding-left:0;padding-right:0}
+}
+
+/* Phone/tablet: keep the sticky header legible when content scrolls beneath it. */
+@media (max-width:900px){
+ header.tc-header{background:linear-gradient(180deg,rgba(9,11,15,.94),rgba(9,11,15,.78));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+}
