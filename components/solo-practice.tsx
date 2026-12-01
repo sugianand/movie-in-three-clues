@@ -1,9 +1,9 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {Dices,Flame,Lock,Trophy} from 'lucide-react';
+import {Dices,Flame,Lock,Share2,Timer,Trophy} from 'lucide-react';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {movies} from '@/lib/game';
-import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
+import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,practiceModes,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
 
 const poolLabel=(pool:PracticePool)=>practicePools.find(p=>p.value===pool)?.label??'';
 export function SoloPractice({onBack}:{onBack:()=>void}){
@@ -11,10 +11,14 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const [pool,setPool]=useState<PracticePool>('mixed'),[era,setEra]=useState<PracticeEra>('all'),[length,setLength]=useState<PracticeLength>(5);
  const [deck,setDeck]=useState<number[]>([]),[idx,setIdx]=useState(0),[stage,setStage]=useState(0),[guess,setGuess]=useState('');
  const [wrong,setWrong]=useState<string[]>([]),[over,setOver]=useState<PracticeRound|null>(null),[results,setResults]=useState<PracticeRound[]>([]);
+ const [mode,setMode]=useState<PracticeMode>('classic'),[remaining,setRemaining]=useState(blitzDurationMs),[shareNote,setShareNote]=useState(''),[shareFallback,setShareFallback]=useState('');
+ const startedAt=useRef(0),resultsRef=useRef<PracticeRound[]>([]),phaseRef=useRef<'setup'|'run'|'end'>('setup'),flashTimer=useRef<ReturnType<typeof setTimeout>>(undefined),urgentSaid=useRef(false);
+ const blitz=mode==='blitz';
  const [bests,setBests]=useState<PracticeBests>({}),[newBest,setNewBest]=useState(false),[announce,setAnnounce]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),field=useRef<HTMLInputElement>(null),nextButton=useRef<HTMLButtonElement>(null),endHeading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{try{setBests(readBests(localStorage));}catch{}},[]);
- const total=phase==='setup'?0:runLength(deck,length),movie=phase==='run'?movies[deck[idx]]:null;
+ const effLength:PracticeLength=blitz?0:length;
+ const total=phase==='setup'?0:runLength(deck,effLength),movie=phase==='run'?movies[deck[idx]]:null;
  useEffect(()=>{
   const o={preventScroll:true};
   if(phase==='setup')heading.current?.focus(o);
@@ -23,21 +27,25 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   else field.current?.focus(o);
  },[phase,idx,over]);
  useEffect(()=>{window.scrollTo({top:0});},[phase,idx]);
- const count=poolCount(pool,era),rounds=length===0?count:Math.min(length,count);
+ const count=poolCount(pool,era),rounds=effLength===0?count:Math.min(effLength,count);
  function start(){
-  const next=buildDeck(pool,era,length);
+  clearTimeout(flashTimer.current);
+  const next=buildDeck(pool,era,effLength);
   if(!next.length)return;
-  setDeck(next);setIdx(0);setStage(0);setGuess('');setWrong([]);setOver(null);setResults([]);setNewBest(false);
-  setAnnounce(`Round 1 of ${length===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
+  setDeck(next);setIdx(0);setStage(0);setGuess('');setWrong([]);setOver(null);setResults([]);setNewBest(false);setShareNote('');setShareFallback('');
+  resultsRef.current=[];phaseRef.current='run';urgentSaid.current=false;startedAt.current=Date.now();setRemaining(blitzDurationMs);
+  setAnnounce(`${blitz?'Blitz started, 90 seconds. ':''}Round 1 of ${effLength===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
  }
  function settle(points:number,solvedOn:number,lead:string){
   if(!movie)return;
   const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn};
-  setOver(round);setResults(r=>[...r,round]);setGuess('');
+  setOver(round);resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
   setAnnounce(`${lead} The answer is ${movie.title}, ${movie.year}, ${movie.language}.`);
+  if(blitz){clearTimeout(flashTimer.current);flashTimer.current=setTimeout(()=>advance(),blitzFlashFor(round));}
  }
  function submit(){
   if(!movie||over||!guess.trim())return;
+  if(blitz&&blitzRemainingMs(startedAt.current,Date.now())<=0){finish(resultsRef.current);return;}
   const ok=guessMatches(guess,movie),out=resolveGuess(stage,ok);
   if(out.done){settle(out.points,ok?stage+1:0,ok?`Correct! ${out.points} points.`:'Not quite. No points this round.');return;}
   setWrong(w=>{const n=[...w];n[stage]=guess.trim();return n;});setGuess('');setStage(out.nextClue);
@@ -45,70 +53,100 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  }
  function reveal(){
   if(!movie||over)return;
+  if(blitz&&blitzRemainingMs(startedAt.current,Date.now())<=0){finish(resultsRef.current);return;}
   if(stage>=2){settle(0,0,'Revealed.');return;}
   setWrong(w=>{const n=[...w];n[stage]='';return n;});setStage(stage+1);
   setAnnounce(`Clue ${stage+2} of 3, worth ${pointsForClue(stage+1)} points: ${movie.clues[stage+1]}`);
  }
  function finish(list:PracticeRound[]){
-  const summary=summarize(list),update=updateBest(readBests(typeof localStorage==='undefined'?undefined:localStorage),pool,summary);
+  if(phaseRef.current==='end')return;
+  phaseRef.current='end';clearTimeout(flashTimer.current);
+  const summary=summarize(list),update=updateBest(readBests(typeof localStorage==='undefined'?undefined:localStorage),pool,summary,mode);
   writeBests(typeof localStorage==='undefined'?undefined:localStorage,update.bests);
   setBests(update.bests);setNewBest(update.isNew);setPhase('end');
-  setAnnounce(`Run complete. ${summary.total} points, ${summary.solved} of ${summary.rounds} solved.${update.isNew?' New best!':''}`);
+  setAnnounce(`${blitz?"Time's up. ":''}Run complete. ${summary.total} points, ${summary.solved} of ${summary.rounds} solved.${update.isNew?' New best!':''}`);
  }
+ const advanceRef=useRef<()=>void>(()=>{});
+ function advance(){advanceRef.current();}
  function next(){
   if(!over)return;
-  if(idx+1>=total){finish(results);return;}
+  if(idx+1>=total){finish(resultsRef.current);return;}
   const n=idx+1;setIdx(n);setStage(0);setGuess('');setWrong([]);setOver(null);
-  setAnnounce(`Round ${n+1} of ${length===0?'endless':total}. Clue 1: ${movies[deck[n]].clues[0]}`);
+  setAnnounce(`Round ${n+1} of ${effLength===0?'endless':total}. Clue 1: ${movies[deck[n]].clues[0]}`);
+ }
+ advanceRef.current=()=>{if(phaseRef.current==='run'&&blitzRemainingMs(startedAt.current,Date.now())>0)next();else finish(resultsRef.current);};
+ useEffect(()=>{
+  if(phase!=='run'||!blitz)return;
+  const tick=()=>{
+   const rem=blitzRemainingMs(startedAt.current,Date.now());setRemaining(rem);
+   if(blitzUrgent(rem)&&!urgentSaid.current){urgentSaid.current=true;setAnnounce('10 seconds left.');}
+   if(rem<=0)finish(resultsRef.current);
+  };
+  tick();const id=setInterval(tick,200);document.addEventListener('visibilitychange',tick);
+  return()=>{clearInterval(id);document.removeEventListener('visibilitychange',tick);};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[phase,blitz]);
+ useEffect(()=>()=>clearTimeout(flashTimer.current),[]);
+ async function share(){
+  const text=buildShareText(mode,pool,results);setShareFallback('');
+  try{
+   if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){await navigator.share({text});setShareNote('Shared.');return;}
+  }catch(e){if((e as Error)?.name==='AbortError'){setShareNote('');return;}}
+  try{await navigator.clipboard.writeText(text);setShareNote('Copied to clipboard.');}
+  catch{setShareFallback(text);setShareNote('Copy the text below.');}
  }
  const choice=<T extends string|number,>(legend:string,options:readonly {value:T;label:string}[],value:T,set:(v:T)=>void)=>
   <fieldset className="practice-field"><legend>{legend}</legend><div className="practice-choices">{options.map(o=><button type="button" key={String(o.value)} aria-pressed={o.value===value} onClick={()=>set(o.value)}>{o.label}</button>)}</div></fieldset>;
- const summary=summarize(results),streak=currentStreak(results),best=bests[pool];
+ const summary=summarize(results),streak=currentStreak(results),best=bestFor(bests,pool,mode),urgent=blitz&&blitzUrgent(remaining);
  return <section className="practice-area" aria-labelledby="practice-title">
   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce}</p>
-  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{poolLabel(pool).toUpperCase()}</span>}</div>
+  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{blitz?'BLITZ · ':''}{poolLabel(pool).toUpperCase()}</span>}</div>
   {phase==='setup'&&<div className="practice-panel">
-   <span className="practice-eyebrow">NO TIMER. NO ROOM. JUST YOU.</span>
+   <span className="practice-eyebrow">{blitz?'BEAT THE CLOCK. JUST YOU.':'NO TIMER. NO ROOM. JUST YOU.'}</span>
    <h1 id="practice-title" tabIndex={-1} ref={heading}>SOLO <em>PRACTICE.</em></h1>
    <p className="practice-lede">Three clues per title, revealed when you ask. Warm up on a pool you choose.</p>
+   {choice('Mode',practiceModes,mode,setMode)}
+   {blitz&&<p className="practice-lede practice-blitz-note"><Timer size={16} aria-hidden="true"/> 90 seconds on the clock. Solve as many titles as you can. A wrong guess or skip reveals the next clue; miss clue 3 and the next title starts at once. Timer keeps running, even if you switch tabs.</p>}
    {choice('Pool',practicePools,pool,setPool)}
    {choice('Release era',practiceEras,era,setEra)}
-   {choice('Run length',practiceLengths,length,v=>setLength(v as PracticeLength))}
-   <div className="practice-count"><Dices size={22} aria-hidden="true"/><div><strong>{count} {pool==='tv'?'shows':'titles'} in this pool</strong><span>{rounds} {rounds===1?'round':'rounds'} this run{length===0?' · stop any time':''} · 300 / 200 / 100 points{best?` · Your best here: ${best.score}`:''}</span></div></div>
+   {!blitz&&choice('Run length',practiceLengths,length,v=>setLength(v as PracticeLength))}
+   <div className="practice-count"><Dices size={22} aria-hidden="true"/><div><strong>{count} {pool==='tv'?'shows':'titles'} in this pool</strong><span>{blitz?'90 second run':`${rounds} ${rounds===1?'round':'rounds'} this run${length===0?' · stop any time':''}`} · 300 / 200 / 100 points{best?` · Your best here: ${best.score}`:''}</span></div></div>
    <button type="button" className="practice-start" disabled={count<1} onClick={start}>Start practice</button>
   </div>}
   {phase==='run'&&movie&&<div className="practice-panel">
    <h1 id="practice-title" className="sr-only">Solo practice</h1>
    <div className="practice-score" aria-label="Score">
-    <div><b>{length===0?`${idx+1}`:`${idx+1}/${total}`}</b><span>{length===0?'Round':'Round'}</span></div>
+    {blitz?<div className="practice-timer" data-urgent={urgent} role="timer" aria-label="Time left"><b>{formatClock(remaining)}</b><span>Timer keeps running</span></div>:<div><b>{effLength===0?`${idx+1}`:`${idx+1}/${total}`}</b><span>Round</span></div>}
     <div><b>{summary.total}</b><span>Points</span></div>
     <div><b><Flame size={22} aria-hidden="true"/>{streak}</b><span>Streak</span></div>
-    {length===0&&<button type="button" className="text-button practice-end" onClick={()=>finish(results)}>End run</button>}
+    {(blitz||length===0)&&<button type="button" className="text-button practice-end" onClick={()=>finish(resultsRef.current)}>End run</button>}
    </div>
    <h2 className="practice-question">{movie.region==='tv'?'Which show is this?':'Which movie is this?'}</h2>
    <div className="clues practice-clues">{[0,1,2].map(i=><div key={i} className={`clue ${over?'':i>stage?'locked':i===stage?'active':''}`}><span className="clue-num">0{i+1}</span><div><span className="clue-points">{pointsForClue(i)} POINTS</span><p>{over||i<=stage?movie.clues[i]:<><Lock size={14} aria-hidden="true"/> Still under wraps</>}</p>{i<stage&&!over&&<p className="practice-attempt">{wrong[i]?`Not quite: ${wrong[i]}`:'Skipped'}</p>}</div></div>)}</div>
-   {over?<div className="practice-reveal" data-solved={over.points>0}>
+   {over?<div className="practice-reveal" data-solved={over.points>0} data-flash={blitz}>
     <span className="practice-eyebrow">{over.points?`SOLVED ON CLUE ${over.solvedOn}`:'THE ANSWER'}</span>
     <h2>{over.title}</h2>
     <p className="practice-meta">{over.year} · {over.language}</p>
     <div className="practice-gain">{over.points?`+${over.points}`:'+0'}<span>points</span></div>
-    <button type="button" ref={nextButton} className="practice-primary" onClick={next}>{idx+1>=total?'See results':'Next round'}</button>
+    {!blitz&&<button type="button" ref={nextButton} className="practice-primary" onClick={next}>{idx+1>=total?'See results':'Next round'}</button>}
    </div>:<>
     <form onSubmit={e=>{e.preventDefault();submit();}}>
      <label htmlFor="practice-guess" className="practice-label">Your guess for clue {stage+1}</label>
      <div className="guess-row"><MovieTitleInput inputRef={field} id="practice-guess" value={guess} onChange={setGuess} placeholder="Trust your memory…" disabled={false}/><button type="submit" className="practice-primary" disabled={!guess.trim()}>Guess</button></div>
     </form>
-    <button type="button" className="text-button practice-skip" onClick={reveal}>{stage<2?`Reveal next clue · worth ${pointsForClue(stage+1)} pts`:'Give up and show the answer'}</button>
+    <button type="button" className="text-button practice-skip" onClick={reveal}>{stage<2?`Reveal next clue · worth ${pointsForClue(stage+1)} pts`:blitz?'Skip and show the answer':'Give up and show the answer'}</button>
    </>}
   </div>}
   {phase==='end'&&<div className="practice-panel practice-end-panel">
-   <span className="practice-eyebrow">RUN COMPLETE · {poolLabel(pool).toUpperCase()}</span>
+   <span className="practice-eyebrow">{blitz?"TIME'S UP":'RUN COMPLETE'} · {poolLabel(pool).toUpperCase()}</span>
    <h1 id="practice-title" tabIndex={-1} ref={endHeading}>{summary.total} <em>POINTS.</em></h1>
    {newBest&&<p className="practice-newbest"><Trophy size={18} aria-hidden="true"/>New best!</p>}
    <div className="practice-stats"><div><b>{summary.solved}/{summary.rounds}</b><span>Solved</span></div><div><b>{summary.bestStreak}</b><span>Best streak</span></div><div><b>{best?.score??0}</b><span>Personal best</span></div></div>
    <ol className="practice-rounds" aria-label="Round by round">{results.map((r,i)=><li key={i} data-solved={r.points>0}><span className="practice-round-n">{i+1}</span><span className="practice-round-title">{r.title}<small>{r.year}</small></span><b>{r.points?`+${r.points}`:'0'}</b></li>)}</ol>
    {!results.length&&<p className="practice-lede">No rounds finished this time.</p>}
-   <div className="practice-actions"><button type="button" className="practice-primary" onClick={start}>Play again</button><button type="button" className="text-button" onClick={()=>setPhase('setup')}>Change settings</button><button type="button" className="text-button" onClick={onBack}>Back</button></div>
+   <div className="practice-actions"><button type="button" className="practice-primary" onClick={start}>Play again</button><button type="button" className="practice-share" onClick={share}><Share2 size={18} aria-hidden="true"/>Share result</button><button type="button" className="text-button" onClick={()=>setPhase('setup')}>Change settings</button><button type="button" className="text-button" onClick={onBack}>Back</button></div>
+   <p className="practice-share-note" role="status">{shareNote}</p>
+   {shareFallback&&<textarea className="practice-share-text" readOnly rows={3} aria-label="Result text to copy" value={shareFallback} onFocus={e=>e.currentTarget.select()}/>}
   </div>}
  </section>;
 }
