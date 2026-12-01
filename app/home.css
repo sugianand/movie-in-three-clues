@@ -203,3 +203,64 @@ footer>.rules[open]{flex:1 1 100%;order:1}
 footer>.footer-note{align-self:center;padding-top:0}
 footer:has(>.rules[open])>.footer-note{order:2;margin-left:auto}
 @media (max-width:560px){footer:has(>.rules){flex-direction:row;flex-wrap:wrap;justify-content:space-between}footer>.footer-note{font-size:15px}}
+
+/* Home consistency pass: header pills, Daily Premiere launch, Encore strip, Movie Night Passport. */
+.tc-nav{flex-wrap:nowrap}
+.tc-nav .theme-picker summary,.tc-nav-link,.tc-nav :is(.cinema-sound,.screen-awake) button{white-space:nowrap;border-color:color-mix(in srgb,var(--foreground) 40%,transparent);background:rgba(10,12,18,.35);min-height:44px}
+.tc-nav :is(.cinema-sound,.screen-awake) button{font-size:15px;font-weight:600}
+.tc-landing .tc-actions .daily-home-launch{height:58px;gap:2px!important;padding:0 20px}
+.tc-landing .daily-home-launch>span{font-size:17px;font-weight:700;line-height:1.1}
+.tc-landing .daily-home-launch>small{font-size:13px;font-weight:600;color:rgba(255,255,255,.88);text-shadow:0 1px 6px #000;line-height:1.1}
+
+.encore-home,.movie-night-passport{font-family:var(--tc-font);color:#fff;background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);border-radius:20px;box-shadow:0 20px 60px #0006;text-shadow:none}
+.encore-home{width:min(100%,720px);padding:20px 24px;gap:18px;margin:40px auto 0}
+.encore-invite{border-style:solid;border-color:rgba(255,255,255,.10)}
+.encore-home-icon,.encore-invite .encore-home-icon{width:48px;height:48px;border-radius:14px;background:rgba(65,105,255,.2);border:1px solid rgba(65,105,255,.5);color:#8ea5ff}
+.encore-home-copy>span,.passport-heading span,.passport-goals>div:first-child span,.passport-achievement-heading span,.passport-attendance span,.passport-unlocked span,.passport-personal-best span{font-family:var(--tc-font);font-size:12px;font-weight:700;letter-spacing:.14em;color:#8ea5ff}
+.encore-home h2,.passport-heading h2,.passport-goals h3,.passport-achievement-heading h3{font-family:var(--tc-display);font-weight:400;text-transform:uppercase;letter-spacing:.03em;line-height:1;color:#fff}
+.encore-home h2{font-size:32px;margin:4px 0 6px}
+.passport-heading h2{font-size:36px;margin:4px 0 0}
+.passport-goals h3,.passport-achievement-heading h3{font-size:28px;margin:4px 0 10px}
+.encore-home p,.encore-home small,.encore-home-run,.encore-recent{font-size:14px;line-height:1.5;color:#d5d9e2}
+.encore-home-actions .secondary,.encore-home-actions .encore-copy,.passport-share .invite-actions button{min-height:44px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.35);color:#fff;font:600 15px/1 var(--tc-font);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.encore-home-actions .secondary:first-child{background:var(--brand-accent);border-color:var(--brand-accent);box-shadow:0 6px 20px rgba(65,105,255,.35)}
+.encore-home-actions .secondary:hover,.encore-home-actions .encore-copy:hover,.passport-share .invite-actions button:hover{background:rgba(255,255,255,.14)}
+.encore-home-actions .secondary:first-child:hover{background:#5a7bff}
+.movie-night-passport{width:min(100%,720px);margin:40px auto 0;padding:28px}
+.passport-heading>svg{color:#8ea5ff}
+.passport-stats>*,.passport-achievement-grid>div,.passport-goal-grid article,.passport-attendance,.passport-unlocked,.passport-personal-best{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:14px}
+.passport-crown{background:rgba(244,201,93,.08);border:1px solid rgba(244,201,93,.4);border-radius:14px;font-size:14px;color:#d5d9e2;padding:12px 14px}
+.passport-attendance,.passport-unlocked,.passport-personal-best{padding:12px 14px}
+.passport-stats b,.passport-stats strong{font-family:var(--tc-display);font-weight:400;font-size:34px;letter-spacing:.03em;line-height:1;color:#fff}
+.passport-stats span,.passport-stats small{font-size:13px;color:#b9c0cd}
+.passport-attendance strong,.passport-unlocked strong,.passport-personal-best strong,.passport-goal-grid strong,.passport-share strong{font-size:15px;color:#fff}
+.passport-attendance p,.passport-unlocked p,.passport-personal-best p,.passport-share span,.passport-goal-grid p{font-size:13px;line-height:1.5;color:#c9cfdb}
+.passport-achievement-grid>div{padding:14px 12px}
+.passport-achievement-grid strong{font-size:14px;color:#fff}
+.passport-achievement-grid :is(p,small,span){font-size:12.5px;line-height:1.4}
+.passport-achievement-heading>b,.passport-goal-progress{font-size:14px;color:#8ea5ff}
+.passport-achievements,.passport-goals,.passport-share{border-top-color:rgba(255,255,255,.10)}
+.passport-share>p,.movie-night-passport>p{font-size:13px;color:#c9cfdb}
+@media (max-width:560px){
+ .tc-nav{gap:6px}
+ .tc-nav :is(.cinema-sound,.screen-awake) button,.tc-nav .theme-picker summary,.tc-nav-link{min-height:44px}
+ .tc-nav :is(.cinema-sound,.screen-awake) button{width:44px}
+ .tc-nav .theme-picker summary,.tc-nav-link{padding:0 12px;font-size:14px}
+ .encore-home{grid-template-columns:auto minmax(0,1fr);padding:18px}
+ .encore-home-actions{grid-column:1/-1;display:grid;gap:10px}
+ .movie-night-passport{padding:20px 16px}
+ .passport-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .passport-achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:380px){.tc-nav-link{padding:0 10px;font-size:13px}.tc-nav .theme-picker summary{padding:0 10px;font-size:13px}}
+@media (max-width:480px){
+ .tc-header-inner{padding:0 14px;gap:8px}
+ .tc-logo{gap:0}.tc-logo-word{display:none}
+ .tc-nav{gap:5px}
+ .tc-nav :is(.cinema-sound,.screen-awake) button{width:44px}
+ .tc-nav .theme-picker summary,.tc-nav-link{padding:0 11px;font-size:14px}
+}
+.passport-highlights>*,.passport-highlights span{font-size:13px}
+.movie-night-passport>small,.movie-night-passport>p:last-child,.passport-stats small{font-size:13px;color:#aab1bf}
+.passport-achievement-grid :is(span,b),.passport-goal-grid span{font-size:12px}
+.encore-home-copy>span{display:block}.encore-home-copy>small{display:block;margin-top:6px;font-size:13px}
