@@ -3,6 +3,7 @@ import "./globals.css";
 import "./home.css";
 import "./rooms.css";
 import "./daily.css";
+import "./practice.css";
 
 export const metadata: Metadata = {
   title: "Three Clues · The movie guessing game",

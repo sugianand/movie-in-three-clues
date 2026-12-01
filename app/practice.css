@@ -1,0 +1,36 @@
+/* Solo Practice. Scoped under .practice-area; no Tailwind utilities. */
+.practice-area{width:min(100%,860px);margin:0 auto;padding:24px 20px 64px;font-family:var(--tc-font);color:#fff;position:relative;z-index:1}
+.practice-area h1,.practice-area h2{font-family:var(--tc-display);font-weight:400;letter-spacing:.03em;text-transform:uppercase;margin:0;color:#fff}
+.practice-area h1:focus{outline:none}
+.practice-area h1 em{font-style:normal;color:var(--brand-accent)}
+.practice-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.practice-area .text-button{color:#fff;font-size:15px;font-weight:600;padding:10px 16px;min-height:44px;border:1px solid #ffffff59;border-radius:999px;background:rgba(10,12,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;font-family:var(--tc-font)}
+.practice-area .text-button:hover{background:rgba(255,255,255,.14);border-color:#fffc}
+.practice-panel{background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.practice-eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:#8ea5ff}
+.practice-panel h1{font-size:clamp(52px,8vw,88px);line-height:.95}
+.practice-lede{margin:0;color:#c9cfdb;font-size:16px;line-height:1.5}
+.practice-field{border:0;margin:0;padding:0;min-width:0}
+.practice-field legend{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c9cfdb;padding:0;margin-bottom:8px}
+.practice-choices{display:flex;flex-wrap:wrap;gap:8px}
+.practice-choices button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#fff;font:600 15px var(--tc-font);cursor:pointer}
+.practice-choices button:hover{background:rgba(255,255,255,.12)}
+.practice-choices button[aria-pressed=true]{background:var(--brand-accent);border-color:var(--brand-accent);box-shadow:0 6px 20px rgba(65,105,255,.35)}
+.practice-count{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.practice-count svg{color:var(--brand-accent);flex:0 0 auto}
+.practice-count strong{display:block;font-size:16px}
+.practice-count span{font-size:13px;color:#c9cfdb}
+.practice-area button:focus-visible,.practice-area input:focus-visible{outline:3px solid #8ea5ff;outline-offset:2px}
+.practice-start,.practice-primary{min-height:54px;padding:0 30px;border-radius:12px;border:1px solid var(--brand-accent);background:var(--brand-accent);color:#fff;font:700 16px var(--tc-font);cursor:pointer;box-shadow:0 6px 20px rgba(65,105,255,.35)}
+.practice-start:hover:not(:disabled),.practice-primary:hover:not(:disabled){background:#5a7bff}
+.practice-start:disabled,.practice-primary:disabled{opacity:.5;box-shadow:none;cursor:not-allowed}
+@media (max-width:640px){
+ .practice-area{padding:16px 14px 48px}
+ .practice-panel{padding:20px 16px;border-radius:16px}
+ .practice-start,.practice-primary{width:100%}
+}
+/* Landing launcher: quieter than the two main actions */
+.tc-practice-row{margin:14px 0 0;display:flex;justify-content:center}
+.tc-practice-link{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(10,12,18,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 15px var(--tc-font);cursor:pointer;text-shadow:0 1px 6px #000}
+.tc-practice-link:hover{background:rgba(255,255,255,.14);border-color:#fffc}
+.tc-practice-link:focus-visible{outline:3px solid #8ea5ff;outline-offset:2px}
