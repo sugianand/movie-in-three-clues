@@ -154,6 +154,8 @@ Daily Premiere now turns the complete browser history into a private solve break
 
 The Daily sidebar also shows a spoiler-free seven-day calendar with solved, revealed, unplayed, and today states. It uses UTC dates, handles gaps without inventing results, and never exposes movie titles, clues, or guesses.
 
+Daily Premiere also derives six browser-local Passport milestones for first plays, first wins, first-clue solves, repeat attendance, streaks, and lifetime points. Locked milestones show exact progress, existing records unlock them automatically, and no movie answer data is added to storage or sharing.
+
 A random browser pass in localStorage identifies a D1 profile stored under the `daily:` namespace in the existing rooms table. Progress survives reloads; atomic version checks prevent retries and simultaneous tabs from consuming multiple guesses. Completed attempts cannot be replayed on the same pass. Stats include played, win percentage, consecutive winning days, best streak, total points, and seven recent results. Share results omit the title and clues. These are casual browser stats, not identity-verified rankings; clearing browser data creates a fresh pass and stats do not transfer between devices.
 
 The streak card keeps yesterday’s valid run visible before today is played and now explains exactly what today means: extend an active streak, start a new one, confirm a secured result, or begin fresh tomorrow after a miss.
