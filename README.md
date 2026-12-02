@@ -218,6 +218,8 @@ The landing card also carries a compact seven-mission form reel, making recent c
 
 Players may share a display name without sharing results. New recaps bind solves and wins to stable player IDs, keeping each person's clue trail, Passport and Series stats accurate; older saved rooms retain name-based compatibility.
 
+Every seated player can also share or copy a spoiler-free match result containing only their score, solve count, match format, and personal Series record. Native sharing falls back to the clipboard and then a selectable field; movie titles, player names, room codes, tokens, and private URL parameters are excluded.
+
 Completed multiplayer matches now feed a room-level, first-to-three series table. Every solo winner earns one series win; in Teams, every player on a winning team earns one. Ties award all winners. Wins persist across rematches for the life of the room, while match scores still reset normally.
 
 Reaching three crowns the current leader or tied leaders. The host can confirm a fresh series without clearing movie rotation, teams, settings, or the completed match.
