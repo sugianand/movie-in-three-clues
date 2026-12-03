@@ -1,0 +1,215 @@
+import type {PassportResult} from './movie-night-passport.ts';
+
+/* Per-device progression: XP, levels, ranks and achievements. Pure and storage-agnostic; the
+   browser wiring lives in progression-store.ts. Every award is keyed by an event id and each
+   id is only ever counted once, so a refresh, a re-render or a second tab cannot double-award. */
+
+export const progressionStorageKey='three-clues-progression-v1';
+const MAX_EVENTS=400;
+
+/* ---------- Levels and ranks ---------- */
+export const maxLevel=25;
+export const ranks=[
+ {name:'Extra',from:1},
+ {name:'Stand-in',from:4},
+ {name:'Bit Part',from:7},
+ {name:'Supporting',from:10},
+ {name:'Lead',from:13},
+ {name:'Headliner',from:16},
+ {name:'Director',from:19},
+ {name:'Auteur',from:22},
+ {name:'Legend',from:25},
+] as const;
+/** Total XP needed to reach a level. Level 1 is 0; the curve is gentle early and steep late. */
+export function xpForLevel(level:number):number{
+ const l=Math.min(maxLevel,Math.max(1,Math.floor(level)));
+ return l<=1?0:Math.round(60*Math.pow(l-1,1.75)/5)*5;
+}
+export function rankForLevel(level:number){
+ let rank:(typeof ranks)[number]=ranks[0];
+ for(const r of ranks)if(level>=r.from)rank=r;
+ return rank;
+}
+export function levelForXp(xp:number):number{
+ const total=Number.isFinite(xp)?Math.max(0,xp):0;
+ let level=1;
+ while(level<maxLevel&&total>=xpForLevel(level+1))level++;
+ return level;
+}
+export type LevelInfo={level:number;rank:string;nextRank:string|null;xp:number;into:number;span:number;progress:number;max:boolean;nextLevelAt:number|null};
+export function levelInfo(xp:number):LevelInfo{
+ const total=Number.isFinite(xp)?Math.max(0,Math.floor(xp)):0,level=levelForXp(total),max=level>=maxLevel;
+ const start=xpForLevel(level),end=max?start:xpForLevel(level+1),span=max?0:end-start,into=total-start;
+ const rank=rankForLevel(level),nextRank=ranks.find(r=>r.from>level)?.name??null;
+ return {level,rank:rank.name,nextRank,xp:total,into,span,progress:max?1:Math.min(1,into/span),max,nextLevelAt:max?null:end};
+}
+
+/* ---------- Events ---------- */
+export type ProgressEvent=
+ |{kind:'round';id:string;at:number;mode:'classic'|'blitz';solvedOn:number;streak:number;tv:boolean}
+ |{kind:'run';id:string;at:number;mode:'classic'|'blitz';rounds:number;solved:number;total:number;bestStreak:number}
+ |{kind:'daily';id:string;at:number;score:number;streak:number}
+ |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean};
+
+const clueXp=[60,40,25];
+const int=(n:unknown,max=1e9)=>typeof n==='number'&&Number.isFinite(n)&&n>0?Math.min(max,Math.floor(n)):0;
+
+/** XP is more generous for earlier clues, wins and streaks. Never negative, never fractional. */
+export function xpForEvent(event:ProgressEvent):number{
+ switch(event.kind){
+  case 'round':{
+   const clue=int(event.solvedOn,3);
+   if(!clue)return 5;
+   const streakBonus=Math.min(Math.max(int(event.streak,99)-1,0),10)*4;
+   return clueXp[clue-1]+streakBonus;
+  }
+  case 'run':{
+   const rounds=int(event.rounds,999),solved=Math.min(rounds,int(event.solved,999));
+   if(!rounds)return 0;
+   let xp=15;
+   if(event.mode==='blitz')xp+=solved*5+Math.min(100,Math.floor(int(event.total)/50)*5);
+   if(solved===rounds&&rounds>=5)xp+=50;
+   return xp;
+  }
+  case 'daily':{
+   const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
+   return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;
+  }
+  case 'match':{
+   const rounds=int(event.rounds,99),solves=Math.min(int(event.solves,99),rounds||99),first=Math.min(int(event.firstClues,99),solves);
+   let xp=40+solves*15+first*10;
+   if(event.won)xp+=60;
+   if(event.host)xp+=15;
+   if(rounds>0&&solves===rounds)xp+=50;
+   return xp;
+  }
+ }
+}
+
+/* ---------- State ---------- */
+export type ProgressStats={
+ rounds:number;solves:number;firstClueSolves:number;tvSolves:number;
+ bestRunStreak:number;blitzRuns:number;bestBlitzSolved:number;practiceRuns:number;
+ dailyPlayed:number;dailySolved:number;daily300:number;bestDailyStreak:number;
+ matches:number;wins:number;hosted:number;perfectGames:number;nightOwl:number;
+};
+export type ProgressionState={v:1;xp:number;stats:ProgressStats;unlocked:Record<string,number>;events:string[]};
+export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0});
+export const emptyProgression=():ProgressionState=>({v:1,xp:0,stats:emptyStats(),unlocked:{},events:[]});
+
+export function parseProgression(raw:unknown):ProgressionState{
+ try{
+  const data=typeof raw==='string'?JSON.parse(raw):raw;
+  if(!data||typeof data!=='object')return emptyProgression();
+  const d=data as {stats?:Record<string,unknown>;unlocked?:Record<string,unknown>;events?:unknown;xp?:unknown},stats=emptyStats();
+  for(const key of Object.keys(stats) as (keyof ProgressStats)[])stats[key]=int(d.stats?.[key]);
+  const unlocked:Record<string,number>={};
+  if(d.unlocked&&typeof d.unlocked==='object')for(const a of achievements){const t=d.unlocked[a.id];if(typeof t==="number")unlocked[a.id]=t;}
+  const events=Array.isArray(d.events)?[...new Set((d.events as unknown[]).filter((e):e is string=>typeof e==='string'&&e.length<=80))].slice(-MAX_EVENTS):[];
+  return {v:1,xp:int(d.xp),stats,unlocked,events};
+ }catch{return emptyProgression();}
+}
+
+/* ---------- Achievements ---------- */
+export type Achievement={id:string;title:string;how:string;target:number;xp:number;progress:(s:ProgressStats)=>number};
+export const achievements:readonly Achievement[]=[
+ {id:'first-blood',title:'First Blood',how:'Make your first correct guess.',target:1,xp:25,progress:s=>s.solves},
+ {id:'clue-1-sniper',title:'Clue 1 Sniper',how:'Guess 5 titles on the very first clue.',target:5,xp:50,progress:s=>s.firstClueSolves},
+ {id:'one-shot-legend',title:'One-Shot Legend',how:'Guess 25 titles on the first clue.',target:25,xp:120,progress:s=>s.firstClueSolves},
+ {id:'daily-3',title:'Daily Habit',how:'Reach a 3 day Daily Premiere streak.',target:3,xp:50,progress:s=>s.bestDailyStreak},
+ {id:'daily-7',title:'Week of Premieres',how:'Reach a 7 day Daily Premiere streak.',target:7,xp:100,progress:s=>s.bestDailyStreak},
+ {id:'daily-30',title:'Daily Devotee',how:'Reach a 30 day Daily Premiere streak.',target:30,xp:300,progress:s=>s.bestDailyStreak},
+ {id:'daily-one-take',title:'One Take',how:'Solve a Daily Premiere on clue 1.',target:1,xp:60,progress:s=>s.daily300},
+ {id:'blitz-10',title:'Blitz Brain',how:'Solve 10 or more titles in one Blitz run.',target:10,xp:100,progress:s=>s.bestBlitzSolved},
+ {id:'binge-watcher',title:'Binge-watcher',how:'Guess a TV show.',target:1,xp:30,progress:s=>s.tvSolves},
+ {id:'host-with-the-most',title:'Host with the Most',how:'Host a multiplayer match to the final scores.',target:1,xp:40,progress:s=>s.hosted},
+ {id:'first-win',title:'Top of the Bill',how:'Win a multiplayer match.',target:1,xp:60,progress:s=>s.wins},
+ {id:'champion',title:'Box Office Champ',how:'Win 5 multiplayer matches.',target:5,xp:150,progress:s=>s.wins},
+ {id:'squad-regular',title:'Squad Regular',how:'Finish 5 multiplayer matches.',target:5,xp:70,progress:s=>s.matches},
+ {id:'perfect-game',title:'Perfect Game',how:'Solve every title in a run of 5+ rounds or a full match.',target:1,xp:100,progress:s=>s.perfectGames},
+ {id:'on-fire',title:'On Fire',how:'Solve 8 titles in a row in Practice.',target:8,xp:80,progress:s=>s.bestRunStreak},
+ {id:'night-owl',title:'Night Owl',how:'Finish a round between midnight and 5am.',target:1,xp:40,progress:s=>s.nightOwl},
+ {id:'century',title:'Century',how:'Play 100 Practice rounds.',target:100,xp:150,progress:s=>s.rounds},
+ {id:'rising-star',title:'Rising Star',how:'Reach level 10.',target:10,xp:100,progress:()=>0},
+];
+const levelAchievement='rising-star';
+export function achievementProgress(a:Achievement,state:ProgressionState){
+ const current=a.id===levelAchievement?levelForXp(state.xp):a.progress(state.stats);
+ return {current:Math.min(current,a.target),target:a.target,unlocked:a.id in state.unlocked};
+}
+
+/* ---------- Applying an event ---------- */
+export type Award={eventId:string;duplicate:boolean;xp:number;bonusXp:number;levelBefore:number;levelAfter:number;leveledUp:boolean;unlocked:Achievement[]};
+
+function isNightOwl(at:number){const d=new Date(at);return Number.isFinite(d.getTime())&&d.getHours()<5;}
+
+function updateStats(prev:ProgressStats,event:ProgressEvent):ProgressStats{
+ const s={...prev};
+ if(isNightOwl(event.at)&&event.kind!=='run')s.nightOwl=1;
+ switch(event.kind){
+  case 'round':{
+   const clue=int(event.solvedOn,3);
+   s.rounds++;
+   if(clue){s.solves++;if(clue===1)s.firstClueSolves++;if(event.tv)s.tvSolves++;}
+   s.bestRunStreak=Math.max(s.bestRunStreak,int(event.streak,9999));
+   break;
+  }
+  case 'run':{
+   const rounds=int(event.rounds,999),solved=Math.min(rounds,int(event.solved,999));
+   if(!rounds)break;
+   s.practiceRuns++;
+   if(event.mode==='blitz'){s.blitzRuns++;s.bestBlitzSolved=Math.max(s.bestBlitzSolved,solved);}
+   if(solved===rounds&&rounds>=5)s.perfectGames++;
+   s.bestRunStreak=Math.max(s.bestRunStreak,int(event.bestStreak,9999));
+   break;
+  }
+  case 'daily':{
+   const score=int(event.score,300);
+   s.dailyPlayed++;
+   if(score>0){s.dailySolved++;s.solves++;if(score>=300){s.daily300++;s.firstClueSolves++;}}
+   s.bestDailyStreak=Math.max(s.bestDailyStreak,int(event.streak,9999));
+   break;
+  }
+  case 'match':{
+   const rounds=int(event.rounds,99),solves=Math.min(int(event.solves,99),rounds||99),first=Math.min(int(event.firstClues,99),solves);
+   s.matches++;
+   if(event.won)s.wins++;
+   if(event.host)s.hosted++;
+   s.solves+=solves;s.firstClueSolves+=first;
+   if(event.tv&&solves>0)s.tvSolves++;
+   if(rounds>0&&solves===rounds)s.perfectGames++;
+   break;
+  }
+ }
+ return s;
+}
+
+export function applyEvent(input:ProgressionState,event:ProgressEvent):{state:ProgressionState;award:Award}{
+ const state=parseProgression(input),levelBefore=levelForXp(state.xp);
+ const noop=(duplicate:boolean):Award=>({eventId:event.id,duplicate,xp:0,bonusXp:0,levelBefore,levelAfter:levelBefore,leveledUp:false,unlocked:[]});
+ if(!event||typeof event.id!=='string'||!event.id||event.id.length>80)return {state,award:noop(false)};
+ if(state.events.includes(event.id))return {state,award:noop(true)};
+ const at=Number.isFinite(event.at)?event.at:Date.now();
+ const stats=updateStats(state.stats,{...event,at});
+ const next:ProgressionState={...state,xp:state.xp+xpForEvent(event),stats,unlocked:{...state.unlocked},events:[...state.events,event.id].slice(-MAX_EVENTS)};
+ const baseXp=next.xp-state.xp,unlocked:Achievement[]=[];
+ // Achievement bonus XP can itself reach a level goal, so settle until nothing new unlocks.
+ for(let pass=0;pass<4;pass++){
+  const fresh=achievements.filter(a=>!(a.id in next.unlocked)&&achievementProgress(a,next).current>=a.target);
+  if(!fresh.length)break;
+  for(const a of fresh){next.unlocked[a.id]=at||1;next.xp+=a.xp;unlocked.push(a);}
+ }
+ const levelAfter=levelForXp(next.xp);
+ return {state:next,award:{eventId:event.id,duplicate:false,xp:next.xp-state.xp,bonusXp:next.xp-state.xp-baseXp,levelBefore,levelAfter,leveledUp:levelAfter>levelBefore,unlocked}};
+}
+
+/* ---------- Event builders ---------- */
+/** Multiplayer final results to a match event. Spectators and unfinished rooms yield null. */
+export function matchEventFromResult(result:PassportResult&{host?:string;settings?:{collection?:string}},at:number=Date.now()):ProgressEvent|null{
+ if(result.status!=='finished'||result.me.spectator||!result.code)return null;
+ const me=result.players.find(p=>p.id===result.me.id);if(!me)return null;
+ const mine=result.recap.flatMap(r=>r.solvers.filter(s=>s.id?s.id===me.id:s.name===me.name));
+ const won=result.winnerIds?.length?result.winnerIds.includes(me.id):result.matchMode==='teams'?result.winners.includes(result.teams.find(t=>t.id===result.me.team)?.name??''):result.winners.includes(me.name);
+ const stamp=typeof result.roundStarted==='number'&&Number.isFinite(result.roundStarted)?Math.floor(result.roundStarted):`legacy:${result.seriesMatches}`;
+ return {kind:'match',id:`m:${result.code}:${stamp}`,at,won,solves:mine.length,firstClues:mine.filter(s=>s.clue===1).length,rounds:result.totalRounds,host:result.host===me.id,tv:result.settings?.collection==='shows'};
+}
