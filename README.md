@@ -90,6 +90,8 @@ Separate Host and Join forms, inline join validation, same-name suffixes, pasted
 
 Numbered sequels no longer pass as spelling mistakes for the original film. Snapshot ordering prevents delayed responses from hiding newly revealed clues. Game requests time out and recover instead of waiting indefinitely; expired sessions offer a way back to room creation. Tied scores share leaderboard ranks. Playtest notes flag early-solve/miss rates of at least 70% after at least four player-rounds; these are review prompts, not validated difficulty labels.
 
+Multiplayer responses are validated before they can replace the active room state. Partial JSON, malformed players or settings, non-finite timing values, and incomplete create/join responses now trigger safe reconnection instead of crashing the play screen or discarding a valid snapshot; older backends remain compatible when only newer optional fields are absent.
+
 ## Movie settings
 
 The host can open Settings in the lobby or after a match. Choose Mixed cinema (200 films), Indian cinema (100 Hindi, Tamil and Telugu films), or American cinema (100 films), then All years, Before 2010, or 2010 onward. Indian cinema is exactly 50 before 2010 and 50 from 2010 onward; American cinema is exactly 50 before 2010 and 50 from 2010 onward. The persisted `hollywood` key remains for compatibility with existing rooms. Settings sync to guests and cannot change during a match. The panel shows the matching pool and unseen count. Room history is retained when filters change; each selected pool resets only after exhaustion, with no duplicate within a match. Release year and language appear at reveal.
