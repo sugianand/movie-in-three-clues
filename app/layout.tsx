@@ -6,6 +6,7 @@ import "./daily.css";
 import "./practice.css";
 import "./landing.css";
 import "./theme-walls.css";
+import "./gz-game.css";
 import "./juice.css";
 import "./progression.css";
 import "./modes.css";

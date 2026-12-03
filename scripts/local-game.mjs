@@ -10,6 +10,6 @@ config.d1_databases=config.d1_databases.map(db=>({...db,migrations_dir:'../../dr
 writeFileSync('dist/server/wrangler.local.json',JSON.stringify(config));
 const wrangler=['--import','./scripts/sites-env.mjs','node_modules/wrangler/bin/wrangler.js'];
 run([...wrangler,'d1','migrations','apply','DB','--local','--config','dist/server/wrangler.local.json','--persist-to','.wrangler/state']);
-console.log('\nMovie in Three Clues: open http://localhost:3000 in your browser.\nKeep this window open while playing. Press Ctrl+C to stop.\n');
-const child=spawn(process.execPath,[...wrangler,'dev','--config','dist/server/wrangler.local.json','--local','--persist-to','.wrangler/state','--ip','127.0.0.1','--port','3000','--inspector-port','0'],{stdio:'inherit'});
+const port=process.env.PORT||'3000';console.log(`\nMovie in Three Clues: open http://localhost:${port} in your browser.\nKeep this window open while playing. Press Ctrl+C to stop.\n`);
+const child=spawn(process.execPath,[...wrangler,'dev','--config','dist/server/wrangler.local.json','--local','--persist-to','.wrangler/state','--ip','127.0.0.1','--port',port,'--inspector-port','0'],{stdio:'inherit'});
 child.on('exit',code=>process.exit(code||0));process.on('SIGINT',()=>child.kill('SIGINT'));

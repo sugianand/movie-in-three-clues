@@ -1,0 +1,247 @@
+/* Gen Z gaming look carried through every screen after the landing page (room entry, lobby, round,
+   reveal, results, Daily Premiere, Solo Practice, header, How to play, Encore, Passport).
+   Loaded last. Re-points the old display/body tokens at Unbounded and Outfit, then overrides sizes
+   (Unbounded is much wider than Bebas Neue), buttons, glass cards and score numbers.
+   Uses the --gz-* variables from landing.css. */
+
+:root{--tc-display:var(--gz-display);--tc-font:var(--gz-body);--font-display:var(--gz-display);--font-body:var(--gz-body);
+ --gz-press:color-mix(in srgb,var(--gz-a) 55%,#000)}
+html body{font-family:var(--gz-body)}
+
+/* ---------- Shared building blocks ---------- */
+/* Glass cards */
+main :is(.ticket,.screen,.players,.room-bar,.team-picker,.lobby-guide,.settings-panel,.settings-panel .game-presets,.round-ready,.reveal-reactions,.guess-board,.series-standings,.series-stakes,.series-timeline,.series-honors,.series-defender,.series-champion,.auto-advance,.private-guess-tray,.rematch-ready),
+.daily-area :is(.daily-screen,.daily-stats,.daily-history,.daily-party,.daily-challenge),.practice-panel,.encore-home,.movie-night-passport,.rules[open]>ol,.rules[open]>p{
+ background:var(--gz-panel)!important;border-color:var(--gz-line)!important;border-radius:24px!important;
+ box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+main .rematch-ready,main .guess-board,main .private-guess-tray{border-radius:20px!important}
+.rules[open]>ol{border-radius:24px 24px 0 0!important}.rules[open]>ol:last-child{border-radius:24px!important}
+.rules[open]>p:last-child{border-radius:0 0 24px 24px!important}
+
+/* Primary buttons: gradient, chunky bottom edge, press down */
+main :is(.ticket,.screen,.game-area) :is(button.primary,.primary),main .settings-panel>.primary,
+.daily-area .daily-screen .guess-row>button,.daily-area .daily-screen .guess-row .primary,.daily-area .daily-screen .primary.wide,
+.practice-start,.practice-primary,.leave-dialog .leave-confirm,.encore-home-actions .secondary:first-child,.daily-area .daily-card .primary{
+ background:var(--gz-grad)!important;border:0!important;color:#fff!important;border-radius:16px!important;font-family:var(--gz-body)!important;font-weight:800!important;font-size:17px!important;letter-spacing:.01em;
+ min-height:58px;height:auto;
+ box-shadow:0 5px 0 var(--gz-press),0 14px 30px color-mix(in srgb,var(--gz-b) 35%,transparent)!important;
+ transition:transform .12s ease,box-shadow .12s ease,filter .15s ease!important}
+main :is(.ticket,.screen,.game-area) button.primary:hover:not(:disabled),main .settings-panel>.primary:hover:not(:disabled),
+.daily-area .daily-screen .guess-row .primary:hover:not(:disabled),.daily-area .daily-screen .primary.wide:hover:not(:disabled),
+.practice-start:hover:not(:disabled),.practice-primary:hover:not(:disabled),.leave-dialog .leave-confirm:hover:not(:disabled),.encore-home-actions .secondary:first-child:hover{
+ background:var(--gz-grad)!important;filter:brightness(1.1);transform:translateY(-2px)!important;box-shadow:0 7px 0 var(--gz-press),0 18px 36px color-mix(in srgb,var(--gz-b) 45%,transparent)!important}
+main :is(.ticket,.screen,.game-area) button.primary:active:not(:disabled),main .settings-panel>.primary:active:not(:disabled),
+.daily-area .daily-screen .guess-row .primary:active:not(:disabled),.daily-area .daily-screen .primary.wide:active:not(:disabled),
+.practice-start:active:not(:disabled),.practice-primary:active:not(:disabled),.leave-dialog .leave-confirm:active:not(:disabled),.encore-home-actions .secondary:first-child:active{
+ transform:translateY(4px)!important;box-shadow:0 1px 0 var(--gz-press),0 6px 14px color-mix(in srgb,var(--gz-b) 25%,transparent)!important;filter:none}
+main :is(.ticket,.screen,.game-area) button.primary:disabled,.daily-area .daily-screen .primary:disabled,.practice-start:disabled,.practice-primary:disabled{
+ background:rgba(255,255,255,.12)!important;color:rgba(255,255,255,.5)!important;box-shadow:0 5px 0 rgba(0,0,0,.4)!important;filter:none}
+main .ticket button.primary.wide{height:64px;font-size:18px!important}
+
+/* Secondary buttons: glass with chunky edge */
+main :is(.screen,.game-area,.team-picker) button.secondary,.daily-area .daily-party .secondary,.daily-area .daily-card .secondary,.daily-area .daily-card a.secondary,
+.encore-home-actions .secondary,.encore-home-actions .encore-copy,.passport-share .invite-actions button,.practice-share,.leave-dialog [data-slot=alert-dialog-cancel],
+.leave-dialog [data-slot=alert-dialog-footer]>button:not(.leave-confirm){
+ font-family:var(--gz-body);font-weight:700;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);color:#fff;
+ box-shadow:0 4px 0 rgba(0,0,0,.45)}
+main :is(.screen,.game-area,.team-picker) button.secondary:hover:not(:disabled),.daily-area .daily-party .secondary:hover,.daily-area .daily-card .secondary:hover,.encore-home-actions .secondary:not(:first-child):hover,.practice-share:hover{
+ background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+main :is(.screen,.game-area,.team-picker) button.secondary:active:not(:disabled),.encore-home-actions .secondary:not(:first-child):active,.practice-share:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+main .screen button.secondary[aria-pressed=true],main .double-down button.secondary[aria-pressed=true],main .rematch-ready button.secondary[aria-pressed=true]{
+ background:var(--gz-grad)!important;border-color:transparent!important;box-shadow:0 4px 0 var(--gz-press)!important}
+main .double-down button.secondary,main .rematch-ready button.secondary{border-color:color-mix(in srgb,var(--gz-lime) 60%,transparent);background:rgba(255,255,255,.06)}
+
+/* Pills, chips, eyebrow labels */
+main :is(.ticket-heading,.eyebrow),.daily-area .eyebrow,.practice-eyebrow,.practice-label,.practice-field legend,.daily-area .daily-topline .eyebrow,
+main :is(.round-ready-heading span,.reaction-heading span,.guess-board-heading span,.series-heading span,.series-timeline-heading span,.series-honors-heading span,.passport-heading span){
+ font-family:var(--gz-body);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gz-lime)}
+main .ticket-heading svg{color:var(--gz-lime)}
+main .pill,.daily-area .daily-badge,.practice-badge,.practice-newbest{
+ border-radius:999px;font-family:var(--gz-body);font-weight:800;letter-spacing:.1em;background:rgba(198,255,61,.1);border:1px solid rgba(198,255,61,.45);color:var(--gz-lime);text-shadow:none;box-shadow:none}
+.practice-newbest{background:var(--gz-lime);color:#0b0c14;border-color:transparent}
+
+/* Segmented tabs */
+main :is(.entry-tab-list,.room-tabs){background:rgba(255,255,255,.06)!important;border-color:var(--gz-line)!important}
+main :is(.entry-tab-list,.room-tabs) [role=tab][data-state=active]{background:var(--gz-grad)!important;box-shadow:0 3px 0 var(--gz-press)!important}
+main :is(.entry-tab-list,.room-tabs) [role=tab]{font-family:var(--gz-body);font-weight:800}
+
+/* Inputs */
+main .ticket input,main .team-picker input,main .guess-row input,.daily-area .daily-screen .guess-row input,.practice-area .guess-row input{
+ border-radius:16px;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.16);font-family:var(--gz-body);font-weight:600;min-height:58px;height:58px}
+main .ticket input:focus,main .team-picker input:focus,main .guess-row input:focus,.daily-area .daily-screen .guess-row input:focus,.practice-area .guess-row input:focus{
+ border-color:var(--gz-c);box-shadow:0 0 0 4px color-mix(in srgb,var(--gz-c) 28%,transparent)}
+main .ticket .code-input{font-family:var(--gz-display);font-weight:800;font-size:24px;letter-spacing:.28em;padding-left:.28em}
+
+/* ---------- Display headings (Unbounded, sized for width) ---------- */
+main :is(.ticket h2,.players h2,.screen h1,.screen h1.answer,.screen .round-title,.lobby-guide strong,.settings-panel h2,.settings-heading h2){
+ font-family:var(--gz-display)!important;font-weight:800!important;letter-spacing:-.03em!important;text-transform:none!important;line-height:1.08}
+main .ticket h2{font-size:clamp(26px,5vw,34px);margin:24px 0 10px}
+main .players h2{font-size:22px;margin:4px 0 14px}
+main .screen h1{font-size:clamp(28px,5vw,48px);margin:10px 0 14px;text-wrap:balance}
+main .screen h1.answer{font-family:var(--gz-display)!important;font-weight:900;font-size:clamp(26px,4.6vw,48px);letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
+main .screen h1 em{background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+main .screen .round-title{font-size:clamp(20px,3vw,28px);margin:10px 0 18px}
+main .lobby-guide strong{font-size:20px}
+main .settings-panel h2,main .settings-heading h2{font-size:clamp(24px,4.4vw,34px)!important;line-height:1.1}
+main .settings-fields label{font-family:var(--gz-display);font-weight:700;font-size:14px;letter-spacing:-.01em;line-height:1.2}
+main .pool-preview strong,main .settings-panel .game-presets>div:first-child strong,main .rematch-ready-heading strong{font-family:var(--gz-display);font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+main :is(.round-ready-heading strong,.reaction-heading strong,.guess-board-heading strong,.series-stakes strong,.series-defender strong,.series-timeline-heading strong,.series-honors-heading strong,.series-heading h2,.series-champion h2,.passport-heading h2,.passport-goals h3,.passport-achievement-heading h3,.private-guess-tray>div:first-child strong,.round-spotlight strong){
+ font-family:var(--gz-display);font-weight:800;letter-spacing:-.025em;text-transform:none;line-height:1.15;font-size:19px!important}
+main .round-ready-heading>b{font-family:var(--gz-display);font-size:24px;font-weight:800}
+.leave-dialog [data-slot=alert-dialog-title],[role=alertdialog] :is(h1,h2,[data-slot=alert-dialog-title]){font-family:var(--gz-display)!important;font-weight:800!important;font-size:24px!important;letter-spacing:-.03em;text-transform:none!important;line-height:1.15}
+main .round-countdown h2{font-family:var(--gz-display);font-weight:900;font-size:clamp(28px,6vw,48px);text-transform:none;letter-spacing:-.03em}
+main .round-countdown strong{font-family:var(--gz-display);font-weight:900}
+main .room-code,main .invite-code{font-family:var(--gz-display)!important;font-weight:900}
+main .room-code{font-size:28px;letter-spacing:.1em}
+main .invite-code{font-size:clamp(32px,6vw,48px);letter-spacing:.14em}
+
+/* Score numbers: punchy */
+main .points{font-family:var(--gz-display);font-weight:800;font-size:18px;letter-spacing:-.02em}
+main .players .points{font-size:16px}
+main .avatar{font:800 15px var(--gz-display);background:var(--gz-grad)!important;border:0!important;box-shadow:0 3px 0 var(--gz-press)}
+main .player.is-you .avatar{box-shadow:0 0 0 3px var(--gz-lime)}
+main .winner-score,main .screen p.winner-score{font-family:var(--gz-display)!important;font-weight:900;font-size:clamp(56px,10vw,104px)!important;letter-spacing:-.05em;line-height:1;
+ background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 6px 28px color-mix(in srgb,var(--gz-b) 45%,transparent))}
+main .winner-score span,main .screen p.winner-score span{font-family:var(--gz-body);-webkit-text-fill-color:rgba(255,255,255,.75);color:rgba(255,255,255,.75)}
+main .reveal-clues b{font-family:var(--gz-display);font-weight:800;font-size:16px;letter-spacing:-.02em;color:var(--gz-lime);min-width:2.2em}
+main .reveal-clues p{border:1px solid var(--gz-line);background:rgba(255,255,255,.05);border-radius:16px}
+
+/* ---------- Live round ---------- */
+main .timer{font-family:var(--gz-display)!important;font-weight:900;width:92px;height:92px;font-size:30px;padding-top:0;letter-spacing:-.04em;border-color:var(--gz-c);background:rgba(0,0,0,.35);box-shadow:0 0 28px color-mix(in srgb,var(--gz-c) 35%,transparent)}
+main .timer small{font:800 9px var(--gz-body);letter-spacing:.16em}
+main .timer.urgent{border-color:#ff5c7a;color:#ff5c7a;box-shadow:0 0 28px rgba(255,92,122,.45)}
+main .round-progress span{height:8px}main .round-progress span.completed{background:var(--gz-grad)}
+main .clues{gap:12px}
+main .clue{align-items:center;gap:16px;padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--gz-line)}
+main .clue p{font-size:clamp(17px,2.2vw,21px);line-height:1.45;font-weight:500;margin:2px 0 0}
+main .clue-num{font-family:var(--gz-display)!important;font-weight:900;font-size:20px;letter-spacing:-.02em;color:#fff;
+ display:grid;place-items:center;flex:none;width:60px;height:48px;border-radius:14px;background:rgba(255,255,255,.1);min-width:0}
+main .clue.active{border-color:color-mix(in srgb,var(--gz-c) 70%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--gz-a) 24%,transparent),rgba(255,255,255,.04));box-shadow:0 0 0 1px color-mix(in srgb,var(--gz-c) 40%,transparent),0 12px 34px color-mix(in srgb,var(--gz-b) 22%,transparent)}
+main .clue.active .clue-num{background:var(--gz-grad);box-shadow:0 3px 0 var(--gz-press)}
+main .clue-points{font-weight:800;letter-spacing:.1em;color:var(--gz-lime)}
+main .clue.locked .clue-points{color:rgba(255,255,255,.55)}
+main .feedback.success{color:var(--gz-lime)}
+main .round-spotlight,main .round-spotlight.no-solver{border-radius:20px!important;background:color-mix(in srgb,var(--gz-lime) 8%,rgba(10,12,18,.7))!important;border:1px solid rgba(198,255,61,.4)!important}
+main .round-spotlight strong{font-size:24px!important;letter-spacing:-.03em}
+main .round-spotlight span{color:var(--gz-lime)}
+
+/* ---------- Header / nav / How to play ---------- */
+.tc-logo-word{font-family:var(--gz-display);font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1}
+.tc-nav .theme-picker summary,.tc-nav-link,.tc-nav :is(.cinema-sound,.screen-awake) button{font-family:var(--gz-body);font-weight:700}
+.tc-nav .theme-gallery{border-radius:24px;background:var(--gz-panel)}
+.tc-nav .theme-gallery-heading>strong{font-family:var(--gz-display);font-weight:800;font-size:20px;letter-spacing:-.03em}
+.tc-nav .theme-option[aria-pressed=true]{border-color:var(--gz-c);box-shadow:0 0 0 1px var(--gz-c)}
+footer>.footer-note{font-family:var(--gz-display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.rules>summary{border-radius:16px;font-weight:800;border:2px solid rgba(255,255,255,.22);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.rules>summary::before{color:var(--gz-lime)}
+.rules[open]>ol li::marker{font-family:var(--gz-display);font-weight:800;font-size:15px;color:var(--gz-lime)}
+.rules[open]>ol{font-size:16px}
+
+/* ---------- Encore and Passport ---------- */
+.encore-home h2,.passport-heading h2,.passport-goals h3,.passport-achievement-heading h3{font-family:var(--gz-display);font-weight:800;text-transform:none;letter-spacing:-.03em;line-height:1.15}
+.encore-home h2{font-size:20px}.passport-heading h2{font-size:24px}.passport-goals h3,.passport-achievement-heading h3{font-size:17px}
+.encore-home-copy>span,.passport-heading span,.passport-goals>div:first-child span,.passport-achievement-heading span,.passport-attendance span,.passport-unlocked span,.passport-personal-best span{color:var(--gz-lime);font-weight:800}
+.encore-home-icon,.encore-invite .encore-home-icon{background:var(--gz-grad);border:0;color:#fff;box-shadow:0 4px 0 var(--gz-press)}
+.passport-heading>svg{color:var(--gz-lime)}
+.passport-stats b,.passport-stats strong{font-family:var(--gz-display);font-weight:900;font-size:24px;letter-spacing:-.04em}
+.passport-stats>*,.passport-achievement-grid>div,.passport-goal-grid article,.passport-attendance,.passport-unlocked,.passport-personal-best{border-radius:18px;background:rgba(255,255,255,.05);border-color:var(--gz-line)}
+.passport-achievement-heading>b,.passport-goal-progress{color:var(--gz-lime)}
+
+/* ---------- Daily Premiere ---------- */
+.daily-area{font-family:var(--gz-body)}
+.daily-area h1,.daily-area h2,.daily-area .daily-heading h1{font-family:var(--gz-display);font-weight:900;text-transform:none}
+.daily-area .daily-heading h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.045em;line-height:1.02;overflow-wrap:normal;text-shadow:0 4px 30px #000}
+.daily-area .daily-heading h1 em{background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 24px color-mix(in srgb,var(--gz-b) 45%,transparent))}
+.daily-area .daily-question{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;line-height:1.1}
+.daily-area .daily-answer{font-size:clamp(26px,4.6vw,48px);letter-spacing:-.04em;line-height:1.1}
+.daily-area .daily-party h2{font-size:22px;letter-spacing:-.03em;line-height:1.15}
+.daily-area .daily-challenge>strong{font-family:var(--gz-display);font-weight:800;font-size:18px;text-transform:none;letter-spacing:-.03em;line-height:1.2}
+.daily-area .daily-challenge>span{color:var(--gz-lime);font-weight:800}
+.daily-area .clue{border-radius:20px;align-items:center;background:rgba(255,255,255,.05);border-color:var(--gz-line)}
+.daily-area .clue-num{font-family:var(--gz-display);font-weight:900;font-size:20px;letter-spacing:-.02em;display:grid;place-items:center;flex:none;width:60px;min-width:0;height:48px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff}
+.daily-area .daily-screen .clue p{font-size:clamp(17px,2.2vw,21px);line-height:1.45;font-weight:500}
+.daily-area .clue.active{border-color:color-mix(in srgb,var(--gz-c) 70%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--gz-a) 24%,transparent),rgba(255,255,255,.04));box-shadow:0 0 0 1px color-mix(in srgb,var(--gz-c) 40%,transparent),0 12px 34px color-mix(in srgb,var(--gz-b) 22%,transparent)}
+.daily-area .clue.active .clue-num{background:var(--gz-grad);color:#fff;box-shadow:0 3px 0 var(--gz-press)}
+.daily-area .clue.active .clue-points,.daily-area .clue-points{color:var(--gz-lime);font-weight:800}
+.daily-area .clue.locked .clue-num,.daily-area .clue.locked .clue-points{color:rgba(255,255,255,.5)}
+.daily-area .daily-feedback,.daily-area .daily-topline .eyebrow{color:var(--gz-lime)}
+.daily-area .daily-streak strong{font-family:var(--gz-display);font-weight:900;font-size:44px;letter-spacing:-.05em;line-height:1}
+.daily-area .daily-stat-grid b{font-family:var(--gz-display);font-weight:900;font-size:26px;letter-spacing:-.04em}
+.daily-area .daily-stat-grid>div{border-radius:18px;background:rgba(255,255,255,.05);border-color:var(--gz-line)}
+.daily-area .daily-points{font-family:var(--gz-display);font-weight:900;font-size:clamp(56px,10vw,88px);letter-spacing:-.06em;line-height:1;color:transparent;background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 28px color-mix(in srgb,var(--gz-b) 45%,transparent))}
+.daily-area .daily-points span{-webkit-text-fill-color:rgba(255,255,255,.8);font-family:var(--gz-body);font-weight:700}
+.daily-area .daily-recap b{font-family:var(--gz-display);font-weight:800;font-size:15px;color:var(--gz-lime)}
+.daily-area .daily-marks .mark-hit{background:var(--gz-grad);border-color:transparent}
+.daily-area .daily-result-icon{background:var(--gz-grad);color:#fff;border:0;box-shadow:0 4px 0 var(--gz-press)}
+.daily-area .daily-history-row .history-hit{background:var(--gz-grad)}
+.daily-area .daily-streak svg{color:var(--gz-lime)}
+.daily-area .daily-badge{background:rgba(198,255,61,.1)}
+.daily-area .notice{background:color-mix(in srgb,var(--gz-a) 18%,transparent);border-color:color-mix(in srgb,var(--gz-c) 50%,transparent);border-radius:16px}
+
+/* ---------- Solo practice + Blitz ---------- */
+.practice-area,.practice-area h1,.practice-area h2{font-family:var(--gz-body)}
+.practice-area h1,.practice-area h2{font-family:var(--gz-display);font-weight:900;text-transform:none;letter-spacing:-.045em}
+.practice-panel h1{font-size:clamp(30px,6vw,52px);line-height:1.05}
+.practice-end-panel h1{font-size:clamp(32px,6vw,56px)}
+.practice-area h1 em{background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.practice-question{font-size:clamp(22px,3.4vw,30px);line-height:1.15}
+.practice-reveal h2{font-size:clamp(24px,4.4vw,40px);line-height:1.1}
+.practice-choices button{border-radius:14px;border:2px solid rgba(255,255,255,.2);font-family:var(--gz-body);font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.practice-choices button[aria-pressed=true]{background:var(--gz-grad);border-color:transparent;box-shadow:0 3px 0 var(--gz-press)}
+.practice-count,.practice-score>div,.practice-stats>div,.practice-rounds li,.practice-reveal{border-radius:18px;background:rgba(255,255,255,.05);border-color:var(--gz-line)}
+.practice-count svg,.practice-score b svg,.practice-blitz-note svg{color:var(--gz-lime)}
+.practice-score b{font-family:var(--gz-display);font-weight:900;font-size:24px;letter-spacing:-.04em}
+.practice-timer b{font-size:40px}
+.practice-timer[data-urgent=true]{border-color:#ff5c7a;background:rgba(255,92,122,.18)}
+.practice-timer[data-urgent=true] b{text-shadow:0 0 18px #ff5c7a}
+.practice-gain{font-family:var(--gz-display);font-weight:900;font-size:34px;letter-spacing:-.05em;color:var(--gz-lime)}
+.practice-stats b{font-family:var(--gz-display);font-weight:900;font-size:28px;letter-spacing:-.04em}
+.practice-rounds .practice-round-n{font-family:var(--gz-display);font-weight:800;font-size:14px}
+.practice-rounds b{font-family:var(--gz-display);font-weight:800;font-size:16px;color:var(--gz-lime)}
+.practice-area .clue{border-radius:20px;align-items:center;background:rgba(255,255,255,.05);border-color:var(--gz-line)}
+.practice-area .clue-num{font-family:var(--gz-display);font-weight:900;font-size:20px;letter-spacing:-.02em;display:grid;place-items:center;flex:none;width:60px;min-width:0;height:48px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff}
+.practice-area .clue p{font-size:clamp(17px,2.2vw,21px);line-height:1.45;font-weight:500}
+.practice-area .clue.active{border-color:color-mix(in srgb,var(--gz-c) 70%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--gz-a) 24%,transparent),rgba(255,255,255,.04));box-shadow:0 0 0 1px color-mix(in srgb,var(--gz-c) 40%,transparent),0 12px 34px color-mix(in srgb,var(--gz-b) 22%,transparent)}
+.practice-area .clue.active .clue-num{background:var(--gz-grad);color:#fff;box-shadow:0 3px 0 var(--gz-press)}
+.practice-area .clue.active .clue-points,.practice-area .clue-points{color:var(--gz-lime)}
+.practice-area .clue.locked .clue-num,.practice-area .clue.locked .clue-points{color:rgba(255,255,255,.5)}
+.practice-reveal[data-solved=true]{border-color:rgba(198,255,61,.55);background:linear-gradient(110deg,rgba(198,255,61,.14),rgba(255,255,255,.04))}
+.tc-practice-link{font-family:var(--gz-body)}
+
+/* ---------- Phones (360px safe) ---------- */
+@media (max-width:560px){
+ main .ticket h2{font-size:24px}
+ main .screen h1{font-size:26px!important}
+ main .screen h1.answer{font-size:24px!important}
+ main .round-title{font-size:20px!important}
+ main .room-code{font-size:20px!important;letter-spacing:.06em!important}
+ main .lobby-guide strong{font-size:17px!important}
+ main .clue{padding:12px!important;gap:12px!important}
+ main .clue-num,.daily-area .clue-num,.practice-area .clue-num{width:48px;height:42px;font-size:17px}
+ main .clue p{font-size:16px!important}
+ main .timer{width:76px;height:76px;font-size:24px}
+ main .winner-score,main .screen p.winner-score{font-size:clamp(52px,20vw,76px)!important}
+ main .settings-panel h2,main .settings-heading h2{font-size:22px!important}
+ .daily-area .daily-heading h1{font-size:clamp(28px,9vw,40px)}
+ .daily-area .daily-question{font-size:22px}
+ .daily-area .daily-answer{font-size:24px}
+ .daily-area .daily-points{font-size:64px}
+ .daily-area .daily-streak strong{font-size:36px}
+ .daily-area .daily-stat-grid b{font-size:22px}
+ .practice-panel h1{font-size:28px}
+ .practice-end-panel h1{font-size:30px}
+ .practice-reveal h2{font-size:22px}
+ .practice-timer b{font-size:32px}
+ .practice-score b{font-size:20px}
+ .practice-stats b{font-size:22px}
+ .encore-home h2{font-size:18px}
+ .passport-heading h2{font-size:20px}
+ .passport-stats b,.passport-stats strong{font-size:20px}
+ .tc-practice-link{width:100%}
+ .leave-dialog [data-slot=alert-dialog-title],[role=alertdialog] :is(h1,h2,[data-slot=alert-dialog-title]){font-size:20px!important}
+}
+
+/* Reduced motion: no press movement */
+@media (prefers-reduced-motion:reduce){
+ main :is(.ticket,.screen,.game-area) :is(button.primary,.primary),.practice-start,.practice-primary,.leave-dialog .leave-confirm,.daily-area .daily-screen .primary{transition:none!important;transform:none!important}
+}
