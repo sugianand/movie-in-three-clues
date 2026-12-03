@@ -1,5 +1,6 @@
 import {movies,activeMovieIds,matches} from './game.ts';
 import type {Movie} from './movie-bank.ts';
+import {survivalShareBody} from './survival.ts';
 
 export const practicePools=[
  {value:'mixed',label:'Mixed movies'},
@@ -63,10 +64,10 @@ export function summarize(rounds:PracticeRound[]):RunSummary{
 export function currentStreak(rounds:PracticeRound[]){let n=0;for(let i=rounds.length-1;i>=0&&rounds[i].points>0;i--)n++;return n;}
 
 export type PracticeBest={score:number;streak:number;solved:number};
-export type PracticeMode='classic'|'blitz';
-export const practiceModes=[{value:'classic',label:'Classic'},{value:'blitz',label:'Blitz'}] as const;
+export type PracticeMode='classic'|'blitz'|'survival';
+export const practiceModes=[{value:'classic',label:'Classic'},{value:'blitz',label:'Blitz'},{value:'survival',label:'Survival'}] as const;
 /** Classic bests stay at the top level (the original v1 shape); Blitz bests live under `blitz`. Old saves have no `blitz` key and still load. */
-export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>&{blitz?:Partial<Record<PracticePool,PracticeBest>>};
+export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>&{blitz?:Partial<Record<PracticePool,PracticeBest>>;survival?:Partial<Record<PracticePool,PracticeBest>>};
 function cleanBest(b:any):PracticeBest|undefined{
  return b&&typeof b==='object'&&Number.isFinite(b.score)&&b.score>=0?{score:b.score|0,streak:Math.max(0,b.streak|0),solved:Math.max(0,b.solved|0)}:undefined;
 }
@@ -74,23 +75,25 @@ export function parseBests(raw:string|null|undefined):PracticeBests{
  try{
   const data=JSON.parse(raw||'{}'),out:PracticeBests={};
   if(!data||typeof data!=='object')return {};
-  const blitz:Partial<Record<PracticePool,PracticeBest>>={};
+  const blitz:Partial<Record<PracticePool,PracticeBest>>={},survival:Partial<Record<PracticePool,PracticeBest>>={};
   for(const {value} of practicePools){
    const c=cleanBest(data[value]);if(c)out[value]=c;
    const b=data.blitz&&typeof data.blitz==='object'?cleanBest(data.blitz[value]):undefined;if(b)blitz[value]=b;
+   const sv=data.survival&&typeof data.survival==='object'?cleanBest(data.survival[value]):undefined;if(sv)survival[value]=sv;
   }
   if(Object.keys(blitz).length)out.blitz=blitz;
+  if(Object.keys(survival).length)out.survival=survival;
   return out;
  }catch{return {};}
 }
 export function bestFor(bests:PracticeBests,pool:PracticePool,mode:PracticeMode='classic'):PracticeBest|undefined{
- return mode==='blitz'?bests.blitz?.[pool]:bests[pool];
+ return mode==='blitz'?bests.blitz?.[pool]:mode==='survival'?bests.survival?.[pool]:bests[pool];
 }
 /** "New best" needs a score above the stored one; the first scoring run in a pool counts, a zero never does. */
 export function updateBest(bests:PracticeBests,pool:PracticePool,run:RunSummary,mode:PracticeMode='classic'):{bests:PracticeBests;isNew:boolean;previous:number}{
  const old=bestFor(bests,pool,mode),previous=old?.score??0,isNew=run.total>previous;
  const next:PracticeBest={score:Math.max(previous,run.total),streak:Math.max(old?.streak??0,run.bestStreak),solved:Math.max(old?.solved??0,run.solved)};
- return {bests:mode==='blitz'?{...bests,blitz:{...bests.blitz,[pool]:next}}:{...bests,[pool]:next},isNew,previous};
+ return {bests:mode==='blitz'?{...bests,blitz:{...bests.blitz,[pool]:next}}:mode==='survival'?{...bests,survival:{...bests.survival,[pool]:next}}:{...bests,[pool]:next},isNew,previous};
 }
 export function readBests(storage:Pick<Storage,'getItem'>|undefined){try{return parseBests(storage?.getItem(practiceStorageKey));}catch{return {};}}
 export function writeBests(storage:Pick<Storage,'setItem'>|undefined,bests:PracticeBests){try{storage?.setItem(practiceStorageKey,JSON.stringify(bests));return true;}catch{return false;}}
@@ -117,6 +120,7 @@ export function shareSquare(round:Pick<PracticeRound,'points'|'solvedOn'>){retur
 /** Spoiler-free: no titles, only the outcome of each round. */
 export function buildShareText(mode:PracticeMode,pool:PracticePool,rounds:PracticeRound[],url:string=shareUrl){
  const s=summarize(rounds),label=practicePools.find(p=>p.value===pool)?.label??'';
+ if(mode==='survival')return `Three Clues · Solo Practice (Survival · ${label})\n${survivalShareBody(rounds)}\n${url}`;
  const squares=rounds.length?rounds.map(shareSquare).join(''):'⬛';
  return `Three Clues · Solo Practice (${mode==='blitz'?'Blitz':'Classic'} · ${label})\n${squares} ${s.total} pts · ${s.solved}/${s.rounds} solved\n${url}`;
 }

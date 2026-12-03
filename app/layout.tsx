@@ -8,6 +8,7 @@ import "./landing.css";
 import "./theme-walls.css";
 import "./juice.css";
 import "./progression.css";
+import "./modes.css";
 
 export const metadata: Metadata = {
   title: "Three Clues · The movie guessing game",

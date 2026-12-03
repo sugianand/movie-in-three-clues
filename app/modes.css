@@ -1,0 +1,55 @@
+/* Practice modes (Classic / Blitz / Survival) and share cards. Uses the --gz-* tokens from landing.css. */
+.practice-area .mode-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.practice-area .mode-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:168px;padding:16px 16px 18px;border-radius:20px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-family:var(--gz-body,var(--tc-font));cursor:pointer;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .12s ease,box-shadow .12s ease,border-color .15s ease,background .15s ease}
+.practice-area .mode-card::before{content:"";position:absolute;inset:0;opacity:.0;background:var(--mode-grad);transition:opacity .2s ease;pointer-events:none}
+.practice-area .mode-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.4)}
+.practice-area .mode-card:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.practice-area .mode-card[aria-pressed=true]{border-color:var(--mode-edge);box-shadow:0 5px 0 var(--mode-edge-dark),0 14px 34px var(--mode-glow);background:rgba(255,255,255,.07)}
+.practice-area .mode-card[aria-pressed=true]::before{opacity:.22}
+.practice-area .mode-card>*{position:relative}
+.practice-area .mode-card[data-mode=classic]{--mode-grad:linear-gradient(135deg,var(--gz-a,#3d63f5),var(--gz-c,#22d3ee));--mode-edge:var(--gz-c,#22d3ee);--mode-edge-dark:color-mix(in srgb,var(--gz-a,#3d63f5) 60%,#000);--mode-glow:color-mix(in srgb,var(--gz-c,#22d3ee) 35%,transparent)}
+.practice-area .mode-card[data-mode=blitz]{--mode-grad:linear-gradient(135deg,var(--gz-lime,#c6ff3d),#ff9f1c);--mode-edge:var(--gz-lime,#c6ff3d);--mode-edge-dark:#5d7a14;--mode-glow:rgba(198,255,61,.3)}
+.practice-area .mode-card[data-mode=survival]{--mode-grad:linear-gradient(135deg,#ff3d6e,var(--gz-b,#a855f7));--mode-edge:#ff5c87;--mode-edge-dark:#8b1e3d;--mode-glow:rgba(255,61,110,.35)}
+.practice-area .mode-icon{font-size:34px;line-height:1}
+.practice-area .mode-name{font:900 clamp(20px,2.4vw,26px)/1 var(--gz-display,var(--tc-display));letter-spacing:-.02em;text-transform:uppercase}
+.practice-area .mode-tag{display:inline-block;padding:4px 9px;border-radius:999px;font:800 11px/1 var(--gz-body,var(--tc-font));letter-spacing:.1em;text-transform:uppercase;background:var(--mode-edge);color:#0b0d12}
+.practice-area .mode-blurb{font-size:14px;line-height:1.4;color:rgba(255,255,255,.82);font-weight:500}
+.practice-area .mode-note{align-items:center}
+
+/* Survival run */
+.practice-area .survival-lives b{gap:1px;flex-wrap:nowrap;min-height:38px}
+.practice-area .practice-score .survival-heart{display:inline-block;font-size:18px;letter-spacing:0;line-height:1}
+.practice-area .survival-heart[data-just-lost=true]{animation:survival-break .7s ease-out}
+@keyframes survival-break{0%{transform:scale(1.5);filter:none}30%{transform:scale(1.2) rotate(-12deg)}60%{transform:scale(.8) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.practice-area .survival-timer{display:flex;flex-direction:column;gap:6px}
+.practice-area .survival-timer-bar{height:14px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+.practice-area .survival-timer-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff3d6e,var(--gz-b,#a855f7));transition:width .22s linear}
+.practice-area .survival-timer[data-urgent=true] .survival-timer-bar i{background:#ff3d6e;animation:survival-pulse .5s ease-in-out infinite alternate}
+.practice-area .survival-timer span{font:800 12px/1 var(--gz-body,var(--tc-font));letter-spacing:.14em;color:#c9cfdb}
+.practice-area .survival-levelup{margin:0;align-self:flex-start;padding:7px 14px;border-radius:999px;background:var(--gz-lime,#c6ff3d);color:#0b0d12;font:900 12px/1 var(--gz-body,var(--tc-font));letter-spacing:.1em;animation:survival-pop .5s ease-out}
+.practice-area .survival-lost{margin:4px 0 8px;font:800 18px/1.2 var(--gz-body,var(--tc-font));color:#ff7a9c}
+.practice-area .survival-endhearts{margin:0;font-size:34px;letter-spacing:.1em}
+@keyframes survival-pulse{from{opacity:1}to{opacity:.55}}
+@keyframes survival-pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ .practice-area .mode-card,.practice-area .survival-timer-bar i{transition:none}
+ .practice-area .survival-heart[data-just-lost=true],.practice-area .survival-timer[data-urgent=true] .survival-timer-bar i,.practice-area .survival-levelup{animation:none}
+}
+@media (max-width:640px){
+ .practice-area .mode-cards{grid-template-columns:1fr}
+ .practice-area .mode-card{min-height:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:4px;align-items:center}
+ .practice-area .mode-icon{grid-row:1/3}
+ .practice-area .mode-tag{grid-column:3;grid-row:1}
+ .practice-area .mode-blurb{grid-column:2/4}
+}
+
+/* Share image card */
+.share-card{display:flex;flex-direction:column;gap:12px;align-items:flex-start;width:100%}
+.share-card-preview{width:min(100%,340px);height:auto;aspect-ratio:1080/1350;border-radius:18px;border:1px solid rgba(255,255,255,.18)}
+.share-card-actions{display:flex;flex-wrap:wrap;gap:10px}
+.share-card-actions button,.share-card-actions a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;font:800 15px/1 var(--gz-body,var(--tc-font));text-decoration:none;cursor:pointer}
+.share-card-actions button:first-child{background:var(--gz-grad,linear-gradient(100deg,#22d3ee,#3d63f5,#a855f7));border-color:transparent}
+.share-card-actions button:disabled{opacity:.6}
+.share-card-note{margin:0;font-size:13px;color:#c9cfdb}
+.share-card button:focus-visible,.share-card a:focus-visible{outline:3px solid #8ea5ff;outline-offset:2px}
+@media (max-width:420px){.share-card-actions>*{flex:1 1 100%;justify-content:center}}
