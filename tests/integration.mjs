@@ -17,7 +17,7 @@ for(let round=0;round<5;round++){
 }
 assert.equal(game.status,'finished');assert.equal(game.report.length,5);assert(game.report.every(row=>row.first===2&&row.missed===0));assert.deepEqual((await api({...guest,action:'state'})).report,[]);assert(game.fastest&&game.fastest.ms>=0);assert.deepEqual(game.players.map(p=>p.score),[1500,1500]);assert.deepEqual(game.winners,['Host','Host 2']);assert.equal(new Set(deck).size,5);assert.equal((await api({...lateClient,action:'state'})).me.spectator,true);
 await api({...guest,action:'ready',ready:true});const readyState=await api({...host,action:'state'});assert.equal(readyState.players.find(p=>p.id===b.me.id).ready,true);assert.equal(readyState.me.ready,false);await api({...lateClient,action:'ready',ready:true},400);
-game=await api({...host,action:'replay'});assert.equal(game.status,'playing');assert.equal(game.players[0].score,0);assert.equal(game.players.length,3);assert(game.players.every(p=>p.ready===false));assert.equal((await api({...lateClient,action:'state'})).me.spectator,false);assert.equal(game.unseenCount,190);assert(!deck.includes(movies.find(m=>m.clues[0]===game.clues[0]).title));
+game=await api({...host,action:'replay'});assert.equal(game.status,'playing');assert.equal(game.players[0].score,0);assert.equal(game.players.length,3);assert(game.players.every(p=>p.ready===false));assert.equal((await api({...lateClient,action:'state'})).me.spectator,false);assert.equal(game.unseenCount,247);assert(!deck.includes(movies.find(m=>m.clues[0]===game.clues[0]).title));
 const staleGuess=await api({...host,action:'guess',round:0,stage:0,roundStarted:firstRoundStarted,guess:'A delayed answer'},400);assert.match(staleGuess.error,/earlier round/);assert.equal((await api({...host,action:'state'})).me.attempt,-1);
 const invited=await api({action:'create',name:'Invite host'});const inviteGuest=await api({action:'join',name:'Invite guest',code:base+'/?room='+invited.code});assert.equal(inviteGuest.code,invited.code);
 const retryToken='12345678-1234-4123-8123-123456789abc';const firstJoin=await api({action:'join',name:'Retry guest',code:invited.code,joinToken:retryToken});const retriedJoin=await api({action:'join',name:'Retry guest',code:invited.code,joinToken:retryToken});assert.equal(retriedJoin.token,firstJoin.token);assert.equal(retriedJoin.players.length,3);
@@ -30,7 +30,7 @@ await api({...gc,action:'settings',settings:selected},400);
 await api({...hc,action:'settings',settings:{collection:'invalid',era:'all'}},400);
 await api({...hc,action:'settings',settings:selected});
 assert.deepEqual((await api({...gc,action:'state'})).settings,selected);
-let filtered=await api({...hc,action:'start'});assert.equal(filtered.movieCount,50);
+let filtered=await api({...hc,action:'start'});assert.equal(filtered.movieCount,73);
 await api({...hc,action:'settings',settings:{collection:'mixed',era:'all'}},400);
 for(let round=0;round<5;round++){
  const m=movies.find(m=>m.clues[0]===filtered.clues[0]);assert.equal(m.region,'indian');assert(m.year>=2010);
@@ -39,8 +39,8 @@ for(let round=0;round<5;round++){
  filtered=await api({...hc,action:'next',round});
 }
 assert.equal(filtered.status,'finished');assert.deepEqual(filtered.players.map(p=>p.score),[1500,1500]);
-const changed=await api({...hc,action:'settings',settings:{collection:'hollywood',era:'classic'}});assert.equal(changed.movieCount,50);
-const again=await api({...hc,action:'replay'});assert.equal(again.movieCount,50);const nextMovie=movies.find(m=>m.clues[0]===again.clues[0]);assert.equal(nextMovie.region,'hollywood');assert(nextMovie.year<2010);
+const changed=await api({...hc,action:'settings',settings:{collection:'hollywood',era:'classic'}});assert.equal(changed.movieCount,59);
+const again=await api({...hc,action:'replay'});assert.equal(again.movieCount,59);const nextMovie=movies.find(m=>m.clues[0]===again.clues[0]);assert.equal(nextMovie.region,'hollywood');assert(nextMovie.year<2010);
 const bh=await api({action:'create',name:'Bonus host'}),bg=await api({action:'join',name:'Bonus guest',code:bh.code});
 const bc={code:bh.code,token:bh.token},bgc={code:bg.code,token:bg.token};
 await api({...bc,action:'settings',settings:{collection:'mixed',era:'all',mode:'individual',difficulty:'normal',speedBonus:true}});
