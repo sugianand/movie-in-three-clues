@@ -91,7 +91,7 @@ def home(browser):
     ctx, page = new_page(browser, "home", 1440, 900)
     try:
         page.goto(BASE, wait_until="domcontentloaded")
-        expect(page.get_by_role("heading", name="Three Clues")).to_be_visible()
+        expect(page.get_by_role("heading", name="Guess the movie in 3 clues")).to_be_visible()
         expect(page.get_by_role("link", name="Play with friends")).to_be_visible()
         expect(page.get_by_role("link", name="Daily Premiere")).to_be_visible()
         imgs = page.locator(".cinema-backdrop-reel img")

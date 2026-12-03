@@ -1,0 +1,48 @@
+/* Every theme keeps a poster wall behind the page. Earlier, Stranger Things and Squid Game hid the
+   wall and relied on a .theme-environment layer that is no longer rendered, which left a blank
+   background. Loaded after globals.css, so same-specificity rules here win. */
+
+:root:is([data-cinema-theme=midnight],[data-cinema-theme=arena]) .cinema-backdrop-reel{display:grid}
+
+/* Stranger Things: the Upside Down. Posters hang upside down in columns and drift from top to bottom.
+   Two copies of the set stack vertically; padding-bottom equals the gap, so each copy is exactly half
+   the reel and the -50% to 0 loop is seamless. */
+:root[data-cinema-theme=midnight] .cinema-backdrop-reel{
+ --cols:6;
+ top:0;bottom:auto;left:0;right:auto;
+ width:100vw;height:max-content;
+ grid-template-rows:none;grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+ grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:auto;
+ padding:0 var(--wall-gap,10px) var(--wall-gap,10px);
+ animation:upside-down-fall 150s linear infinite;
+ filter:saturate(.55) sepia(.35) hue-rotate(-28deg) brightness(.72) contrast(1.05);
+}
+:root[data-cinema-theme=midnight] .cinema-backdrop-reel img{height:auto;aspect-ratio:2/3;transform:rotate(180deg)}
+@keyframes upside-down-fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
+:root[data-cinema-theme=midnight] .cinema-backdrop-shade{background:
+ radial-gradient(60% 70% at 25% 40%,rgba(18,4,10,.9) 0%,rgba(18,4,10,.72) 55%,rgba(18,4,10,.4) 100%),
+ radial-gradient(50% 40% at 80% 10%,rgba(213,43,67,.35),transparent 70%),
+ linear-gradient(180deg,rgba(90,6,24,.45),rgba(16,4,10,.15) 40%,rgba(16,4,10,.88))}
+@media (max-width:900px){:root[data-cinema-theme=midnight] .cinema-backdrop-reel{--cols:4}}
+@media (max-width:480px){:root[data-cinema-theme=midnight] .cinema-backdrop-reel{--cols:3}}
+
+/* Squid Game: the normal sideways wall, tinted mint and pink. */
+:root[data-cinema-theme=arena] .cinema-backdrop-reel{filter:saturate(.7) hue-rotate(115deg) brightness(.68)}
+:root[data-cinema-theme=arena] .cinema-backdrop-shade{background:
+ radial-gradient(60% 70% at 25% 40%,rgba(4,20,20,.9) 0%,rgba(4,20,20,.72) 55%,rgba(4,20,20,.4) 100%),
+ radial-gradient(45% 45% at 88% 18%,rgba(255,45,135,.32),transparent 70%),
+ radial-gradient(40% 40% at 70% 95%,rgba(61,245,196,.22),transparent 70%),
+ linear-gradient(180deg,rgba(4,20,20,.4),rgba(4,20,20,.88))}
+
+/* Classic Cinema: warm, slightly faded wall. */
+:root[data-cinema-theme=premiere] .cinema-backdrop-reel{filter:sepia(.4) saturate(.8) brightness(.7)}
+:root[data-cinema-theme=premiere] main:has(.gz-landing) .cinema-backdrop-shade{background:
+ radial-gradient(60% 70% at 25% 40%,rgba(19,15,14,.9) 0%,rgba(19,15,14,.72) 55%,rgba(19,15,14,.42) 100%),
+ linear-gradient(180deg,rgba(19,15,14,.4),rgba(19,15,14,.88))}
+
+/* Landing accents follow the theme. */
+:root[data-cinema-theme=midnight]{--gz-c:#ff8a3d;--gz-b:#ff2d55;--gz-lime:#ffd23d}
+:root[data-cinema-theme=arena]{--gz-c:#3df5c4;--gz-b:#ff2d87;--gz-lime:#3df5c4}
+:root[data-cinema-theme=premiere]{--gz-c:#edb66c;--gz-b:#b72e36;--gz-lime:#edb66c}
+
+@media (prefers-reduced-motion:reduce){:root[data-cinema-theme=midnight] .cinema-backdrop-reel{animation:none}}
