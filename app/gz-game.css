@@ -245,3 +245,8 @@ footer>.footer-note{font-family:var(--gz-display);font-weight:700;font-size:11px
 @media (prefers-reduced-motion:reduce){
  main :is(.ticket,.screen,.game-area) :is(button.primary,.primary),.practice-start,.practice-primary,.leave-dialog .leave-confirm,.daily-area .daily-screen .primary{transition:none!important;transform:none!important}
 }
+
+/* Host view: non-host rows carry Make host / Remove under the name, so pin avatar and status to the top */
+main .player:has(.host-player-actions){align-items:flex-start}
+main .player:has(.host-player-actions) .points{padding-top:8px}
+main .player:has(.host-player-actions) .host-player-actions{margin-top:8px}
