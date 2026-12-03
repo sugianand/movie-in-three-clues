@@ -140,7 +140,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
      <label htmlFor="practice-guess" className="practice-label">Your guess for clue {stage+1}</label>
      <div className="guess-row"><MovieTitleInput inputRef={field} id="practice-guess" value={guess} onChange={setGuess} placeholder="Trust your memory…" disabled={false}/><button type="submit" className="practice-primary" disabled={!guess.trim()}>Guess</button></div>
     </form>
-    <button type="button" className="text-button practice-skip" onClick={reveal}>{stage<2?<>Reveal next clue · worth <Tick value={pointsForClue(stage+1)}/> pts</>:blitz?'Skip and show the answer':'Give up and show the answer'}</button>
+    <button type="button" className="text-button practice-skip" onClick={reveal}>{stage<2?<span>Reveal next clue · worth <Tick value={pointsForClue(stage+1)}/> pts</span>:blitz?'Skip and show the answer':'Give up and show the answer'}</button>
    </>}
   </div>}
   {phase==='end'&&<div className="practice-panel practice-end-panel">
