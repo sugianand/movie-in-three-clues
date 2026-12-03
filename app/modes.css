@@ -45,7 +45,7 @@
 
 /* Share image card */
 .share-card{display:flex;flex-direction:column;gap:12px;align-items:flex-start;width:100%}
-.share-card-preview{width:min(100%,340px);height:auto;aspect-ratio:1080/1350;border-radius:18px;border:1px solid rgba(255,255,255,.18)}
+.share-card-preview{width:min(100%,260px);height:auto;aspect-ratio:1080/1350;border-radius:18px;border:1px solid rgba(255,255,255,.18)}
 .share-card-actions{display:flex;flex-wrap:wrap;gap:10px}
 .share-card-actions button,.share-card-actions a{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;font:800 15px/1 var(--gz-body,var(--tc-font));text-decoration:none;cursor:pointer}
 .share-card-actions button:first-child{background:var(--gz-grad,linear-gradient(100deg,#22d3ee,#3d63f5,#a855f7));border-color:transparent}

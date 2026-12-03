@@ -4,6 +4,8 @@ import {Dices,Flame,Lock,Share2,Timer,Trophy} from 'lucide-react';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
 import {juice} from '@/lib/juice';
+import {ShareCardButton} from '@/components/share-card-button';
+import {practiceCardData} from '@/lib/share-card';
 import {survivalRules,survivalLives,survivalOver,survivalResolve,survivalRemainingMs,survivalTimeMs,survivalLevelUp,survivalTitles,survivalMaxLives,hearts} from '@/lib/survival';
 import {movies} from '@/lib/game';
 import {awardProgress} from '@/lib/progression-store';
@@ -174,6 +176,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    {!results.length&&<p className="practice-lede">No rounds finished this time.</p>}
    <div className="practice-actions"><button type="button" className="practice-primary" onClick={start}>Play again</button><button type="button" className="practice-share" onClick={share}><Share2 size={18} aria-hidden="true"/>Share result</button><button type="button" className="text-button" onClick={()=>setPhase('setup')}>Change settings</button><button type="button" className="text-button" onClick={onBack}>Back</button></div>
    <p className="practice-share-note" role="status">{shareNote}</p>
+   {results.length>0&&<ShareCardButton data={practiceCardData(mode,pool,results,{bestStreak:summary.bestStreak,isNewBest:newBest,personalBest:best?.score})}/>}
    {shareFallback&&<textarea className="practice-share-text" readOnly rows={3} aria-label="Result text to copy" value={shareFallback} onFocus={e=>e.currentTarget.select()}/>}
   </div>}
  </section>;
