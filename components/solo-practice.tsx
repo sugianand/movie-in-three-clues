@@ -5,6 +5,7 @@ import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
 import {juice} from '@/lib/juice';
 import {movies} from '@/lib/game';
+import {awardProgress} from '@/lib/progression-store';
 import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,practiceModes,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
 
 const clock=()=>Date.now();
@@ -45,6 +46,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn};
   setOver(round);resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
   if(points>0)juice('correct',{points,streak:currentStreak(resultsRef.current)});else if(lead.startsWith('Not quite'))juice('wrong');
+  awardProgress({kind:'round',id:`p${startedAt.current}:${resultsRef.current.length}`,at:clock(),mode,solvedOn:points>0?solvedOn:0,streak:currentStreak(resultsRef.current),tv:movie.region==='tv'});
   setAnnounce(`${lead} The answer is ${movie.title}, ${movie.year}, ${movie.language}.`);
   if(blitz){clearTimeout(flashTimer.current);flashTimer.current=setTimeout(()=>advance(),blitzFlashFor(round));}
  }
@@ -69,6 +71,8 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const summary=summarize(list),update=updateBest(readBests(typeof localStorage==='undefined'?undefined:localStorage),pool,summary,mode);
   writeBests(typeof localStorage==='undefined'?undefined:localStorage,update.bests);
   setBests(update.bests);setNewBest(update.isNew);setPhase('end');if(update.isNew&&summary.total>0)juice('best');
+  awardProgress({kind:'run',id:`r${startedAt.current}`,at:clock(),mode,rounds:summary.rounds,solved:summary.solved,total:summary.total,bestStreak:summary.bestStreak});
+  setBests(update.bests);setNewBest(update.isNew);setPhase('end');
   setAnnounce(`${blitz?"Time's up. ":''}Run complete. ${summary.total} points, ${summary.solved} of ${summary.rounds} solved.${update.isNew?' New best!':''}`);
  }
  const advanceRef=useRef<()=>void>(()=>{});

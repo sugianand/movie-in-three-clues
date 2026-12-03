@@ -1,0 +1,85 @@
+/* Progression: header level badge, XP/level/achievement toasts and the profile sheet.
+   Uses the landing design language (--gz-* tokens) and follows the active theme through them. */
+
+.pg-badge{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--foreground);font-family:var(--gz-body,Outfit,system-ui,sans-serif);font-weight:700;font-size:14px;cursor:pointer;transition:transform .12s ease}
+.pg-badge:hover{transform:translateY(-1px)}
+.pg-badge:active{transform:translateY(2px)}
+.pg-badge:focus-visible,.pg-toast button:focus-visible,.pg-close:focus-visible{outline:3px solid var(--gz-lime,#c6ff3d);outline-offset:3px}
+.pg-badge-rank{padding-right:6px;letter-spacing:.02em;text-shadow:0 1px 8px #000}
+.pg-ring{position:relative;display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--gz-panel,rgba(14,15,26,.78))}
+.pg-ring svg{position:absolute;inset:0}
+.pg-ring-track{stroke:rgba(255,255,255,.16)}
+.pg-ring-fill{transition:stroke-dashoffset .6s ease}
+.pg-ring b{position:relative;font-family:var(--gz-display,Unbounded,system-ui,sans-serif);font-weight:800;font-size:14px;color:#fff;letter-spacing:-.03em;line-height:1}
+.pg-sheet-head .pg-ring b{font-size:30px}
+
+/* Toasts */
+.pg-toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:120;width:min(420px,calc(100vw - 24px));pointer-events:none}
+.pg-toasts-live{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.pg-toast{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;border-radius:16px;background:var(--gz-panel,rgba(14,15,26,.92));border:1px solid var(--gz-line,rgba(255,255,255,.14));box-shadow:0 14px 40px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-family:var(--gz-body,Outfit,system-ui,sans-serif);animation:pg-in .3s cubic-bezier(.2,.9,.3,1.2) both}
+.pg-toast-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--gz-grad);color:#fff}
+.pg-toast-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pg-toast-copy strong{font:800 15px/1.2 var(--gz-display,Unbounded,system-ui,sans-serif);letter-spacing:-.01em}
+.pg-toast-copy span{font-size:14px;font-weight:600;color:rgba(255,255,255,.85);overflow-wrap:anywhere}
+.pg-toast-xp{align-self:flex-end;width:auto;padding:6px 10px 6px 8px;border-radius:999px;gap:8px}
+.pg-toast-xp .pg-toast-icon{width:26px;height:26px;border-radius:50%}
+.pg-toast-xp .pg-toast-copy strong{font-size:14px;color:var(--gz-lime,#c6ff3d)}
+.pg-toast-level{border-color:var(--gz-lime,#c6ff3d);box-shadow:0 0 0 1px var(--gz-lime,#c6ff3d),0 18px 50px color-mix(in srgb,var(--gz-b,#a855f7) 50%,transparent)}
+.pg-toast-level .pg-toast-copy strong{font-size:19px;color:var(--gz-lime,#c6ff3d);text-transform:uppercase}
+.pg-toast-achievement .pg-toast-icon{background:var(--gz-lime,#c6ff3d);color:#101018}
+.pg-toast-view{min-height:36px;padding:0 12px;border-radius:10px;border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font:700 13px var(--gz-body,Outfit,system-ui,sans-serif);cursor:pointer}
+.pg-toast-view:hover{background:rgba(255,255,255,.16)}
+.pg-toast-close{flex:none;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.75);cursor:pointer}
+.pg-toast-close:hover{background:rgba(255,255,255,.12);color:#fff}
+.pg-toast-xp .pg-toast-close{display:none}
+@keyframes pg-in{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Profile sheet */
+.pg-overlay{position:fixed;inset:0;z-index:100;background:rgba(4,4,10,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:pg-fade .2s ease both}
+.pg-sheet{position:fixed;z-index:110;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:22px;border-radius:26px;background:var(--gz-panel-solid,rgba(14,15,26,.97));border:1px solid var(--gz-line,rgba(255,255,255,.14));box-shadow:0 30px 90px rgba(0,0,0,.7);color:#fff;font-family:var(--gz-body,Outfit,system-ui,sans-serif);animation:pg-pop .25s cubic-bezier(.2,.9,.3,1.1) both}
+.pg-sheet:focus{outline:none}
+.pg-sheet-head{display:flex;align-items:center;gap:16px;position:relative;padding-right:44px}
+.pg-eyebrow{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--gz-lime,#c6ff3d)}
+.pg-rank{margin:2px 0 0;font:900 clamp(26px,7vw,36px)/1.05 var(--gz-display,Unbounded,system-ui,sans-serif);letter-spacing:-.03em;background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pg-level{margin:6px 0 0;font-weight:600;color:rgba(255,255,255,.82)}
+.pg-close{position:absolute;top:-4px;right:-4px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--gz-line,rgba(255,255,255,.14));border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.pg-close:hover{background:rgba(255,255,255,.16)}
+.pg-xp{margin-top:18px}
+.pg-xp-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.pg-xp-bar span{display:block;height:100%;min-width:6px;border-radius:inherit;background:var(--gz-grad);transition:width .6s ease}
+.pg-xp p{margin:10px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.8)}
+.pg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.pg-stats div{display:flex;flex-direction:column-reverse;gap:2px;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--gz-line,rgba(255,255,255,.12));text-align:center}
+.pg-stats dd{margin:0;font:800 20px/1.1 var(--gz-display,Unbounded,system-ui,sans-serif);letter-spacing:-.02em}
+.pg-stats dt{font-size:12px;font-weight:600;color:rgba(255,255,255,.75);line-height:1.2}
+.pg-ach-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
+.pg-ach-head h3{margin:0;font:800 18px var(--gz-display,Unbounded,system-ui,sans-serif);letter-spacing:-.02em}
+.pg-ach-head b{color:var(--gz-lime,#c6ff3d);font-weight:800}
+.pg-ach-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pg-ach{display:flex;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.2);opacity:.72}
+.pg-ach strong{display:block;font-size:14px;line-height:1.2}
+.pg-ach p{margin:3px 0 6px;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.82)}
+.pg-ach-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.pg-ach-state{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:rgba(255,255,255,.8)}
+.pg-ach.is-unlocked{opacity:1;border-style:solid;border-color:color-mix(in srgb,var(--gz-lime,#c6ff3d) 60%,transparent);background:color-mix(in srgb,var(--gz-lime,#c6ff3d) 8%,rgba(255,255,255,.04))}
+.pg-ach.is-unlocked .pg-ach-icon{background:var(--gz-grad);color:#fff}
+.pg-ach.is-unlocked .pg-ach-state{color:var(--gz-lime,#c6ff3d)}
+@keyframes pg-fade{from{opacity:0}to{opacity:1}}
+@keyframes pg-pop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%)}}
+
+@media (max-width:900px){
+ .pg-badge-rank{display:none}
+}
+@media (max-width:560px){
+ .pg-badge{min-height:40px}
+ .pg-sheet{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:92dvh;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation-name:pg-sheet}
+ .pg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pg-ach-grid{grid-template-columns:minmax(0,1fr)}
+ .pg-toasts{bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@keyframes pg-sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ .pg-toast,.pg-overlay,.pg-sheet{animation:none}
+ .pg-ring-fill,.pg-xp-bar span,.pg-badge{transition:none}
+ .pg-badge:hover,.pg-badge:active{transform:none}
+}

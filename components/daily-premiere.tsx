@@ -15,6 +15,7 @@ import {dailyDraftKey,readDailyDraft,sameDailyProgress,writeDailyDraft} from '@/
 import {dailyStreakStatus} from '@/lib/daily-streak';
 import {dailyChallengeFromSearch,dailyChallengeLink,dailyChallengeReply,dailyChallengeState,type DailyChallenge} from '@/lib/daily-challenge';
 import {dailyRequest} from '@/lib/daily-request';
+import {awardProgress} from '@/lib/progression-store';
 import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel} from '@/components/ui/alert-dialog';
 const passKey='three-clues-daily-pass';
 function resultText(d:DailyView,received:DailyChallenge|null){const marks=d.marks.map(m=>m==='hit'?'🟪':m==='skip'?'⬜':'⬛').join(''),challenge=d.score?`Match or beat my ${d.score} points.`:'Can you solve today’s movie?',reply=received?dailyChallengeReply(received.target,d.score,received.date,d.date):'';return [`Three Clues · Daily Premiere #${d.number}`,`${d.date} · ${d.score}/300 points`,marks,...(reply?[reply]:[]),challenge,dailyChallengeLink(window.location.origin,d.score,d.date)].join('\n');}
@@ -35,6 +36,7 @@ export function DailyPremiere({onBack}:{onBack:()=>void}){
    const dateChanged=!!previous&&next.date!==previous.date;
    latest.current=next;setData(next);
    if(action==='guess'&&previous&&previous.date===next.date){if(next.done&&next.score>0)juice('correct',{points:next.score});else if(next.done||next.stage>previous.stage)juice('wrong');}
+   if(next.done)awardProgress({kind:'daily',id:`d:${next.date}`,at:Date.now(),score:next.score,streak:next.stats.streak});
    // A background refresh must not erase typing; changed progress invalidates the draft.
    setGuess(value=>sameDailyProgress(previous,next)?value:restored);
    if(!sameDailyProgress(previous,next))setRevealOpen(false);
