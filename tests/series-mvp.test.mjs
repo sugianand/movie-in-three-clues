@@ -27,6 +27,6 @@ assert.deepEqual(view(legacy,legacyHost.token,0).players.map(player=>player.seri
 const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
 const component=readFileSync(new URL('../components/series-timeline.tsx',import.meta.url),'utf8');
 const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
-assert.match(page,/SeriesTimeline[^>]+players=\{game\.players\}/);
+assert.match(page,/SeriesTimeline[^>]+players=\{resultPlayers\}/);
 assert.match(component,/SERIES MVP RACE/);assert.match(component,/Share the points lead/);assert.match(css,/\.series-mvp\{/);
 console.log('PASS: the series MVP race accumulates personal match points, supports teams and ties, and resets safely.');
