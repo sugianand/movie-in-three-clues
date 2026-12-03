@@ -250,3 +250,17 @@ footer>.footer-note{font-family:var(--gz-display);font-weight:700;font-size:11px
 main .player:has(.host-player-actions){align-items:flex-start}
 main .player:has(.host-player-actions) .points{padding-top:8px}
 main .player:has(.host-player-actions) .host-player-actions{margin-top:8px}
+
+/* Final-results screen is centred, so centre the share-card block too */
+main .screen-finished .share-card{align-items:center;margin:18px auto 6px}
+main .screen-finished .share-card-actions{justify-content:center}
+
+/* Post-match stack: one consistent column instead of five different widths */
+main :is(.series-standings,.series-stakes,.series-defender,.series-timeline,.series-honors,.movie-night-passport,.personal-match-summary,.encore-tracker){width:min(100% - 32px,760px);max-width:760px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+@media(max-width:480px){main :is(.series-standings,.series-stakes,.series-defender,.series-timeline,.series-honors,.movie-night-passport,.personal-match-summary,.encore-tracker){width:100%}}
+
+/* Host actions: never squash the labels, wrap to a second line instead */
+main :is(.host-transfer,.host-remove){white-space:nowrap;flex:none}
+/* shadcn adds a `translate` offset on top of the centring transform in daily.css, which pushed every confirm dialog off-screen */
+.leave-dialog[data-slot=alert-dialog-content]{translate:none}
+@media(max-width:760px){main .game-grid{grid-template-columns:minmax(0,1fr)}main .player:has(.host-player-actions) .player-name{min-width:0}}
