@@ -27,7 +27,7 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Host handoff, removing inactive seats, leave-room with automatic host transfer, and reconnect after a refresh or via a recent-room list.
 - Rematch readiness and per-round "ready for next" signals, with optional Auto Continue.
 - Movie Night Series: a first-to-three race across rematches with a match reel, series MVP, honors, and a Dynasty streak for repeat champions.
-- Browser-local Movie Night Passport (stats and stamps) and Encore missions; no account and no server-side profile.
+- Browser-local Movie Night Passport (stats and stamps), Encore missions and XP progression; no account and no server-side profile.
 - Optional Cinema Sound cues (Web Audio, off by default) and Screen Wake Lock during active rounds.
 
 ### Daily Premiere
@@ -43,9 +43,24 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - No-repeat movie rotation per room across rematches until the pool is exhausted.
 
 ### Design
-- Poster-style UI with a rotating wall of about 460 posters; each page load draws a random set of 36.
-- Four themes: Original, Classic Cinema, Stranger Things, and Squid Game.
-- Reduced-motion support, visible focus rings, and mobile layouts.
+- Gen Z restyle across every screen: big Unbounded/Outfit type, gradient accents, chunky pill buttons, tilted live-round hero card, glassy panels over the rotating poster wall (about 460 posters; each page load draws a random set of 36).
+- Four themes: Original, Premiere, Midnight and Arena, remembered per browser.
+- Reduced-motion support, visible focus rings, and layouts checked at 1366px and 360px wide.
+
+### Game feel
+- Confetti bursts on correct guesses and wins, a screen shake on a miss, and streak flames that grow with your run.
+- Floating score pops (+300) and a countdown for the first clue.
+- All effects are dependency-free (CSS and a small canvas) and honour `prefers-reduced-motion`.
+
+### XP, levels and achievements
+- Every round, Daily Premiere, Practice run and multiplayer match earns XP (earlier clues pay more); 25 levels with rank names, shown as a level badge in the header.
+- 18 achievements (First Blood, One Take, Daily Habit, Blitz Brain, Host with the Most and more) with level-up and unlock toasts.
+- A profile dialog shows your level, lifetime stats and locked or unlocked achievements.
+- Stored only in this browser, and awards are idempotent so reloading a result never pays out twice.
+
+### Practice modes and share cards
+- Solo Practice has three modes: Classic (5, 10 or endless rounds), Blitz (90 seconds on one clock) and Survival (3 hearts, endless titles that get harder every 5).
+- Practice, Daily Premiere and Movie Night results can be turned into a 1080x1350 PNG card (Web Share when available, otherwise Save PNG). Cards are drawn on a canvas in the browser and never include the answer.
 
 ## Tech stack and architecture
 
@@ -70,7 +85,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 68 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 75 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
