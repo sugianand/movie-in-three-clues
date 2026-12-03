@@ -7,4 +7,16 @@ act(r,b.token,{action:'start'},0);const seen=[...r.seen];r.players[0].score=300;
 leaveRoom(r,c.token);assert.equal(r.status,'lobby');assert.equal(b.score,0);assert.deepEqual(r.seen,seen);assert.match(r.notice,/match ended/);
 assert.throws(()=>act(r,b.token,{action:'start'},1),/two players/);
 leaveRoom(r,b.token);assert.equal(r.players.length,0);assert.equal(r.host,'');
-console.log('PASS: invalid leave, host handoff, active-game reset, preserved rotation, minimum players and empty room.');
+
+const d=player('Director'),e=player('Editor'),f=player('Fan'),finished=newRoom('RESULT',d,0);finished.players.push(e,f);
+finished.deck=[0];finished.round=0;finished.started=1000;finished.status='reveal';finished.matchMode='individual';
+finished.players.forEach((p,index)=>{p.score=300-index*100;});
+act(finished,d.token,{action:'next',round:0,roundStarted:1000},2000);
+const result=structuredClone(finished.result),recap=structuredClone(finished.recap);
+leaveRoom(finished,f.token);
+assert.equal(finished.status,'finished','leaving after the match keeps the results open');
+assert.deepEqual(finished.result,result,'the completed result snapshot stays available');
+assert.deepEqual(finished.recap,recap,'the room recap remains shareable');
+assert.equal(view(finished,d.token,2001).status,'finished');
+assert.doesNotMatch(finished.notice,/match ended/);
+console.log('PASS: invalid leave, host handoff, active-game reset, preserved completed results, rotation, minimum players and empty room.');

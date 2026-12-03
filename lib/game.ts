@@ -134,7 +134,9 @@ export function leaveRoom(r:Room,token:string){
  const wasHost=p.id===r.host,wasRunning=r.status==='playing'||r.status==='reveal';
  r.players=r.players.filter(x=>x.id!==p.id);
  if(wasHost)r.host=r.players[0]?.id??'';
- if(r.status!=='lobby'){
+ // A completed match is immutable room history: one player leaving must not
+ // dismiss the recap, result card, or spoiler-free share for everyone else.
+ if(wasRunning){
   r.status='lobby';r.round=0;r.started=0;delete r.result;delete r.matchMode;
   delete r.reactions;
   r.players.forEach(x=>{x.score=0;x.gain=0;x.solved=false;x.attempt=-1;x.ready=false;x.roundReady=false;delete x.guesses;delete x.solveMs;delete x.speedBonus;});
