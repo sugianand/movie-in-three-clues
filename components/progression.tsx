@@ -1,5 +1,6 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentType} from 'react';
+import {createPortal} from 'react-dom';
 import {Dialog} from 'radix-ui';
 import {Award,CalendarCheck,Check,Clapperboard,Crosshair,Crown,Flame,Gem,Lock,Medal,Moon,Rocket,Sparkles,Star,Target,Trophy,Tv,Users,X,Zap} from 'lucide-react';
 import {achievements,achievementProgress,levelInfo,rankForLevel,matchEventFromResult,parseProgression,progressionStorageKey,type Achievement,type Award as ProgressAward,type ProgressionState} from '@/lib/progression';
@@ -23,6 +24,7 @@ function Ring({progress,level,size=44,stroke=4}:{progress:number;level:number;si
   </svg><b>{level}</b></span>;
 }
 
+const noopSubscribe=()=>()=>{};
 function readRaw(){try{return localStorage.getItem(progressionStorageKey);}catch{return null;}}
 function subscribeProgress(cb:()=>void){
  const onStorage=(e:StorageEvent)=>{if(e.key===progressionStorageKey||e.key===null)cb();};
@@ -30,7 +32,7 @@ function subscribeProgress(cb:()=>void){
  return()=>{window.removeEventListener(progressionEventName,cb);window.removeEventListener('storage',onStorage);};
 }
 export function ProgressionHud(){
- const raw=useSyncExternalStore(subscribeProgress,readRaw,()=>null),state=useMemo<ProgressionState>(()=>parseProgression(raw),[raw]),[open,setOpen]=useState(false),[toasts,setToasts]=useState<Toast[]>([]);
+ const mounted=useSyncExternalStore(noopSubscribe,()=>true,()=>false),raw=useSyncExternalStore(subscribeProgress,readRaw,()=>null),state=useMemo<ProgressionState>(()=>parseProgression(raw),[raw]),[open,setOpen]=useState(false),[toasts,setToasts]=useState<Toast[]>([]);
  const seq=useRef(0),timers=useRef(new Map<number,ReturnType<typeof setTimeout>>());
  const dismiss=useCallback((id:number)=>{clearTimeout(timers.current.get(id));timers.current.delete(id);setToasts(t=>t.filter(x=>x.id!==id));},[]);
  const push=useCallback((list:Omit<Toast,'id'>[])=>{
@@ -67,7 +69,7 @@ export function ProgressionHud(){
     </Dialog.Content>
    </Dialog.Portal>
   </Dialog.Root>
-  <div className="pg-toasts" role="region" aria-label="Progress notifications">
+  {mounted&&createPortal(<div className="pg-toasts" role="region" aria-label="Progress notifications">
    <div aria-live="polite" aria-atomic="false" className="pg-toasts-live">
     {toasts.map(t=>{const Icon=t.icon==='xp'?Zap:t.icon==='level'?Star:icons[t.icon]??Award;
      return <div key={t.id} className={`pg-toast pg-toast-${t.kind}`}>
@@ -77,7 +79,7 @@ export function ProgressionHud(){
       <button type="button" className="pg-toast-close" aria-label="Dismiss" onClick={()=>dismiss(t.id)}><X size={14} aria-hidden="true"/></button>
      </div>;})}
    </div>
-  </div>
+  </div>,document.body)}
  </>;
 }
 
