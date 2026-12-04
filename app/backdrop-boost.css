@@ -49,7 +49,11 @@
  :root[data-cinema-theme=premiere] main:has(.gz-landing) .cinema-backdrop .cinema-backdrop-shade{background:linear-gradient(180deg,rgba(19,15,14,.45) 0%,rgba(19,15,14,.72) 45%,rgba(19,15,14,.5) 100%)}
 }
 
-/* Logo wordmark: THREE in white, CLUES in the theme gradient. */
-.tc-logo-word{font-family:var(--gz-display);font-weight:900;letter-spacing:-.03em;text-shadow:none}
-.tc-logo-clues{background:linear-gradient(100deg,var(--gz-c,#22d3ee),var(--gz-a,#3d63f5) 45%,var(--gz-b,#a855f7));-webkit-background-clip:text;background-clip:text;color:transparent}
-.tc-logo-symbol{border-radius:28%;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gz-b,#a855f7) 40%,transparent))}
+/* Logo: glitch "3C" tile and a glitch wordmark (cyan/magenta channel split). */
+.tc-logo-word{font-family:var(--gz-display);font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:-1.5px 0 rgba(0,240,255,.85),1.5px 0 rgba(255,43,214,.85)}
+.tc-logo-clues{color:#fff}
+.tc-logo-symbol{border-radius:26%;filter:drop-shadow(-2px 0 rgba(0,240,255,.35)) drop-shadow(2px 0 rgba(255,43,214,.35)) drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+.tc-logo-slice{animation:tc-logo-twitch 6s steps(1,end) infinite}
+.tc-home:hover .tc-logo-slice{animation-duration:.6s}
+@keyframes tc-logo-twitch{0%,88%{transform:translateX(0)}90%{transform:translateX(9px)}92%{transform:translateX(-6px)}94%{transform:translateX(4px)}96%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.tc-logo-slice{animation:none}}

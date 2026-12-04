@@ -26,8 +26,8 @@ export const metadata: Metadata = {
     description: "Three clues, one movie. Play with friends or take on the Daily Premiere.",
   },
   icons: {
-    icon: "/favicon.svg?v=sliced-play",
-    shortcut: "/favicon.svg?v=sliced-play",
+    icon: "/favicon.svg?v=glitch-3c",
+    shortcut: "/favicon.svg?v=glitch-3c",
   },
 };
 
