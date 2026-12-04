@@ -48,3 +48,8 @@
  :root[data-cinema-theme=arena] main:has(.gz-landing) .cinema-backdrop .cinema-backdrop-shade{background:linear-gradient(180deg,rgba(40,6,30,.45) 0%,rgba(4,20,20,.72) 45%,rgba(4,20,20,.5) 100%)}
  :root[data-cinema-theme=premiere] main:has(.gz-landing) .cinema-backdrop .cinema-backdrop-shade{background:linear-gradient(180deg,rgba(19,15,14,.45) 0%,rgba(19,15,14,.72) 45%,rgba(19,15,14,.5) 100%)}
 }
+
+/* Logo wordmark: THREE in white, CLUES in the theme gradient. */
+.tc-logo-word{font-family:var(--gz-display);font-weight:900;letter-spacing:-.03em;text-shadow:none}
+.tc-logo-clues{background:linear-gradient(100deg,var(--gz-c,#22d3ee),var(--gz-a,#3d63f5) 45%,var(--gz-b,#a855f7));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tc-logo-symbol{border-radius:28%;filter:drop-shadow(0 6px 18px color-mix(in srgb,var(--gz-b,#a855f7) 40%,transparent))}
