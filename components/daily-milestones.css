@@ -1,0 +1,13 @@
+.daily-milestones-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.daily-milestones-heading h2{margin:5px 0 14px;font-size:24px}
+.daily-milestones-heading>strong{color:var(--ring);font:800 18px var(--font-display);white-space:nowrap}
+.daily-milestone-grid{display:grid;gap:8px}
+.daily-milestone-grid>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border:1px solid color-mix(in srgb,var(--foreground) 14%,transparent);border-radius:10px;color:var(--muted-foreground);background:color-mix(in srgb,var(--background) 18%,transparent)}
+.daily-milestone-grid svg{width:18px}
+.daily-milestone-grid span{display:grid;gap:3px}
+.daily-milestone-grid b{color:var(--foreground);font-size:14px}
+.daily-milestone-grid small{font-size:13px;line-height:1.35}
+.daily-milestone-grid>div>strong{font-size:13px;white-space:nowrap}
+.daily-milestone-grid .is-earned{border-color:color-mix(in srgb,var(--ring) 55%,transparent);background:color-mix(in srgb,var(--brand-accent) 12%,transparent)}
+.daily-milestone-grid .is-earned svg,.daily-milestone-grid .is-earned>strong{color:var(--ring)}
+@media(max-width:420px){.daily-milestone-grid>div{grid-template-columns:24px minmax(0,1fr)}.daily-milestone-grid>div>strong{grid-column:2;justify-self:start}.daily-milestones-heading h2{font-size:22px}}
