@@ -10,6 +10,7 @@ import "./gz-game.css";
 import "./juice.css";
 import "./progression.css";
 import "./modes.css";
+import "./backdrop-boost.css";
 
 export const metadata: Metadata = {
   title: "Three Clues · The movie guessing game",
