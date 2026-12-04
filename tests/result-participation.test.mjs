@@ -15,4 +15,7 @@ assert.match(page,/playedLastMatch&&<MovieNightPassport result=\{resultGame!\}/)
 assert.match(page,/playedLastMatch&&roomTab==='game'&&<MatchShare[^\n]+game=\{resultGame!\}/);
 assert.match(page,/playedLastMatch&&<MultiplayerResultCard result=\{resultGame!\}/);
 assert.match(page,/!game\.me\.spectator&&!seriesComplete&&<><section className="rematch-ready"/,'between-match joiners keep rematch readiness controls');
+assert.match(page,/game\.status==='finished'&&!game\.me\.spectator&&!playedLastMatch&&<p className="next-match-seat" role="status">/,'newly seated players receive an accessible next-match explanation');
+const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
+assert.match(css,/\.next-match-seat\{[^}]*color-mix\(in srgb,var\(--brand-accent\)/,'the next-match handoff follows each personal theme');
 console.log('PASS: completed-match rewards remain participant-only while between-match joiners keep their rematch seat.');
