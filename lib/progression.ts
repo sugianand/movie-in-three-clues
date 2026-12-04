@@ -1,4 +1,5 @@
 import type {PassportResult} from './movie-night-passport.ts';
+import {survivalTier} from './survival.ts';
 
 /* Per-device progression: XP, levels, ranks and achievements. Pure and storage-agnostic; the
    browser wiring lives in progression-store.ts. Every award is keyed by an event id and each
@@ -46,8 +47,8 @@ export function levelInfo(xp:number):LevelInfo{
 
 /* ---------- Events ---------- */
 export type ProgressEvent=
- |{kind:'round';id:string;at:number;mode:'classic'|'blitz';solvedOn:number;streak:number;tv:boolean}
- |{kind:'run';id:string;at:number;mode:'classic'|'blitz';rounds:number;solved:number;total:number;bestStreak:number}
+ |{kind:'round';id:string;at:number;mode:'classic'|'blitz'|'survival';solvedOn:number;streak:number;tv:boolean;index?:number}
+ |{kind:'run';id:string;at:number;mode:'classic'|'blitz'|'survival';rounds:number;solved:number;total:number;bestStreak:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean};
 
@@ -61,7 +62,9 @@ export function xpForEvent(event:ProgressEvent):number{
    const clue=int(event.solvedOn,3);
    if(!clue)return 5;
    const streakBonus=Math.min(Math.max(int(event.streak,99)-1,0),10)*4;
-   return clueXp[clue-1]+streakBonus;
+   // Survival: the deeper into the run (a tier every 5 titles), the bigger the bonus, capped at +40.
+   const depthBonus=event.mode==='survival'?Math.min(survivalTier(int(event.index,9999)),8)*5:0;
+   return clueXp[clue-1]+streakBonus+depthBonus;
   }
   case 'run':{
    const rounds=int(event.rounds,999),solved=Math.min(rounds,int(event.solved,999));
@@ -89,12 +92,12 @@ export function xpForEvent(event:ProgressEvent):number{
 /* ---------- State ---------- */
 export type ProgressStats={
  rounds:number;solves:number;firstClueSolves:number;tvSolves:number;
- bestRunStreak:number;blitzRuns:number;bestBlitzSolved:number;practiceRuns:number;
+ bestRunStreak:number;blitzRuns:number;bestBlitzSolved:number;bestSurvival:number;practiceRuns:number;
  dailyPlayed:number;dailySolved:number;daily300:number;bestDailyStreak:number;
  matches:number;wins:number;hosted:number;perfectGames:number;nightOwl:number;
 };
 export type ProgressionState={v:1;xp:number;stats:ProgressStats;unlocked:Record<string,number>;events:string[]};
-export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0});
+export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,bestSurvival:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0});
 export const emptyProgression=():ProgressionState=>({v:1,xp:0,stats:emptyStats(),unlocked:{},events:[]});
 
 export function parseProgression(raw:unknown):ProgressionState{
@@ -121,6 +124,7 @@ export const achievements:readonly Achievement[]=[
  {id:'daily-30',title:'Daily Devotee',how:'Reach a 30 day Daily Premiere streak.',target:30,xp:300,progress:s=>s.bestDailyStreak},
  {id:'daily-one-take',title:'One Take',how:'Solve a Daily Premiere on clue 1.',target:1,xp:60,progress:s=>s.daily300},
  {id:'blitz-10',title:'Blitz Brain',how:'Solve 10 or more titles in one Blitz run.',target:10,xp:100,progress:s=>s.bestBlitzSolved},
+ {id:'last-one-standing',title:'Last One Standing',how:'Survive 20 or more titles in one Survival run.',target:20,xp:120,progress:s=>s.bestSurvival},
  {id:'binge-watcher',title:'Binge-watcher',how:'Guess a TV show.',target:1,xp:30,progress:s=>s.tvSolves},
  {id:'host-with-the-most',title:'Host with the Most',how:'Host a multiplayer match to the final scores.',target:1,xp:40,progress:s=>s.hosted},
  {id:'first-win',title:'Top of the Bill',how:'Win a multiplayer match.',target:1,xp:60,progress:s=>s.wins},
@@ -159,6 +163,7 @@ function updateStats(prev:ProgressStats,event:ProgressEvent):ProgressStats{
    if(!rounds)break;
    s.practiceRuns++;
    if(event.mode==='blitz'){s.blitzRuns++;s.bestBlitzSolved=Math.max(s.bestBlitzSolved,solved);}
+   if(event.mode==='survival')s.bestSurvival=Math.max(s.bestSurvival,solved);
    if(solved===rounds&&rounds>=5)s.perfectGames++;
    s.bestRunStreak=Math.max(s.bestRunStreak,int(event.bestStreak,9999));
    break;

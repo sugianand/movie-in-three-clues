@@ -99,4 +99,27 @@ assert.equal(awardProgress(round(1),full),null);
 assert.equal(awardProgress(round(1),undefined),null);
 assert.equal(readProgression(mem()).xp,0);
 const corrupt=mem();corrupt.setItem(progressionStorageKey,'{{{');assert.equal(readProgression(corrupt).xp,0);assert.ok(awardProgress(round(1),corrupt));
+
+// Survival: its own mode, depth-scaled XP, and the Last One Standing achievement.
+const sround=(index,solvedOn=1,extra={})=>({...round(solvedOn,1,{id:`sv${index}${solvedOn}`}),mode:'survival',index,...extra});
+assert.equal(xpForEvent(sround(0)),xpForEvent(round(1)),'first tier has no depth bonus');
+assert.equal(xpForEvent(sround(4)),xpForEvent(round(1)));
+assert.equal(xpForEvent(sround(5)),xpForEvent(round(1))+5);assert.equal(xpForEvent(sround(10)),xpForEvent(round(1))+10);
+assert.ok(xpForEvent(sround(30))>xpForEvent(sround(10)));assert.equal(xpForEvent(sround(500)),xpForEvent(round(1))+40,'depth bonus is capped');
+assert.equal(xpForEvent(sround(12,0)),5,'a missed survival title earns only the base amount');
+assert.equal(xpForEvent(round(1,1,{index:50})),xpForEvent(round(1)),'classic ignores index');
+const survive=(solved,id='sr')=>({kind:'run',id,at:Date.UTC(2026,0,5,15),mode:'survival',rounds:solved+3,solved,total:solved*200,bestStreak:solved});
+assert.equal(xpForEvent(survive(25)),15,'survival run end adds no blitz or perfect bonus');
+const s19=applyEvent(emptyProgression(),survive(19)),s20=applyEvent(emptyProgression(),survive(20));
+assert.equal(s19.state.stats.bestSurvival,19);assert.ok(!s19.state.unlocked['last-one-standing']);
+assert.ok(s20.state.unlocked['last-one-standing']);assert.ok(s20.award.unlocked.some(a=>a.id==='last-one-standing'));
+const lastOne=achievements.find(a=>a.id==='last-one-standing');
+assert.ok(lastOne.xp>0&&lastOne.how&&lastOne.title&&lastOne.target===20);
+assert.equal(s20.award.bonusXp,s20.award.unlocked.reduce((n,a)=>n+a.xp,0));assert.ok(s20.award.bonusXp>=lastOne.xp);
+assert.deepEqual(achievementProgress(lastOne,s19.state),{current:19,target:20,unlocked:false});
+const again=applyEvent(s20.state,survive(20));assert.ok(again.award.duplicate);assert.equal(again.state.xp,s20.state.xp);
+const later=applyEvent(s20.state,survive(30,'sr2'));assert.equal(later.award.bonusXp,0,'achievement only pays once');assert.equal(later.state.stats.bestSurvival,30);
+assert.equal(applyEvent(emptyProgression(),{...blitz(25),mode:'classic',id:'c25'}).state.stats.bestSurvival,0,'only survival runs count');
+assert.equal(parseProgression(JSON.stringify(s20.state)).stats.bestSurvival,20);assert.equal(parseProgression({stats:{}}).stats.bestSurvival,0);
+const svMem=mem();assert.ok(awardProgress(sround(5),svMem));assert.equal(awardProgress(sround(5),svMem),null);
 console.log('PASS: level curve, ranks, XP weights, idempotent awards, achievements, parsing, match events, storage safety.');

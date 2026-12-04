@@ -21,7 +21,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const [wrong,setWrong]=useState<string[]>([]),[over,setOver]=useState<PracticeRound|null>(null),[results,setResults]=useState<PracticeRound[]>([]);
  const [mode,setMode]=useState<PracticeMode>('classic'),[titleLeft,setTitleLeft]=useState(0),[levelUp,setLevelUp]=useState(false),[remaining,setRemaining]=useState(blitzDurationMs),[shareNote,setShareNote]=useState(''),[shareFallback,setShareFallback]=useState('');
  const titleStart=useRef(0),timeUpRef=useRef<()=>void>(()=>{}),startedAt=useRef(0),resultsRef=useRef<PracticeRound[]>([]),phaseRef=useRef<'setup'|'run'|'end'>('setup'),flashTimer=useRef<ReturnType<typeof setTimeout>>(undefined),urgentSaid=useRef(false);
- const blitz=mode==='blitz',survival=mode==='survival',progressMode:'classic'|'blitz'=blitz?'blitz':'classic';
+ const blitz=mode==='blitz',survival=mode==='survival',progressMode:PracticeMode=blitz?'blitz':survival?'survival':'classic';
  usePrimeJuice();
  const [bests,setBests]=useState<PracticeBests>({}),[newBest,setNewBest]=useState(false),[announce,setAnnounce]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),field=useRef<HTMLInputElement>(null),nextButton=useRef<HTMLButtonElement>(null),endHeading=useRef<HTMLHeadingElement>(null);
@@ -51,7 +51,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn};
   setOver(round);resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
   if(points>0)juice('correct',{points,streak:currentStreak(resultsRef.current)});else if(lead.startsWith('Not quite')||survival)juice('wrong');
-  awardProgress({kind:'round',id:`p${startedAt.current}:${resultsRef.current.length}`,at:clock(),mode:progressMode,solvedOn:points>0?solvedOn:0,streak:currentStreak(resultsRef.current),tv:movie.region==='tv'});
+  awardProgress({kind:'round',id:`p${startedAt.current}:${resultsRef.current.length}`,at:clock(),mode:progressMode,solvedOn:points>0?solvedOn:0,streak:currentStreak(resultsRef.current),tv:movie.region==='tv',index:idx});
   const left=survival?survivalLives(resultsRef.current):0;
   setAnnounce(`${lead} The answer is ${movie.title}, ${movie.year}, ${movie.language}.${survival&&points<=0?(left>0?` You lost a life. ${left} ${left===1?'life':'lives'} left.`:' No lives left. Game over.'):''}`);
   if(blitz){clearTimeout(flashTimer.current);flashTimer.current=setTimeout(()=>advance(),blitzFlashFor(round));}
