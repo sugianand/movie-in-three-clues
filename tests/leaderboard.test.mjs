@@ -81,7 +81,7 @@ let seq=0;const rng2=()=>((seq++%9000)+0.5)/9000;
 const reg2=(n,name)=>registerPlayer(db,{playerId:uuid(n),token:secret(n),nickname:name},now,rng2);
 const a2=await reg2(2,'Alice');assert.match(a2.nickname,/^Alice#\d{4}$/);assert.notEqual(a2.nickname,a.nickname);
 await fail(reg(3,'fuck'),400,/friendlier/);await fail(reg(3,'x'),400);await fail(registerPlayer(db,{playerId:'nope',token:secret(3),nickname:'Zed'},now),400);
-const bob=await reg2(3,'Bob'),cara=await reg2(4,'Cara');
+await reg2(3,'Bob');await reg2(4,'Cara');
 
 const sub=(n,body,at=now)=>submitScore(db,{playerId:uuid(n),token:secret(n),...body},at);
 // Auth
@@ -124,8 +124,8 @@ await fail(sub(2,{board:'daily',dailyToken:'22222222-2222-4222-8222-222222222222
 const t2='33333333-3333-4333-8333-333333333333',p2=openDaily(null,now);dailyAction(p2,'guess','zzzz not it',now-9000);dailyAction(p2,'guess',answer,now-8000);assert.equal(p2.score,200);putDaily(p2,t2);
 r=await sub(2,{board:'daily',dailyToken:t2});assert.equal(r.rank,2);
 // Rate limit: 30 per hour per player
-const rl=await reg2(5,'Rate');let last;
-for(let i=0;i<30;i++)last=await sub(5,{board:'xp',xp:100+i},now+i);
+await reg2(5,'Rate');
+for(let i=0;i<30;i++)await sub(5,{board:'xp',xp:100+i},now+i);
 const limited=await fail(sub(5,{board:'xp',xp:500},now+31),429,/too fast/);assert.ok(limited.retryAfter>0);
 await sub(5,{board:'xp',xp:600},now+3600001);
 // Registration flood cap

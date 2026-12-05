@@ -9,6 +9,7 @@ import {practiceCardData} from '@/lib/share-card';
 import {survivalRules,survivalLives,survivalOver,survivalResolve,survivalRemainingMs,survivalTimeMs,survivalLevelUp,survivalTitles,survivalMaxLives,hearts} from '@/lib/survival';
 import {movies} from '@/lib/game';
 import {awardProgress} from '@/lib/progression-store';
+import {SubmitScorePrompt} from '@/components/leaderboard';
 import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,practiceModes,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
 
 const clock=()=>Date.now();
@@ -171,6 +172,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    <h1 id="practice-title" tabIndex={-1} ref={endHeading} aria-label={`${summary.total} POINTS.`}><CountUp value={summary.total}/> <em>POINTS.</em></h1>
    {survival&&<p className="survival-endhearts" aria-label="Final lives"><span aria-hidden="true">{hearts(lives)}</span></p>}
    {newBest&&<p className="practice-newbest"><Trophy size={18} aria-hidden="true"/>New best!</p>}
+   {(blitz||survival)&&summary.total>0&&<SubmitScorePrompt board={blitz?'blitz':'survival'} newBest={newBest} score={blitz?summary.total:survivalTitles(results)} extra={blitz?summary.solved:summary.total} payload={blitz?{score:summary.total,solved:summary.solved}:{titles:survivalTitles(results),score:summary.total}}/>}
    <div className="practice-stats"><div><b>{survival?survivalTitles(results):`${summary.solved}/${summary.rounds}`}</b><span>{survival?'Titles survived':'Solved'}</span></div><div><b>{summary.bestStreak}</b><span>Best streak</span></div><div><b>{best?.score??0}</b><span>Personal best</span></div></div>
    <ol className="practice-rounds" aria-label="Round by round">{results.map((r,i)=><li key={i} data-solved={r.points>0}><span className="practice-round-n">{i+1}</span><span className="practice-round-title">{r.title}<small>{r.year}</small></span><b>{r.points?`+${r.points}`:'0'}</b></li>)}</ol>
    {!results.length&&<p className="practice-lede">No rounds finished this time.</p>}

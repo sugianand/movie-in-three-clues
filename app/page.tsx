@@ -4,6 +4,7 @@ import {MovieTitleInput} from '@/components/movie-title-input';
 import {DailyPremiere} from '@/components/daily-premiere';
 import {SoloPractice} from '@/components/solo-practice';
 import {DailyHomeLaunch} from '@/components/daily-home-launch';
+import {LeaderboardHomeLink} from '@/components/leaderboard';
 import {MultiplayerResultCard} from '@/components/multiplayer-result-card';
 import {ShareCardButton} from '@/components/share-card-button';
 import {multiplayerCardData} from '@/lib/share-card';
@@ -112,6 +113,7 @@ export default function Home(){
    <DailyHomeLaunch className="gz-btn gz-btn-ghost" href="?daily=1" onOpen={()=>{setEntryStep('daily');window.history.replaceState(null,'','?daily=1');}}/>
   </div>
   <a href="?practice=1" className="gz-solo" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setEntryStep('practice');window.history.replaceState(null,'','?practice=1');}}><Timer size={17} aria-hidden="true"/>Practice solo<span className="gz-solo-tag">Blitz mode</span></a>
+  <LeaderboardHomeLink/>
   <ul className="gz-stats" aria-label="At a glance"><li><b>2–8</b>players</li><li><b>1,200+</b>titles</li><li><b>0</b>sign-ups</li></ul>
  </div>
  <div className="gz-demo" aria-hidden="true">
