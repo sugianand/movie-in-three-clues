@@ -50,7 +50,7 @@ export type ProgressEvent=
  |{kind:'round';id:string;at:number;mode:'classic'|'blitz'|'survival';solvedOn:number;streak:number;tv:boolean;index?:number}
  |{kind:'run';id:string;at:number;mode:'classic'|'blitz'|'survival';rounds:number;solved:number;total:number;bestStreak:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
- |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean};
+ |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
 const clueXp=[60,40,25];
 const int=(n:unknown,max=1e9)=>typeof n==='number'&&Number.isFinite(n)&&n>0?Math.min(max,Math.floor(n)):0;
@@ -94,10 +94,10 @@ export type ProgressStats={
  rounds:number;solves:number;firstClueSolves:number;tvSolves:number;
  bestRunStreak:number;blitzRuns:number;bestBlitzSolved:number;bestSurvival:number;practiceRuns:number;
  dailyPlayed:number;dailySolved:number;daily300:number;bestDailyStreak:number;
- matches:number;wins:number;hosted:number;perfectGames:number;nightOwl:number;
+ matches:number;wins:number;hosted:number;perfectGames:number;nightOwl:number;eliminationWins:number;
 };
 export type ProgressionState={v:1;xp:number;stats:ProgressStats;unlocked:Record<string,number>;events:string[]};
-export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,bestSurvival:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0});
+export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,bestSurvival:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0,eliminationWins:0});
 export const emptyProgression=():ProgressionState=>({v:1,xp:0,stats:emptyStats(),unlocked:{},events:[]});
 
 export function parseProgression(raw:unknown):ProgressionState{
@@ -129,6 +129,7 @@ export const achievements:readonly Achievement[]=[
  {id:'host-with-the-most',title:'Host with the Most',how:'Host a multiplayer match to the final scores.',target:1,xp:40,progress:s=>s.hosted},
  {id:'first-win',title:'Top of the Bill',how:'Win a multiplayer match.',target:1,xp:60,progress:s=>s.wins},
  {id:'champion',title:'Box Office Champ',how:'Win 5 multiplayer matches.',target:5,xp:150,progress:s=>s.wins},
+ {id:'sole-survivor',title:'Sole Survivor',how:'Win an Elimination match.',target:1,xp:90,progress:s=>s.eliminationWins},
  {id:'squad-regular',title:'Squad Regular',how:'Finish 5 multiplayer matches.',target:5,xp:70,progress:s=>s.matches},
  {id:'perfect-game',title:'Perfect Game',how:'Solve every title in a run of 5+ rounds or a full match.',target:1,xp:100,progress:s=>s.perfectGames},
  {id:'on-fire',title:'On Fire',how:'Solve 8 titles in a row in Practice.',target:8,xp:80,progress:s=>s.bestRunStreak},
@@ -179,6 +180,7 @@ function updateStats(prev:ProgressStats,event:ProgressEvent):ProgressStats{
    const rounds=int(event.rounds,99),solves=Math.min(int(event.solves,99),rounds||99),first=Math.min(int(event.firstClues,99),solves);
    s.matches++;
    if(event.won)s.wins++;
+   if(event.won&&event.elimination)s.eliminationWins++;
    if(event.host)s.hosted++;
    s.solves+=solves;s.firstClueSolves+=first;
    if(event.tv&&solves>0)s.tvSolves++;
@@ -215,6 +217,7 @@ export function matchEventFromResult(result:PassportResult&{host?:string;setting
  const me=result.players.find(p=>p.id===result.me.id);if(!me)return null;
  const mine=result.recap.flatMap(r=>r.solvers.filter(s=>s.id?s.id===me.id:s.name===me.name));
  const won=result.winnerIds?.length?result.winnerIds.includes(me.id):result.matchMode==='teams'?result.winners.includes(result.teams.find(t=>t.id===result.me.team)?.name??''):result.winners.includes(me.name);
+ const elimination=(result as {matchMode?:string}).matchMode==='elimination';
  const stamp=typeof result.roundStarted==='number'&&Number.isFinite(result.roundStarted)?Math.floor(result.roundStarted):`legacy:${result.seriesMatches}`;
- return {kind:'match',id:`m:${result.code}:${stamp}`,at,won,solves:mine.length,firstClues:mine.filter(s=>s.clue===1).length,rounds:result.totalRounds,host:result.host===me.id,tv:result.settings?.collection==='shows'};
+ return {kind:'match',id:`m:${result.code}:${stamp}`,at,won,solves:mine.length,firstClues:mine.filter(s=>s.clue===1).length,rounds:elimination?result.recap.length:result.totalRounds,host:result.host===me.id,tv:result.settings?.collection==='shows',...(elimination?{elimination:true}:{})};
 }

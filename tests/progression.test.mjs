@@ -123,3 +123,11 @@ assert.equal(applyEvent(emptyProgression(),{...blitz(25),mode:'classic',id:'c25'
 assert.equal(parseProgression(JSON.stringify(s20.state)).stats.bestSurvival,20);assert.equal(parseProgression({stats:{}}).stats.bestSurvival,0);
 const svMem=mem();assert.ok(awardProgress(sround(5),svMem));assert.equal(awardProgress(sround(5),svMem),null);
 console.log('PASS: level curve, ranks, XP weights, idempotent awards, achievements, parsing, match events, storage safety.');
+{
+ const base={kind:'match',id:'m:ELIM:1',at:1e12,won:true,solves:2,firstClues:1,rounds:4,host:false,tv:false,elimination:true};
+ const a=applyEvent(emptyProgression(),base);
+ assert.ok(a.award.unlocked.some(x=>x.id==='sole-survivor'));assert.equal(a.state.stats.eliminationWins,1);assert.equal(a.state.stats.wins,1);
+ const b=applyEvent(emptyProgression(),{...base,id:'m:ELIM:2',won:false});
+ assert.ok(!b.award.unlocked.some(x=>x.id==='sole-survivor'));
+ console.log('PASS: elimination progression');
+}
