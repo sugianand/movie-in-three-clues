@@ -3,7 +3,7 @@ import {dailyBankEnd} from './movie-bank.ts';
 import {dailyPerformance} from './daily-performance.ts';
 import {isRepeatedDailyGuess,dailyRepeatMessage} from './daily-repeat.ts';
 import type {DailyResult,DailyView} from './daily-types.ts';
-export type DailyProfile={date:string;title:string;stage:number;done:boolean;score:number;guesses?:(string|null)[];marks:DailyResult['marks'];history:DailyResult[]};
+export type DailyProfile={date:string;title:string;stage:number;done:boolean;score:number;guesses?:(string|null)[];marks:DailyResult['marks'];history:DailyResult[];doneAt?:number};
 const dayMs=86400000;
 export const dailyDate=(now=Date.now())=>new Date(now).toISOString().slice(0,10);
 export function dailyMovie(date:string){
@@ -17,7 +17,7 @@ export function openDaily(previous:DailyProfile|null,now=Date.now()):DailyProfil
  const date=dailyDate(now);if(previous?.date===date)return previous;
  return {date,title:dailyMovie(date).title,stage:0,done:false,score:0,guesses:[],marks:[],history:previous?.history??[]};
 }
-export function dailyAction(p:DailyProfile,action:unknown,guess:unknown){
+export function dailyAction(p:DailyProfile,action:unknown,guess:unknown,now=Date.now()){
  if(p.done)return;
  if(action!=='guess'&&action!=='skip')throw Error('Choose a guess or reveal the next clue.');
  if(action==='guess'&&(typeof guess!=='string'||!guess.trim()||guess.length>150))throw Error('Enter a movie title up to 150 characters.');
@@ -28,7 +28,7 @@ export function dailyAction(p:DailyProfile,action:unknown,guess:unknown){
  p.guesses??=p.marks.map(()=>null);
  p.guesses.push(action==='guess'?(guess as string).trim():null);
  p.marks.push(correct?'hit':action==='skip'?'skip':'miss');
- if(correct||p.stage===2){p.done=true;p.score=correct?(3-p.stage)*100:0;p.history.push({date:p.date,score:p.score,marks:[...p.marks]});}
+ if(correct||p.stage===2){p.done=true;p.doneAt=now;p.score=correct?(3-p.stage)*100:0;p.history.push({date:p.date,score:p.score,marks:[...p.marks]});}
  else p.stage++;
 }
 export function dailyStats(history:DailyResult[],today:string):DailyView['stats']{

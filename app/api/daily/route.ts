@@ -17,7 +17,7 @@ export async function POST(req:Request){
    const version=row?.version??0;
    // A retry, another tab, or yesterday's delayed request must never spend a second guess.
    if(body.action!=='state'&&(body.date!==dailyDate(now)||body.version!==version))return reply(dailyView(profile,version));
-   if(body.action!=='state')dailyAction(profile,body.action,body.guess);
+   if(body.action!=='state')dailyAction(profile,body.action,body.guess,now);
    const state=JSON.stringify(profile);
    if(row&&row.state===state)return reply(dailyView(profile,version));
    const nextVersion=version+1;

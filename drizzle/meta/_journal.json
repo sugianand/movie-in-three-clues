@@ -8,6 +8,13 @@
       "when": 1791134448445,
       "tag": "0000_magenta_namorita",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796502260634,
+      "tag": "0001_leaderboards",
+      "breakpoints": true
     }
   ]
 }

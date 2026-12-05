@@ -15,6 +15,7 @@
     "local": "node scripts/local-game.mjs",
     "test:game": "node --experimental-strip-types tests/game.test.mjs",
     "test:progression": "node --experimental-strip-types tests/progression.test.mjs",
+    "test:leaderboard": "node --experimental-strip-types tests/leaderboard.test.mjs",
     "test:worker": "node --experimental-strip-types tests/worker.mjs"
   },
   "dependencies": {
