@@ -1,0 +1,43 @@
+/* Elimination (battle royale) party mode. Uses the --gz-* tokens so all four themes carry through. */
+:root{--el-red:#ff4d5e;--el-red-soft:rgba(255,77,94,.16)}
+
+.elim-count{display:inline-flex;align-items:center;gap:7px;margin:0 0 10px;padding:7px 14px;border-radius:999px;font-family:var(--gz-body);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+ background:rgba(198,255,61,.1);border:1px solid rgba(198,255,61,.45);color:var(--gz-lime)}
+.elim-count b{font-family:var(--gz-display);font-size:16px}
+.elim-count.is-out{background:var(--el-red-soft);border-color:rgba(255,77,94,.55);color:#ffb3bb}
+
+/* Standings rows */
+main .players .player.is-danger{border-color:var(--el-red)!important;box-shadow:0 0 0 1px var(--el-red),0 0 22px rgba(255,77,94,.45);animation:elim-pulse 1.6s ease-in-out infinite}
+main .players .player.is-danger .player-name small{color:#ff8f9b;font-weight:800;letter-spacing:.08em}
+main .players .player.is-out{opacity:.55;filter:grayscale(.85)}
+main .players .player.is-out .player-name{text-decoration:line-through;text-decoration-color:rgba(255,77,94,.7)}
+main .players .player.is-out .player-name small{text-decoration:none;display:block;color:#ff8f9b}
+@keyframes elim-pulse{0%,100%{box-shadow:0 0 0 1px var(--el-red),0 0 10px rgba(255,77,94,.3)}50%{box-shadow:0 0 0 1px var(--el-red),0 0 26px rgba(255,77,94,.65)}}
+
+/* ELIMINATED reveal card */
+.elim-card,.elim-finale{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px auto;padding:20px 18px;max-width:100%;text-align:center;border-radius:22px;
+ background:linear-gradient(160deg,rgba(255,77,94,.22),rgba(20,0,10,.55));border:2px solid var(--el-red);box-shadow:0 0 40px rgba(255,77,94,.35),inset 0 1px 0 rgba(255,255,255,.1);overflow:hidden}
+.elim-card.is-you{box-shadow:0 0 60px rgba(255,77,94,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.elim-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--gz-body);font-weight:900;letter-spacing:.22em;font-size:13px;color:var(--el-red)}
+.elim-names{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:100%}
+.elim-names strong,.elim-card>strong{font-family:var(--gz-display);font-size:clamp(24px,6.5vw,40px);line-height:1.1;color:#fff;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(255,77,94,.7)}
+.elim-card small{color:rgba(255,255,255,.75);font-family:var(--gz-body);font-size:14px}
+.elim-card:not(.elim-spared){animation:elim-slam .6s cubic-bezier(.2,1.4,.4,1) both}
+.elim-card:not(.elim-spared) .elim-names strong{animation:elim-glitch 2.4s steps(1) .7s 2}
+.elim-spared{border-color:var(--gz-lime);background:rgba(198,255,61,.08);box-shadow:0 0 28px rgba(198,255,61,.2)}
+.elim-spared .elim-tag{color:var(--gz-lime)}
+@keyframes elim-slam{0%{transform:scale(1.35) rotate(-2deg);opacity:0}60%{transform:scale(.97) rotate(.5deg);opacity:1}100%{transform:none}}
+@keyframes elim-glitch{0%,92%,100%{transform:none}94%{transform:translateX(-4px) skewX(-6deg)}96%{transform:translateX(4px) skewX(6deg)}98%{transform:translateX(-2px)}}
+
+/* Last one standing */
+.elim-finale{border-color:var(--gz-lime);background:linear-gradient(160deg,rgba(198,255,61,.16),rgba(255,255,255,.04));box-shadow:0 0 44px rgba(198,255,61,.25)}
+.elim-finale .elim-tag{color:var(--gz-lime)}
+.elim-finale>strong{font-family:var(--gz-display);font-size:clamp(20px,5.5vw,30px);color:#fff;overflow-wrap:anywhere}
+.elim-order{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.elim-order li{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8)}
+.elim-order li span{margin-right:6px;color:#ff8f9b;font-weight:800}
+
+@media (max-width:420px){.elim-card,.elim-finale{padding:16px 12px;border-radius:18px}.elim-tag{letter-spacing:.14em}}
+@media (prefers-reduced-motion:reduce){
+ main .players .player.is-danger,.elim-card:not(.elim-spared),.elim-card:not(.elim-spared) .elim-names strong{animation:none!important}
+}

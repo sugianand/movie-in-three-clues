@@ -62,3 +62,9 @@ const T=1000;
 {const ps=[player('A'),player('B'),player('C')];const r=newRoom('NRM234',ps[0],1000);r.players=ps;act(r,ps[0].token,{action:'start'},T);
  assert.equal(r.matchMode,'individual');advance(r,r.started+50000);assert.ok(ps.every(p=>p.out===undefined));assert.equal(view(r,ps[0].token,r.started+50000).elimination,null);}
 console.log('PASS: elimination rules');
+{const {dangerIds,supportsElimination,elimStartBlock}=await import('../lib/elimination-ui.ts');
+ assert.deepEqual(dangerIds([{id:'a',name:'a',score:0},{id:'b',name:'b',score:0},{id:'c',name:'c',score:0}]),[]);
+ assert.deepEqual(dangerIds([{id:'a',name:'a',score:300},{id:'b',name:'b',score:100},{id:'c',name:'c',score:100,out:true},{id:'d',name:'d',score:200}]),['b']);
+ assert.equal(supportsElimination({}),false);assert.equal(supportsElimination({features:['elimination']}),true);
+ assert.match(elimStartBlock({settings:{mode:'elimination'},players:[1,2],spectators:[]}),/3 players/);
+ console.log('PASS: elimination ui helpers');}
