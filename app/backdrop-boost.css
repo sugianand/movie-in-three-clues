@@ -57,3 +57,8 @@
 .tc-home:hover .tc-logo-slice{animation-duration:.6s}
 @keyframes tc-logo-twitch{0%,88%{transform:translateX(0)}90%{transform:translateX(9px)}92%{transform:translateX(-6px)}94%{transform:translateX(4px)}96%,100%{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.tc-logo-slice{animation:none}}
+
+/* "How it plays" cards: mostly see-through so the poster wall shows behind them. */
+:root main .gz-how li{background:rgba(10,11,20,.2);border-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+:root main .gz-how li :is(strong,p){text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
+:root main .gz-how li p{color:rgba(255,255,255,.88)}
