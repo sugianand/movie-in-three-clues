@@ -62,3 +62,14 @@
 :root main .gz-how li{background:rgba(10,11,20,.2);border-color:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 :root main .gz-how li :is(strong,p){text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
 :root main .gz-how li p{color:rgba(255,255,255,.88)}
+
+/* More see-through boxes everywhere, so the poster wall shows behind every screen.
+   Lighter panel tint and only a light blur; a soft text shadow keeps the copy readable. */
+:root{--gz-panel:rgba(10,11,20,.4)}
+main :is(.ticket,.screen,.players,.room-bar,.team-picker,.lobby-guide,.settings-panel,.round-ready,.reveal-reactions,.guess-board,.series-standings,.series-stakes,.series-timeline,.series-honors,.practice-panel,.encore-home,.movie-night-passport,.gz-card,.gz-stats li,.gz-btn-ghost),
+.daily-area :is(.daily-screen,.daily-stats,.daily-history,.daily-party,.daily-challenge){-webkit-backdrop-filter:blur(3px) saturate(1.15)!important;backdrop-filter:blur(3px) saturate(1.15)!important}
+main .gz-stats li{background:rgba(10,11,20,.32)}
+main .gz-btn-ghost{background:rgba(10,11,20,.3)}
+main :is(.ticket,.screen,.players,.practice-panel,.encore-home,.movie-night-passport,.gz-card,.gz-stats li,.gz-copy) :is(h2,h3,p,li,small,label,legend){text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.daily-area .daily-screen :is(h2,h3,p,small,label){text-shadow:0 1px 3px rgba(0,0,0,.75)}
+main :is(h1,h2,h3) em,main .gz-grad,main .gz-step,main [class*=points]{text-shadow:none!important}
