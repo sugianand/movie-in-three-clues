@@ -57,9 +57,9 @@ export type PeekLevel={stage:0|1|2|'reveal';blurPx:number;pixelCols:number;pixel
 export const peekLevels:readonly PeekLevel[]=[
  {stage:0,blurPx:28,pixelCols:7,pixelOpacity:1,saturate:.45,brightness:.85,showMark:true},
  {stage:1,blurPx:15,pixelCols:14,pixelOpacity:1,saturate:.75,brightness:.92,showMark:false},
- {stage:2,blurPx:6,pixelCols:34,pixelOpacity:.6,saturate:.95,brightness:1,showMark:false},
+ {stage:2,blurPx:8,pixelCols:26,pixelOpacity:.6,saturate:.95,brightness:1,showMark:false},
 ];
-export const peekRevealLevel:PeekLevel={stage:'reveal',blurPx:0,pixelCols:34,pixelOpacity:0,saturate:1,brightness:1,showMark:false};
+export const peekRevealLevel:PeekLevel={stage:'reveal',blurPx:0,pixelCols:26,pixelOpacity:0,saturate:1,brightness:1,showMark:false};
 export function peekLevelFor(stage:number,revealed:boolean):PeekLevel{
  if(revealed)return peekRevealLevel;
  return peekLevels[Math.max(0,Math.min(2,Math.floor(stage)||0))];
