@@ -26,6 +26,7 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spectators who watch live and are promoted into the next match when seats open.
 - Host handoff, removing inactive seats, leave-room with automatic host transfer, and reconnect after a refresh or via a recent-room list.
 - Rematch readiness and per-round "ready for next" signals, with optional Auto Continue.
+- Elimination party mode (3-8 players): after every round the lowest scorer is knocked out (ties go out together, and nobody goes if that would be everyone). Eliminated players keep watching from the stands, and the last one standing wins. Hosts enable it in settings; it only appears when the backend advertises support.
 - Movie Night Series: a first-to-three race across rematches with a match reel, series MVP, honors, and a Dynasty streak for repeat champions.
 - Browser-local Movie Night Passport (stats and stamps), Encore missions and XP progression; no account and no server-side profile.
 - Optional Cinema Sound cues (Web Audio, off by default) and Screen Wake Lock during active rounds.
@@ -36,6 +37,11 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### Global leaderboards
+- Four boards: Daily Premiere (today), Practice Blitz (this week), Practice Survival (this week) and all-time XP, opened from a tabbed dialog on the home screen. Practice and Daily results offer a submit prompt.
+- Pick a nickname once (unique, validated); the browser keeps a private token, so there is still no sign-in. The server validates scores, ranks the top 50, and rate-limits submissions.
+- Needs a one-time backend setup: apply the D1 migration `drizzle/0001_leaderboards.sql` and redeploy the Cloudflare Worker. Until then the leaderboard UI stays hidden (an older backend answers 404 and the frontend simply hides it), and nothing else is affected.
+
 ### Content
 - 200 active movies: 100 Indian (Hindi, Tamil, Telugu) and 100 Hollywood, each with three hand-written clues, split 50 before 2010 and 50 from 2010 onward.
 - A TV shows collection of 107 series.
@@ -43,7 +49,9 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - No-repeat movie rotation per room across rematches until the pool is exhausted.
 
 ### Design
-- Gen Z restyle across every screen: big Unbounded/Outfit type, gradient accents, chunky pill buttons, tilted live-round hero card, glassy panels over the rotating poster wall (about 460 posters; each page load draws a random set of 36).
+- Gen Z restyle across every screen: big Unbounded/Outfit type, gradient accents, chunky pill buttons, tilted live-round hero card, glassy panels over the rotating poster wall (a wall of 1,100 posters, English-title posters only and including Tamil films such as Ghilli, Mersal, Master and Ponniyin Selvan; each page load draws a random set of 36).
+- See-through glass UI: cards, dialogs and the How it plays panels are translucent on every screen, so the poster wall shows through.
+- A glitched "3C" monogram logo (cyan/magenta split with a twitching slice) and matching wordmark and favicon.
 - Four themes: Original, Premiere, Midnight and Arena, remembered per browser.
 - Reduced-motion support, visible focus rings, and layouts checked at 1366px and 360px wide.
 
@@ -85,13 +93,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 75 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 78 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
-- Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
+- Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
 
 Run one file, or all unit tests:
 
@@ -104,6 +112,7 @@ for f in tests/*.test.mjs; do node --experimental-strip-types "$f" || exit 1; do
 Integration checks:
 
 ```
+npm run test:game        # core game rules (also test:progression, test:leaderboard)
 npm run test:worker      # compiled Worker + D1 in Miniflare
 npx tsc --noEmit         # type check
 npm run build            # production build
@@ -165,7 +174,7 @@ Open http://localhost:3000 after startup. Port 3000 must be free.
 - Vercel serves the frontend and same-origin API forwarding functions. Forwarding checks the browser origin, limits request size, uses a fixed upstream destination, disables caching, and times out after 15 seconds. No credentials or API keys are required.
 - Local Vercel build: `npm ci --prefix vercel --workspaces=false && npm run build --prefix vercel`
 
-Notes: the persisted collection key `hollywood` is kept for compatibility with existing rooms. The larger server-side catalog is retained only to resolve movie IDs in existing room decks and histories; new games draw from the active 200. No database migration or extra dependency is needed for Daily Premiere.
+Notes: the persisted collection key `hollywood` is kept for compatibility with existing rooms. The larger server-side catalog is retained only to resolve movie IDs in existing room decks and histories; new games draw from the active 200. No database migration or extra dependency is needed for Daily Premiere; the global leaderboards do need `drizzle/0001_leaderboards.sql` applied to D1 and a backend redeploy (see above).
 
 ## Credits
 
