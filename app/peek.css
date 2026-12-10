@@ -1,0 +1,67 @@
+/* Poster Peek: the poster sharpens with every clue. Uses the --gz-* tokens from landing.css; panels stay see-through like backdrop-boost.css. */
+
+/* Setup switch */
+.practice-area .peek-toggle{display:flex;flex-direction:column;gap:8px}
+.practice-area .peek-toggle>button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:68px;padding:12px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-family:var(--gz-body,var(--tc-font));cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.4);transition:transform .12s ease,box-shadow .12s ease,border-color .15s ease,background .15s ease}
+.practice-area .peek-toggle>button:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.4)}
+.practice-area .peek-toggle>button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.practice-area .peek-toggle[data-on=true]>button{border-color:var(--gz-c,#22d3ee);background:linear-gradient(135deg,color-mix(in srgb,var(--gz-a,#3d63f5) 22%,transparent),color-mix(in srgb,var(--gz-b,#a855f7) 20%,transparent));box-shadow:0 5px 0 color-mix(in srgb,var(--gz-a,#3d63f5) 55%,#000),0 14px 34px color-mix(in srgb,var(--gz-c,#22d3ee) 28%,transparent)}
+.peek-toggle-icon{font-size:30px;line-height:1;flex:0 0 auto}
+.peek-toggle-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.peek-toggle-text b{font:800 15px/1.2 var(--gz-display,var(--tc-display));letter-spacing:.02em}
+.peek-toggle-text span{font-size:13px;line-height:1.35;color:#c9cfdb}
+.peek-switch{flex:0 0 auto;position:relative;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);transition:background .2s ease}
+.peek-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.peek-toggle[data-on=true] .peek-switch{background:var(--gz-grad,linear-gradient(100deg,#22d3ee,#3d63f5,#a855f7));border-color:transparent}
+.peek-toggle[data-on=true] .peek-switch i{transform:translateX(22px)}
+.practice-area .peek-toggle>button:focus-visible{outline:3px solid var(--gz-lime,#c6ff3d);outline-offset:3px}
+.peek-note{margin:0;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.4;color:#ffe9a8;background:rgba(255,180,40,.12);border:1px solid rgba(255,200,80,.35)}
+
+/* Round layout: poster beside the clues on wide screens, above them on phones */
+.peek-stage{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:20px;align-items:start}
+.peek-stage>.practice-clues{min-width:0}
+.peek-frame{position:relative;margin:0;width:100%;aspect-ratio:2/3;border-radius:22px;isolation:isolate;
+ background:rgba(14,15,26,.5);border:2px solid rgba(255,255,255,.22);
+ box-shadow:0 0 0 4px rgba(255,255,255,.04),0 0 38px color-mix(in srgb,var(--gz-b,#a855f7) 45%,transparent),0 0 70px color-mix(in srgb,var(--gz-c,#22d3ee) 22%,transparent),0 16px 36px rgba(0,0,0,.5);
+ transition:box-shadow .9s ease,border-color .9s ease}
+.peek-frame[data-revealed=true]{border-color:var(--gz-lime,#c6ff3d);box-shadow:0 0 0 4px rgba(198,255,61,.12),0 0 46px rgba(198,255,61,.35),0 16px 36px rgba(0,0,0,.5)}
+.peek-art{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--gz-a,#3d63f5) 45%,#0b0c16),color-mix(in srgb,var(--gz-b,#a855f7) 40%,#0b0c16))}
+.peek-img,.peek-pixels{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+/* Scaled up so the soft blurred edge never shows inside the rounded frame */
+.peek-img{transform:scale(1.18);filter:blur(var(--peek-blur)) saturate(var(--peek-sat)) brightness(var(--peek-bright));transition:filter .9s cubic-bezier(.3,.7,.2,1),transform .9s cubic-bezier(.3,.7,.2,1),opacity .35s ease}
+.peek-pixels{transform:scale(1.12);image-rendering:pixelated;image-rendering:crisp-edges;filter:blur(var(--peek-pix-blur)) saturate(var(--peek-sat)) brightness(var(--peek-bright));opacity:0;transition:opacity .9s ease,filter .9s ease}
+.peek-frame[data-loaded=true] .peek-img{opacity:1}
+.peek-frame[data-loaded=true] .peek-pixels{opacity:var(--peek-pix)}
+.peek-frame[data-revealed=true] .peek-img{transform:scale(1)}
+.peek-frame[data-revealed=true] .peek-pixels{transform:scale(1)}
+.peek-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 48%,transparent 66%);mix-blend-mode:screen;pointer-events:none;opacity:.7}
+.peek-frame:not([data-loaded=true]) .peek-art{animation:peek-pulse 1.4s ease-in-out infinite}
+.peek-mark{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(64px,9vw,104px)/1 var(--gz-display,var(--tc-display));color:#fff;text-shadow:0 0 28px color-mix(in srgb,var(--gz-c,#22d3ee) 80%,transparent),0 4px 0 rgba(0,0,0,.45);opacity:0;transform:scale(.7) rotate(-8deg);transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.peek-mark[data-on=true]{opacity:.92;transform:scale(1) rotate(-6deg)}
+.peek-cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font:700 11px/1.4 var(--gz-body,var(--tc-font));letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(10,12,18,.62);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);white-space:nowrap}
+.peek-frame[data-revealed=true] .peek-cap{color:var(--gz-lime,#c6ff3d);border-color:rgba(198,255,61,.5)}
+@keyframes peek-pulse{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.25)}}
+
+/* Bonus lines */
+.peek-bonus-line{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--gz-lime,#c6ff3d)}
+.peek-bonus-total{padding:10px 14px;border-radius:14px;line-height:1.45;background:rgba(198,255,61,.08);border:1px solid rgba(198,255,61,.28);font-weight:600;color:#e8f6bd}
+.peek-bonus-total b{color:var(--gz-lime,#c6ff3d)}
+
+/* Phones: poster stacks above the clues, never taller than 45vh */
+@media (max-width:700px){
+ .peek-stage{grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}
+ .peek-stage>.practice-clues{width:100%}
+ .peek-frame{width:auto;height:min(45vh,330px);max-width:100%}
+ .peek-toggle-text span{font-size:12px}
+}
+
+/* Theme tint on the glow */
+:root[data-cinema-theme=midnight] .peek-frame:not([data-revealed=true]){box-shadow:0 0 0 4px rgba(255,255,255,.04),0 0 40px rgba(255,61,110,.38),0 16px 36px rgba(0,0,0,.5)}
+:root[data-cinema-theme=arena] .peek-frame:not([data-revealed=true]){box-shadow:0 0 0 4px rgba(255,255,255,.04),0 0 40px rgba(34,211,180,.35),0 16px 36px rgba(0,0,0,.5)}
+:root[data-cinema-theme=premiere] .peek-frame:not([data-revealed=true]){box-shadow:0 0 0 4px rgba(255,255,255,.04),0 0 40px rgba(240,170,70,.35),0 16px 36px rgba(0,0,0,.5)}
+
+@media (prefers-reduced-motion:reduce){
+ .peek-img,.peek-pixels,.peek-frame,.peek-mark,.peek-switch,.peek-switch i,.practice-area .peek-toggle>button{transition:none}
+ .peek-frame:not([data-loaded=true]) .peek-art{animation:none}
+}
+.practice-round-title .peek-round-bonus{display:block;margin:2px 0 0;color:var(--gz-lime,#c6ff3d);font-size:12px;font-weight:600}

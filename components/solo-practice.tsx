@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {Dices,Flame,Lock,Share2,Timer,Trophy} from 'lucide-react';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
@@ -8,7 +8,9 @@ import {playJuice} from '@/lib/juice-sound';
 import {ShareCardButton} from '@/components/share-card-button';
 import {practiceCardData} from '@/lib/share-card';
 import {survivalRules,survivalLives,survivalOver,survivalResolve,survivalRemainingMs,survivalTimeMs,survivalLevelUp,survivalTitles,survivalMaxLives,hearts} from '@/lib/survival';
-import {movies} from '@/lib/game';
+import {movies,activeMovieIds} from '@/lib/game';
+import {PosterPeek} from '@/components/poster-peek';
+import {buildPosterIndex,posterMap,peekBonus,peekMinTitles,posterSourcesUrl,type PosterIndex,type PosterSources} from '@/lib/poster-peek';
 import {awardProgress} from '@/lib/progression-store';
 import {SubmitScorePrompt} from '@/components/leaderboard';
 import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,practiceModes,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
@@ -23,11 +25,20 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const [wrong,setWrong]=useState<string[]>([]),[over,setOver]=useState<PracticeRound|null>(null),[results,setResults]=useState<PracticeRound[]>([]);
  const [mode,setMode]=useState<PracticeMode>('classic'),[titleLeft,setTitleLeft]=useState(0),[levelUp,setLevelUp]=useState(false),[remaining,setRemaining]=useState(blitzDurationMs),[shareNote,setShareNote]=useState(''),[shareFallback,setShareFallback]=useState('');
  const titleStart=useRef(0),timeUpRef=useRef<()=>void>(()=>{}),startedAt=useRef(0),resultsRef=useRef<PracticeRound[]>([]),phaseRef=useRef<'setup'|'run'|'end'>('setup'),flashTimer=useRef<ReturnType<typeof setTimeout>>(undefined),urgentSaid=useRef(false);
+ const [peek,setPeek]=useState(false),[runPeek,setRunPeek]=useState(false),[posterIndex,setPosterIndex]=useState<PosterIndex|null>(null),[peekFailed,setPeekFailed]=useState(false);
  const blitz=mode==='blitz',survival=mode==='survival',progressMode:PracticeMode=blitz?'blitz':survival?'survival':'classic';
  usePrimeJuice();
  const [bests,setBests]=useState<PracticeBests>({}),[newBest,setNewBest]=useState(false),[announce,setAnnounce]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),field=useRef<HTMLInputElement>(null),nextButton=useRef<HTMLButtonElement>(null),endHeading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{try{setBests(readBests(localStorage));}catch{}},[]);
+ useEffect(()=>{
+  if(!peek||posterIndex)return;
+  let live=true;
+  fetch(posterSourcesUrl).then(r=>{if(!r.ok)throw new Error('poster list');return r.json();}).then(d=>{if(live){setPosterIndex(buildPosterIndex(d as PosterSources));}}).catch(()=>{if(live){setPeekFailed(true);setPeek(false);}});
+  return()=>{live=false;};
+ },[peek,posterIndex]);
+ const posters=useMemo(()=>posterIndex?posterMap(posterIndex,movies,activeMovieIds):null,[posterIndex]);
+ const peekReady=peek&&!!posters,only=peekReady&&posters?(i:number)=>posters.has(i):undefined;
  const effLength:PracticeLength=blitz||survival?0:length;
  const rules=survival?survivalRules(idx):null,clueCount=rules?.clueCount??3;
  const total=phase==='setup'?0:runLength(deck,effLength),movie=phase==='run'?movies[deck[idx]]:null;
@@ -39,18 +50,20 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   else field.current?.focus(o);
  },[phase,idx,over]);
  useEffect(()=>{window.scrollTo({top:0});},[phase,idx]);
- const count=poolCount(pool,era),rounds=effLength===0?count:Math.min(effLength,count);
+ const count=poolCount(pool,era,only),rounds=effLength===0?count:Math.min(effLength,count);
  function start(){
   clearTimeout(flashTimer.current);
-  const next=buildDeck(pool,era,effLength);
+  const next=buildDeck(pool,era,effLength,Math.random,only);
   if(!next.length)return;
+  setRunPeek(peekReady);
   setDeck(next);setIdx(0);setStage(0);setGuess('');setWrong([]);setOver(null);setResults([]);setNewBest(false);setShareNote('');setShareFallback('');
   resultsRef.current=[];phaseRef.current='run';urgentSaid.current=false;startedAt.current=Date.now();setRemaining(blitzDurationMs);
-  setLevelUp(false);setAnnounce(`${blitz?'Blitz started, 90 seconds. ':survival?'Survival started. 3 lives. ':''}Round 1 of ${effLength===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
+  setLevelUp(false);setAnnounce(`${peekReady?'Poster Peek is on. The poster sharpens with every clue. ':''}${blitz?'Blitz started, 90 seconds. ':survival?'Survival started. 3 lives. ':''}Round 1 of ${effLength===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
  }
- function settle(points:number,solvedOn:number,lead:string){
+ function settle(base:number,solvedOn:number,lead:string){
   if(!movie)return;
-  const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn};
+  const bonus=runPeek&&base>0?peekBonus(solvedOn):0,points=base+bonus;
+  const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn,...(runPeek?{bonus}:{})};
   setOver(round);resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
   if(points>0)juice('correct',{points,streak:currentStreak(resultsRef.current)});else if(lead.startsWith('Not quite')||survival)juice('wrong');
   awardProgress({kind:'round',id:`p${startedAt.current}:${resultsRef.current.length}`,at:clock(),mode:progressMode,solvedOn:points>0?solvedOn:0,streak:currentStreak(resultsRef.current),tv:movie.region==='tv',index:idx});
@@ -62,7 +75,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   if(!movie||over||!guess.trim())return;
   if(blitz&&blitzRemainingMs(startedAt.current,clock())<=0){finish(resultsRef.current);return;}
   const ok=guessMatches(guess,movie),out=survival?survivalResolve(stage,ok,clueCount):resolveGuess(stage,ok);
-  if(out.done){settle(out.points,ok?stage+1:0,ok?`Correct! ${out.points} points.`:'Not quite. No points this round.');return;}
+  if(out.done){settle(out.points,ok?stage+1:0,ok?`Correct! ${out.points+(runPeek?peekBonus(stage+1):0)} points${runPeek?`, including a ${peekBonus(stage+1)} point Poster Peek bonus`:''}.`:'Not quite. No points this round.');return;}
   setWrong(w=>{const n=[...w];n[stage]=guess.trim();return n;});setGuess('');setStage(out.nextClue);juice('wrong');
   setAnnounce(`Not quite. Clue ${out.nextClue+1} of ${clueCount}, worth ${pointsForClue(out.nextClue)} points: ${movie.clues[out.nextClue]}`);
  }
@@ -76,7 +89,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  function finish(list:PracticeRound[]){
   if(phaseRef.current==='end')return;
   phaseRef.current='end';clearTimeout(flashTimer.current);
-  const summary=summarize(list),update=updateBest(readBests(typeof localStorage==='undefined'?undefined:localStorage),pool,summary,mode);
+  const summary=summarize(list),update=updateBest(readBests(typeof localStorage==='undefined'?undefined:localStorage),pool,summary,mode,runPeek);
   writeBests(typeof localStorage==='undefined'?undefined:localStorage,update.bests);
   setBests(update.bests);setNewBest(update.isNew);setPhase('end');if(update.isNew&&summary.total>0)juice('best');
   awardProgress({kind:'run',id:`r${startedAt.current}`,at:clock(),mode:progressMode,rounds:summary.rounds,solved:summary.solved,total:summary.total,bestStreak:summary.bestStreak});
@@ -112,7 +125,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  },[phase,survival,idx,over]);
  useEffect(()=>()=>clearTimeout(flashTimer.current),[]);
  async function share(){
-  const text=buildShareText(mode,pool,results);setShareFallback('');
+  const text=buildShareText(mode,pool,results,undefined,runPeek);setShareFallback('');
   try{
    if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){await navigator.share({text});setShareNote('Shared.');return;}
   }catch(e){if((e as Error)?.name==='AbortError'){setShareNote('');return;}}
@@ -122,10 +135,10 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const modePicker=<fieldset className="practice-field mode-field"><legend>Mode</legend><div className="mode-cards">{modeCards.map(c=><button type="button" key={c.value} className="mode-card" data-mode={c.value} aria-pressed={mode===c.value} aria-label={c.name} aria-describedby={`mode-desc-${c.value}`} onClick={()=>setMode(c.value)}><span className="mode-icon" aria-hidden="true">{c.icon}</span><span className="mode-name" aria-hidden="true">{c.name}</span><span className="mode-tag" aria-hidden="true">{c.tag}</span><span className="mode-blurb" id={`mode-desc-${c.value}`}>{c.blurb}</span></button>)}</div></fieldset>;
  const choice=<T extends string|number,>(legend:string,options:readonly {value:T;label:string}[],value:T,set:(v:T)=>void)=>
   <fieldset className="practice-field"><legend>{legend}</legend><div className="practice-choices">{options.map(o=><button type="button" key={String(o.value)} aria-pressed={o.value===value} onClick={()=>set(o.value)}>{o.label}</button>)}</div></fieldset>;
- const summary=summarize(results),streak=currentStreak(results),best=bestFor(bests,pool,mode),urgent=blitz&&blitzUrgent(remaining),lives=survivalLives(results),titleUrgent=survival&&!over&&titleLeft<=5000;
+ const summary=summarize(results),streak=currentStreak(results),best=bestFor(bests,pool,mode,phase==='setup'?peekReady:runPeek),urgent=blitz&&blitzUrgent(remaining),lives=survivalLives(results),titleUrgent=survival&&!over&&titleLeft<=5000;
  return <section className="practice-area" aria-labelledby="practice-title">
   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce}</p>
-  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{blitz?'BLITZ · ':survival?'SURVIVAL · ':''}{poolLabel(pool).toUpperCase()}</span>}</div>
+  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{runPeek?'🖼️ PEEK · ':''}{blitz?'BLITZ · ':survival?'SURVIVAL · ':''}{poolLabel(pool).toUpperCase()}</span>}</div>
   {phase==='setup'&&<div className="practice-panel">
    <span className="practice-eyebrow">{blitz?'BEAT THE CLOCK. JUST YOU.':survival?'HOW LONG CAN YOU LAST?':'NO TIMER. NO ROOM. JUST YOU.'}</span>
    <h1 id="practice-title" tabIndex={-1} ref={heading}>SOLO <em>PRACTICE.</em></h1>
@@ -136,8 +149,9 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    {choice('Pool',practicePools,pool,setPool)}
    {choice('Release era',practiceEras,era,setEra)}
    {!blitz&&!survival&&choice('Run length',practiceLengths,length,v=>setLength(v as PracticeLength))}
-   <div className="practice-count"><Dices size={22} aria-hidden="true"/><div><strong>{count} {pool==='tv'?'shows':'titles'} in this pool</strong><span>{blitz?'90 second run':survival?`${survivalMaxLives} lives · endless run`:`${rounds} ${rounds===1?'round':'rounds'} this run${length===0?' · stop any time':''}`} · 300 / 200 / 100 points{best?` · Your best here: ${best.score}`:''}</span></div></div>
-   <button type="button" className="practice-start" disabled={count<1} onClick={start}>Start practice</button>
+   <div className="peek-toggle" data-on={peek}><button type="button" role="switch" aria-checked={peek} id="peek-switch" aria-describedby="peek-desc" onClick={()=>{setPeekFailed(false);setPeek(v=>!v);}}><span className="peek-toggle-icon" aria-hidden="true">🖼️</span><span className="peek-toggle-text"><b>Poster Peek</b><span id="peek-desc">The poster sharpens with every clue. Bonus points for solving early (+{peekBonus(1)} on clue 1). Only titles with a poster are used.</span></span><span className="peek-switch" aria-hidden="true"><i/></span></button>{peek&&!posterIndex&&<p className="peek-note" role="status">Loading posters…</p>}{peekFailed&&!peek&&<p className="peek-note" role="status">Couldn’t load the poster list. Poster Peek is off.</p>}{peekReady&&count<peekMinTitles&&<p className="peek-note" role="status">{count===0?'No titles with posters match these filters. Try another pool or era.':`Only ${count} ${count===1?'title has':'titles have'} a poster with these filters. You can still start with fewer.`}</p>}</div>
+   <div className="practice-count"><Dices size={22} aria-hidden="true"/><div><strong>{count} {pool==='tv'?'shows':'titles'} {peekReady?'with posters ':''}in this pool</strong><span>{blitz?'90 second run':survival?`${survivalMaxLives} lives · endless run`:`${rounds} ${rounds===1?'round':'rounds'} this run${length===0?' · stop any time':''}`} · 300 / 200 / 100 points{best?` · Your best here: ${best.score}`:''}</span></div></div>
+   <button type="button" className="practice-start" disabled={count<1||(peek&&!peekReady)} onClick={start}>Start practice</button>
   </div>}
   {phase==='run'&&movie&&<div className="practice-panel">
    <h1 id="practice-title" className="sr-only">Solo practice</h1>
@@ -152,12 +166,13 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    {survival&&levelUp&&!over&&rules&&<p className="survival-levelup" aria-hidden="true">LEVEL UP · {rules.seconds}s a title{rules.clueCount===2?' · clue 3 removed':''}</p>}
    <StreakBadge streak={streak}/>
    <h2 className="practice-question">{movie.region==='tv'?'Which show is this?':'Which movie is this?'}</h2>
-   <div className="clues practice-clues">{[0,1,2].map(i=>survival&&clueCount===2&&i===2&&!over?<div key={i} className="clue locked survival-removed"><span className="clue-num">03</span><div><span className="clue-points">REMOVED</span><p><Lock size={14} aria-hidden="true"/> No third clue at this level</p></div></div>:<div key={i} className={`clue ${over?'':i>stage?'locked':i===stage?'active':''}`}><span className="clue-num">0{i+1}</span><div><span className="clue-points">{pointsForClue(i)} POINTS</span><p>{over||i<=stage?movie.clues[i]:<><Lock size={14} aria-hidden="true"/> Still under wraps</>}</p>{i<stage&&!over&&<p className="practice-attempt">{wrong[i]?`Not quite: ${wrong[i]}`:'Skipped'}</p>}</div></div>)}</div>
+   {(()=>{const slug=runPeek?posters?.get(deck[idx]):undefined,cluesBlock=<div className="clues practice-clues">{[0,1,2].map(i=>survival&&clueCount===2&&i===2&&!over?<div key={i} className="clue locked survival-removed"><span className="clue-num">03</span><div><span className="clue-points">REMOVED</span><p><Lock size={14} aria-hidden="true"/> No third clue at this level</p></div></div>:<div key={i} className={`clue ${over?'':i>stage?'locked':i===stage?'active':''}`}><span className="clue-num">0{i+1}</span><div><span className="clue-points">{pointsForClue(i)} POINTS</span><p>{over||i<=stage?movie.clues[i]:<><Lock size={14} aria-hidden="true"/> Still under wraps</>}</p>{i<stage&&!over&&<p className="practice-attempt">{wrong[i]?`Not quite: ${wrong[i]}`:'Skipped'}</p>}</div></div>)}</div>;return slug?<div className="peek-stage"><PosterPeek key={`${idx}:${slug}`} slug={slug} stage={stage} revealed={!!over} title={movie.title}/>{cluesBlock}</div>:cluesBlock;})()}
    {over?<div className="practice-reveal" data-solved={over.points>0} data-flash={blitz}>
     <span className="practice-eyebrow">{over.points?`SOLVED ON CLUE ${over.solvedOn}`:'THE ANSWER'}</span>
     <h2>{over.title}</h2>
     <p className="practice-meta">{over.year} · {over.language}</p>
     <div className="practice-gain">{over.points?`+${over.points}`:'+0'}<span>points</span></div>
+    {runPeek&&!!over.bonus&&<p className="peek-bonus-line">🖼️ Includes +{over.bonus} Poster Peek bonus</p>}
     {survival&&over.points<=0&&<p className="survival-lost" role="status">{lives>0?`−1 ❤️ · ${lives} ${lives===1?'life':'lives'} left`:'No hearts left. Game over.'}</p>}
     {!blitz&&<button type="button" ref={nextButton} className="practice-primary" onClick={next}>{idx+1>=total||(survival&&lives<=0)?'See results':'Next round'}</button>}
    </div>:<>
@@ -173,13 +188,14 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    <h1 id="practice-title" tabIndex={-1} ref={endHeading} aria-label={`${summary.total} POINTS.`}><CountUp value={summary.total}/> <em>POINTS.</em></h1>
    {survival&&<p className="survival-endhearts" aria-label="Final lives"><span aria-hidden="true">{hearts(lives)}</span></p>}
    {newBest&&<p className="practice-newbest"><Trophy size={18} aria-hidden="true"/>New best!</p>}
-   {(blitz||survival)&&summary.total>0&&<SubmitScorePrompt board={blitz?'blitz':'survival'} newBest={newBest} score={blitz?summary.total:survivalTitles(results)} extra={blitz?summary.solved:summary.total} payload={blitz?{score:summary.total,solved:summary.solved}:{titles:survivalTitles(results),score:summary.total}}/>}
+   {(blitz||survival)&&!runPeek&&summary.total>0&&<SubmitScorePrompt board={blitz?'blitz':'survival'} newBest={newBest} score={blitz?summary.total:survivalTitles(results)} extra={blitz?summary.solved:summary.total} payload={blitz?{score:summary.total,solved:summary.solved}:{titles:survivalTitles(results),score:summary.total}}/>}
    <div className="practice-stats"><div><b>{survival?survivalTitles(results):`${summary.solved}/${summary.rounds}`}</b><span>{survival?'Titles survived':'Solved'}</span></div><div><b>{summary.bestStreak}</b><span>Best streak</span></div><div><b>{best?.score??0}</b><span>Personal best</span></div></div>
-   <ol className="practice-rounds" aria-label="Round by round">{results.map((r,i)=><li key={i} data-solved={r.points>0}><span className="practice-round-n">{i+1}</span><span className="practice-round-title">{r.title}<small>{r.year}</small></span><b>{r.points?`+${r.points}`:'0'}</b></li>)}</ol>
+   {runPeek&&<p className="peek-bonus-line peek-bonus-total">🖼️ Poster Peek bonus: <b>+{summary.bonus??0}</b> points included in your score. Poster Peek runs keep their own personal bests{(blitz||survival)?' and stay off the leaderboard':''}.</p>}
+   <ol className="practice-rounds" aria-label="Round by round">{results.map((r,i)=><li key={i} data-solved={r.points>0}><span className="practice-round-n">{i+1}</span><span className="practice-round-title">{r.title}<small>{r.year}</small>{!!r.bonus&&<small className="peek-round-bonus">🖼️ incl. +{r.bonus} Peek bonus</small>}</span><b>{r.points?`+${r.points}`:'0'}</b></li>)}</ol>
    {!results.length&&<p className="practice-lede">No rounds finished this time.</p>}
    <div className="practice-actions"><button type="button" className="practice-primary" onClick={start}>Play again</button><button type="button" className="practice-share" onClick={share}><Share2 size={18} aria-hidden="true"/>Share result</button><button type="button" className="text-button" onClick={()=>setPhase('setup')}>Change settings</button><button type="button" className="text-button" onClick={onBack}>Back</button></div>
    <p className="practice-share-note" role="status">{shareNote}</p>
-   {results.length>0&&<ShareCardButton data={practiceCardData(mode,pool,results,{bestStreak:summary.bestStreak,isNewBest:newBest,personalBest:best?.score})}/>}
+   {results.length>0&&<ShareCardButton data={practiceCardData(mode,pool,results,{bestStreak:summary.bestStreak,isNewBest:newBest,personalBest:best?.score,peek:runPeek})}/>}
    {shareFallback&&<textarea className="practice-share-text" readOnly rows={3} aria-label="Result text to copy" value={shareFallback} onFocus={e=>e.currentTarget.select()}/>}
   </div>}
  </section>;
