@@ -29,7 +29,7 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Elimination party mode (3-8 players): after every round the lowest scorer is knocked out (ties go out together, and nobody goes if that would be everyone). Eliminated players keep watching from the stands, and the last one standing wins. Hosts enable it in settings; it only appears when the backend advertises support.
 - Movie Night Series: a first-to-three race across rematches with a match reel, series MVP, honors, and a Dynasty streak for repeat champions.
 - Browser-local Movie Night Passport (stats and stamps), Encore missions and XP progression; no account and no server-side profile.
-- Optional Cinema Sound cues (Web Audio, off by default) and Screen Wake Lock during active rounds.
+- Game sound cues (synthesized Web Audio, off by default): a chime when you switch Sound on, plus cues for new clues, right and wrong guesses, streaks and wins.
 
 ### Daily Premiere
 - One shared puzzle per UTC day; each wrong guess or skip reveals the next clue.
