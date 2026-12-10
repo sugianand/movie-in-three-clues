@@ -17,19 +17,21 @@ export const practiceLengths=[{value:5,label:'5 rounds'},{value:10,label:'10 rou
 export type PracticePool=typeof practicePools[number]['value'];
 export type PracticeEra=typeof practiceEras[number]['value'];
 export type PracticeLength=0|5|10;
-export type PracticeRound={title:string;year:number;language:string;points:number;solvedOn:number|0};
+/** `points` is everything the round scored; `bonus` is the Poster Peek part of it (already included in points). */
+export type PracticeRound={title:string;year:number;language:string;points:number;solvedOn:number|0;bonus?:number};
 export const practiceStorageKey='three-clues-practice-v1';
 export const clueMaxPoints=[300,200,100] as const;
 
 /** Indices into the movie bank for the chosen pool and era. Mixed means movies only (no TV). */
-export function poolIndices(pool:PracticePool,era:PracticeEra):number[]{
+export function poolIndices(pool:PracticePool,era:PracticeEra,only?:(i:number)=>boolean):number[]{
  return activeMovieIds.filter(i=>{
+  if(only&&!only(i))return false;
   const m=movies[i];
   if(pool==='mixed'?m.region==='tv':m.region!==pool)return false;
   return era==='all'||(era==='classic'?m.year<2010:m.year>=2010);
  });
 }
-export function poolCount(pool:PracticePool,era:PracticeEra){return poolIndices(pool,era).length;}
+export function poolCount(pool:PracticePool,era:PracticeEra,only?:(i:number)=>boolean){return poolIndices(pool,era,only).length;}
 
 /** Fisher-Yates; pass a seeded rng in tests. */
 export function shuffle<T>(items:readonly T[],rng:()=>number=Math.random):T[]{
@@ -38,9 +40,9 @@ export function shuffle<T>(items:readonly T[],rng:()=>number=Math.random):T[]{
  return out;
 }
 /** A deck never repeats a title. Endless (0) uses the whole pool; a run is capped by the pool size. */
-export function buildDeck(pool:PracticePool,era:PracticeEra,length:PracticeLength,rng:()=>number=Math.random):number[]{
+export function buildDeck(pool:PracticePool,era:PracticeEra,length:PracticeLength,rng:()=>number=Math.random,only?:(i:number)=>boolean):number[]{
  const unique=new Set<string>(),ids:number[]=[];
- for(const i of poolIndices(pool,era)){if(!unique.has(movies[i].title)){unique.add(movies[i].title);ids.push(i);}}
+ for(const i of poolIndices(pool,era,only)){if(!unique.has(movies[i].title)){unique.add(movies[i].title);ids.push(i);}}
  const deck=shuffle(ids,rng);
  return length===0?deck:deck.slice(0,length);
 }
@@ -55,11 +57,12 @@ export function resolveGuess(clue:number,correct:boolean):GuessOutcome{
 }
 export function guessMatches(guess:string,movie:Movie){return !!guess.trim()&&matches(guess,movie);}
 
-export type RunSummary={total:number;solved:number;bestStreak:number;rounds:number};
+export type RunSummary={total:number;solved:number;bestStreak:number;rounds:number;bonus?:number};
 export function summarize(rounds:PracticeRound[]):RunSummary{
+ const bonus=rounds.reduce((s,r)=>s+(r.bonus??0),0);
  let streak=0,best=0;
  for(const r of rounds){streak=r.points>0?streak+1:0;best=Math.max(best,streak);}
- return {total:rounds.reduce((s,r)=>s+r.points,0),solved:rounds.filter(r=>r.points>0).length,bestStreak:best,rounds:rounds.length};
+ return {total:rounds.reduce((s,r)=>s+r.points,0),solved:rounds.filter(r=>r.points>0).length,bestStreak:best,rounds:rounds.length,...(bonus>0?{bonus}:{})};
 }
 export function currentStreak(rounds:PracticeRound[]){let n=0;for(let i=rounds.length-1;i>=0&&rounds[i].points>0;i--)n++;return n;}
 
@@ -67,7 +70,10 @@ export type PracticeBest={score:number;streak:number;solved:number};
 export type PracticeMode='classic'|'blitz'|'survival';
 export const practiceModes=[{value:'classic',label:'Classic'},{value:'blitz',label:'Blitz'},{value:'survival',label:'Survival'}] as const;
 /** Classic bests stay at the top level (the original v1 shape); Blitz bests live under `blitz`. Old saves have no `blitz` key and still load. */
-export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>&{blitz?:Partial<Record<PracticePool,PracticeBest>>;survival?:Partial<Record<PracticePool,PracticeBest>>};
+export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>&{blitz?:Partial<Record<PracticePool,PracticeBest>>;survival?:Partial<Record<PracticePool,PracticeBest>>;
+ /** Poster Peek runs keep their own bests per mode (the score includes bonus points). */
+ peek?:{classic?:PoolBests;blitz?:PoolBests;survival?:PoolBests}};
+type PoolBests=Partial<Record<PracticePool,PracticeBest>>;
 function cleanBest(b:any):PracticeBest|undefined{
  return b&&typeof b==='object'&&Number.isFinite(b.score)&&b.score>=0?{score:b.score|0,streak:Math.max(0,b.streak|0),solved:Math.max(0,b.solved|0)}:undefined;
 }
@@ -83,16 +89,25 @@ export function parseBests(raw:string|null|undefined):PracticeBests{
   }
   if(Object.keys(blitz).length)out.blitz=blitz;
   if(Object.keys(survival).length)out.survival=survival;
+  const peek:NonNullable<PracticeBests['peek']>={};
+  if(data.peek&&typeof data.peek==='object')for(const m of ['classic','blitz','survival'] as const){
+   const src=data.peek[m];if(!src||typeof src!=='object')continue;
+   const pb:PoolBests={};for(const {value} of practicePools){const c=cleanBest(src[value]);if(c)pb[value]=c;}
+   if(Object.keys(pb).length)peek[m]=pb;
+  }
+  if(Object.keys(peek).length)out.peek=peek;
   return out;
  }catch{return {};}
 }
-export function bestFor(bests:PracticeBests,pool:PracticePool,mode:PracticeMode='classic'):PracticeBest|undefined{
+export function bestFor(bests:PracticeBests,pool:PracticePool,mode:PracticeMode='classic',peek=false):PracticeBest|undefined{
+ if(peek)return bests.peek?.[mode]?.[pool];
  return mode==='blitz'?bests.blitz?.[pool]:mode==='survival'?bests.survival?.[pool]:bests[pool];
 }
 /** "New best" needs a score above the stored one; the first scoring run in a pool counts, a zero never does. */
-export function updateBest(bests:PracticeBests,pool:PracticePool,run:RunSummary,mode:PracticeMode='classic'):{bests:PracticeBests;isNew:boolean;previous:number}{
- const old=bestFor(bests,pool,mode),previous=old?.score??0,isNew=run.total>previous;
+export function updateBest(bests:PracticeBests,pool:PracticePool,run:RunSummary,mode:PracticeMode='classic',peek=false):{bests:PracticeBests;isNew:boolean;previous:number}{
+ const old=bestFor(bests,pool,mode,peek),previous=old?.score??0,isNew=run.total>previous;
  const next:PracticeBest={score:Math.max(previous,run.total),streak:Math.max(old?.streak??0,run.bestStreak),solved:Math.max(old?.solved??0,run.solved)};
+ if(peek)return {bests:{...bests,peek:{...bests.peek,[mode]:{...bests.peek?.[mode],[pool]:next}}},isNew,previous};
  return {bests:mode==='blitz'?{...bests,blitz:{...bests.blitz,[pool]:next}}:mode==='survival'?{...bests,survival:{...bests.survival,[pool]:next}}:{...bests,[pool]:next},isNew,previous};
 }
 export function readBests(storage:Pick<Storage,'getItem'>|undefined){try{return parseBests(storage?.getItem(practiceStorageKey));}catch{return {};}}
@@ -118,9 +133,9 @@ export const shareUrl='https://movie-in-three-clues.vercel.app/?practice=1';
 /** 🟩 clue 1, 🟨 clue 2, 🟧 clue 3, ⬛ missed. */
 export function shareSquare(round:Pick<PracticeRound,'points'|'solvedOn'>){return round.points>0?(['🟩','🟨','🟧'][round.solvedOn-1]??'🟧'):'⬛';}
 /** Spoiler-free: no titles, only the outcome of each round. */
-export function buildShareText(mode:PracticeMode,pool:PracticePool,rounds:PracticeRound[],url:string=shareUrl){
- const s=summarize(rounds),label=practicePools.find(p=>p.value===pool)?.label??'';
- if(mode==='survival')return `Three Clues · Solo Practice (Survival · ${label})\n${survivalShareBody(rounds)}\n${url}`;
+export function buildShareText(mode:PracticeMode,pool:PracticePool,rounds:PracticeRound[],url:string=shareUrl,peek=false){
+ const s=summarize(rounds),label=practicePools.find(p=>p.value===pool)?.label??'',mark=peek?' 🖼️':'';
+ if(mode==='survival')return `Three Clues · Solo Practice (Survival${mark} · ${label})\n${survivalShareBody(rounds)}\n${url}`;
  const squares=rounds.length?rounds.map(shareSquare).join(''):'⬛';
- return `Three Clues · Solo Practice (${mode==='blitz'?'Blitz':'Classic'} · ${label})\n${squares} ${s.total} pts · ${s.solved}/${s.rounds} solved\n${url}`;
+ return `Three Clues · Solo Practice (${mode==='blitz'?'Blitz':'Classic'}${mark} · ${label})\n${squares} ${s.total} pts${peek&&s.bonus?` (incl. ${s.bonus} Peek bonus)`:''} · ${s.solved}/${s.rounds} solved\n${url}`;
 }

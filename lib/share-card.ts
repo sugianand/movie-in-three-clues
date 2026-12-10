@@ -25,7 +25,7 @@ const safeText=(v:string,max=40)=>String(v).replace(/[\u0000-\u001f]/g,' ').slic
 export const outcomeFor=(r:Pick<PracticeRound,'points'|'solvedOn'>):CellOutcome=>r.points>0?(['c1','c2','c3'] as const)[r.solvedOn-1]??'c3':'miss';
 
 const modeNames:Record<PracticeMode,string>={classic:'CLASSIC',blitz:'BLITZ',survival:'SURVIVAL'};
-export function practiceCardData(mode:PracticeMode,pool:PracticePool,rounds:PracticeRound[],o:{bestStreak?:number;isNewBest?:boolean;personalBest?:number}={}):ShareCardData{
+export function practiceCardData(mode:PracticeMode,pool:PracticePool,rounds:PracticeRound[],o:{bestStreak?:number;isNewBest?:boolean;personalBest?:number;peek?:boolean}={}):ShareCardData{
  const score=rounds.reduce((s,r)=>s+r.points,0),solved=rounds.filter(r=>r.points>0).length;
  let streak=0,best=0;for(const r of rounds){streak=r.points>0?streak+1:0;best=Math.max(best,streak);}
  const stats:ShareCardStat[]=[];
@@ -33,7 +33,7 @@ export function practiceCardData(mode:PracticeMode,pool:PracticePool,rounds:Prac
  else stats.push({label:'SOLVED',value:`${solved}/${rounds.length}`});
  stats.push({label:'BEST STREAK',value:String(o.bestStreak??best)});
  if(o.personalBest&&stats.length<3)stats.push({label:'PERSONAL BEST',value:String(o.personalBest)});
- return {kind:'practice',mode:`${modeNames[mode]} MODE`,subtitle:`Solo practice · ${poolNames[pool]}`,score,scoreLabel:'POINTS',cells:rounds.length?rounds.map(outcomeFor):['miss'],stats,badge:o.isNewBest&&score>0?'NEW PERSONAL BEST':undefined,
+ return {kind:'practice',mode:`${modeNames[mode]} MODE`,subtitle:`Solo practice · ${o.peek?'Poster Peek · ':''}${poolNames[pool]}`,score,scoreLabel:'POINTS',cells:rounds.length?rounds.map(outcomeFor):['miss'],stats,badge:o.isNewBest&&score>0?'NEW PERSONAL BEST':undefined,
   tagline:mode==='survival'?'How long can you last?':mode==='blitz'?'90 seconds. Beat my score.':'Can you beat my score?'};
 }
 export function dailyCardData(r:{number:number;date:string;score:number;marks:('hit'|'miss'|'skip')[]},streak?:number):ShareCardData{

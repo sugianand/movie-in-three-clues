@@ -112,3 +112,28 @@ assert.ok(!/SECRET/.test(txt),'no titles');
 assert.ok(buildShareText('classic','tv',sr).startsWith('Three Clues · Solo Practice (Classic · TV shows)'));
 assert.ok(buildShareText('blitz','mixed',[]).includes('0 pts · 0/0 solved'));
 console.log('practice ok');
+
+// Poster Peek: separate bests, bonus rounds, share mark, deck filter. Old saves keep loading.
+{
+ const run={total:500,solved:3,bestStreak:2,rounds:4},bonusRounds=[{title:'A',year:2000,language:'English',points:350,solvedOn:1,bonus:50},{title:'B',year:2001,language:'English',points:0,solvedOn:0}];
+ assert.equal(summarize(bonusRounds).bonus,50);assert.equal(summarize(bonusRounds).total,350);
+ let b=parseBests('{"mixed":{"score":100,"streak":1,"solved":1}}');
+ assert.equal(bestFor(b,'mixed','classic',true),undefined);
+ const u=updateBest(b,'mixed',run,'classic',true);
+ assert.equal(u.isNew,true);assert.equal(bestFor(u.bests,'mixed','classic',true).score,500);
+ assert.equal(bestFor(u.bests,'mixed','classic').score,100,'normal best untouched');
+ assert.equal(bestFor(updateBest(u.bests,'indian',run,'survival',true).bests,'indian','survival',true).score,500);
+ assert.equal(bestFor(updateBest(u.bests,'indian',run,'survival',true).bests,'indian','survival'),undefined);
+ assert.equal(updateBest(u.bests,'mixed',{...run,total:400},'classic',true).isNew,false);
+ const rt=parseBests(JSON.stringify(u.bests));assert.equal(bestFor(rt,'mixed','classic',true).score,500);
+ assert.deepEqual(parseBests('{"peek":{"classic":{"mixed":{"score":-5}},"blitz":7}}'),{});
+ const only=i=>i%2===0;
+ for(const i of poolIndices('mixed','all',only))assert.equal(i%2,0);
+ assert.ok(poolCount('mixed','all',only)<poolCount('mixed','all'));
+ assert.ok(buildDeck('mixed','all',5,seeded(3),only).every(only));
+ const t=buildShareText('classic','mixed',bonusRounds,'https://x',true);
+ assert.ok(t.includes('🖼️')&&t.includes('50 Peek bonus')&&!t.includes('A'+'\n'));
+ assert.ok(buildShareText('survival','mixed',bonusRounds,'https://x',true).includes('🖼️'));
+ assert.ok(!buildShareText('classic','mixed',bonusRounds,'https://x').includes('🖼️'));
+}
+console.log('practice peek tests passed');
