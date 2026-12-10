@@ -4,6 +4,7 @@ import {Dices,Flame,Lock,Share2,Timer,Trophy} from 'lucide-react';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
 import {juice} from '@/lib/juice';
+import {playJuice} from '@/lib/juice-sound';
 import {ShareCardButton} from '@/components/share-card-button';
 import {practiceCardData} from '@/lib/share-card';
 import {survivalRules,survivalLives,survivalOver,survivalResolve,survivalRemainingMs,survivalTimeMs,survivalLevelUp,survivalTitles,survivalMaxLives,hearts} from '@/lib/survival';
@@ -69,7 +70,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   if(!movie||over)return;
   if(blitz&&blitzRemainingMs(startedAt.current,clock())<=0){finish(resultsRef.current);return;}
   if(stage>=clueCount-1){settle(0,0,'Revealed.');return;}
-  setWrong(w=>{const n=[...w];n[stage]='';return n;});setStage(stage+1);
+  setWrong(w=>{const n=[...w];n[stage]='';return n;});setStage(stage+1);playJuice('clue');
   setAnnounce(`Clue ${stage+2} of ${clueCount}, worth ${pointsForClue(stage+1)} points: ${movie.clues[stage+1]}`);
  }
  function finish(list:PracticeRound[]){
