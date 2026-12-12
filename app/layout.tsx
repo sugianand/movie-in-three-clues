@@ -14,6 +14,7 @@ import "./backdrop-boost.css";
 import "./leaderboard.css";
 import "./elimination.css";
 import "./peek.css";
+import "./how-to-play.css";
 
 export const metadata: Metadata = {
   title: "Three Clues · The movie guessing game",
