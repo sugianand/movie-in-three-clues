@@ -123,7 +123,9 @@ html[data-cinema-theme=premiere] main :is(.screen,.players,.practice-panel,.tick
 @media (max-width:700px){
  .fx-vine-corner{width:62vw;height:62vw}
  .fx-vine-c0,.fx-vine-c1{top:52px}
- .fx-vine-side,.fx-stairs{display:none}
+ .fx-stairs{display:none}
+ .fx-vine-side{width:44vw;height:44vw;top:40%}
+ .fx-vine path{stroke-opacity:.6}
  .fx-spores i:nth-child(n+11){display:none}
  .fx-sq-circle{width:120px;height:120px;left:-58px;top:20%}
  .fx-sq-tri{width:112px;height:112px;right:-46px}
