@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useActiveTheme} from '@/components/theme-fx';
 import {Palette} from 'lucide-react';
-import {applyTheme,parseTheme,themeKey,themes,type ThemeId} from '@/lib/themes';
+import {parseTheme,themeKey,themePickEvent,themes,type ThemeId,type ThemePickDetail} from '@/lib/themes';
 
 /** Header "Themes" menu. Shown only once the player is inside the game (rooms, Daily, Practice);
  *  the saved theme itself is applied on every screen by the boot script and ThemeFx. */
@@ -20,12 +20,12 @@ export function ThemePicker(){
  },[]);
  function choose(value:ThemeId){
   const changed=value!==parseTheme(document.documentElement.dataset.cinemaTheme);
-  setPicked(value);window.setTimeout(()=>setPicked(null),300);
+  setPicked(value);window.setTimeout(()=>setPicked(null),1700);
   try{localStorage.setItem(themeKey,value);setNotice('');}catch{setNotice('Theme applied for this visit. Your browser blocked saving.');}
   if(!changed)return;
-  // Close the menu and keep focus on its button.
+  // Close the menu and keep focus on its button, then let ThemeTransition play the intro and apply the theme.
   if(panel.current){panel.current.open=false;panel.current.querySelector('summary')?.focus();}
-  applyTheme(value);setNotice(`${themes.find(t=>t.id===value)?.name} theme on.`);
+  window.dispatchEvent(new CustomEvent<ThemePickDetail>(themePickEvent,{detail:{theme:value}}));
  }
  return <details ref={panel} className="theme-picker" onKeyDown={e=>{if(e.key==='Escape'&&panel.current){panel.current.open=false;panel.current.querySelector('summary')?.focus();}}}>
   <summary><Palette size={17} aria-hidden="true"/>Themes</summary>
