@@ -16,6 +16,7 @@ import "./elimination.css";
 import "./peek.css";
 import "./how-to-play.css";
 import "./themes-fx.css";
+import "./theme-modal.css";
 import {themeBootScript} from "@/lib/themes";
 
 export const metadata: Metadata = {

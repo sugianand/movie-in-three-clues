@@ -176,7 +176,7 @@
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto!important}
  button,.primary,.secondary,.tc-btn,a{transform:none!important}
- button:hover,button:active,.primary:hover,.tc-btn:hover,.tc-btn:active,.theme-option:hover{transform:none!important}
+ button:hover,button:active,.primary:hover,.tc-btn:hover,.tc-btn:active{transform:none!important}
  .round-countdown *,.celebrate *,[class*=confetti] *,[class*=celebrat] *{animation:none!important;transition:none!important}
  .spin{animation:none!important}
 }

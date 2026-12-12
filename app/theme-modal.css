@@ -1,0 +1,44 @@
+/* Themes pop-up: same glass sheet as How to play (how-to-play.css), with a 2x2 grid of theme cards. */
+.tm-overlay{position:fixed;inset:0;z-index:80;background:rgba(4,5,10,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:tm-fade .2s ease}
+.tm-sheet{position:fixed;z-index:81;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 32px));max-height:min(88vh,860px);overflow:auto;overscroll-behavior:contain;
+ padding:28px 28px 24px;border-radius:28px;color:#fff;font-family:var(--gz-body);
+ background:var(--gz-panel,rgba(10,11,20,.4));border:1px solid rgba(255,255,255,.14);
+ -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+ box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);animation:tm-pop .24s cubic-bezier(.2,.9,.3,1.2)}
+.tm-sheet:focus{outline:none}
+.tm-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tm-title{margin:0;font-family:var(--gz-display);font-weight:900;font-size:clamp(28px,4.4vw,40px);letter-spacing:-.035em;line-height:1}
+.tm-title span{background:var(--gz-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tm-close{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:background .15s ease}
+.tm-close:hover{background:rgba(255,255,255,.14)}
+.tm-lede{margin:10px 0 22px;font-size:17px;line-height:1.5;color:rgba(255,255,255,.88)}
+.tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tm-card{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;cursor:pointer;color:#fff;font:inherit;border-radius:20px;background:rgba(8,9,16,.62);border:2px solid rgba(255,255,255,.16);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.tm-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4)}
+.tm-card[aria-checked=true]{border-color:var(--gz-lime);box-shadow:0 0 0 1px var(--gz-lime),0 10px 30px color-mix(in srgb,var(--gz-lime) 22%,transparent)}
+.tm-preview{display:block;aspect-ratio:240/110;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.14)}
+.tm-art{display:block;width:100%;height:100%}
+.tm-info{display:grid;gap:5px;padding:14px 16px 16px}
+.tm-name{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--gz-display);font-weight:800;font-size:17px;letter-spacing:-.02em;color:#fff}
+.tm-badge{display:inline-flex;align-items:center;gap:4px;flex:none;padding:3px 9px 3px 7px;border-radius:999px;font-family:var(--gz-body);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#0a0b14;background:var(--gz-lime)}
+.tm-tag{font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.88)}
+.tm-notice{margin:12px 0 0;font-size:14px;color:#fff}
+.tm-notice:empty{display:none}
+.tm-card:focus-visible,.tm-close:focus-visible{outline:3px solid var(--gz-lime);outline-offset:3px}
+@keyframes tm-fade{from{opacity:0}}
+@keyframes tm-pop{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
+@media (max-width:640px){
+ .tm-sheet{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:90vh;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:tm-up .26s cubic-bezier(.2,.9,.3,1)}
+ .tm-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .tm-card{flex-direction:row;align-items:stretch}
+ .tm-preview{flex:0 0 42%;aspect-ratio:auto;border-bottom:0;border-right:1px solid rgba(255,255,255,.14)}
+ .tm-info{align-content:center;padding:12px 14px}
+ .tm-name{flex-wrap:wrap;font-size:16px}
+}
+@keyframes tm-up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.tm-overlay,.tm-sheet{animation:none}.tm-card{transition:none}.tm-card:hover{transform:none}}
+.tm-card-original .tm-preview{background:#0b0d16}
+.tm-card-premiere .tm-preview{background:#2a0f12}
+.tm-card-midnight .tm-preview{background:#12060b}
+.tm-card-arena .tm-preview{background:#06201f}
+.tm-preview{display:flex;align-items:center}

@@ -89,7 +89,7 @@
  .tc-header .tc-header-inner{gap:8px;padding:0 12px}
  .tc-header .tc-nav{gap:4px}
  .tc-header .tc-nav :is(.cinema-sound,.screen-awake) button{width:36px;min-height:36px}
- .tc-header .tc-nav .theme-picker summary,.tc-header .tc-nav .tc-nav-link{padding:0 10px;min-height:36px;font-size:13px}
+ .tc-header .tc-nav .theme-picker .theme-trigger,.tc-header .tc-nav .tc-nav-link{padding:0 10px;min-height:36px;font-size:13px}
  .tc-header .pg-badge{min-height:36px}
  .tc-header .pg-badge .pg-ring{width:36px!important;height:36px!important}
  .tc-header .pg-badge .pg-ring svg{width:36px;height:36px}

@@ -391,9 +391,9 @@ main :is(.series-goal,.series-champion){width:min(100%,620px)}
 
 /* ---- Accessibility pass: one consistent focus ring ---- */
 :root{--a11y-ring:var(--focus-ring,#91a8ff)}
-:is(button,a,input,textarea,select,summary,[role=tab],[role=combobox],[role=option],[role=switch],[role=radio],[tabindex]:not([tabindex="-1"]),.theme-option):focus-visible{outline:3px solid var(--a11y-ring);outline-offset:3px}
+:is(button,a,input,textarea,select,summary,[role=tab],[role=combobox],[role=option],[role=switch],[role=radio],[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid var(--a11y-ring);outline-offset:3px}
 main .ticket input:focus-visible,main .team-picker input:focus-visible,main .guess-row input:focus-visible,main .settings-fields .movie-select:focus-visible,main .settings-fields .movie-select[data-state=open]:focus-visible{outline:3px solid var(--a11y-ring);outline-offset:3px}
-.rules>summary:focus-visible,.tc-nav .theme-option:focus-visible,.daily-area button:focus-visible{outline-color:var(--a11y-ring)}
+.rules>summary:focus-visible,.daily-area button:focus-visible{outline-color:var(--a11y-ring)}
 .movie-select-menu [data-slot=select-item][data-highlighted]{outline:2px solid var(--a11y-ring);outline-offset:-2px}
 /* Keyboard users on text inputs inside the dark glass need a ring that is visible against the field border. */
 @media (forced-colors:active){:is(button,a,input,summary,[role=tab],[role=combobox]):focus-visible{outline:3px solid Highlight}}

@@ -127,10 +127,7 @@ main .round-spotlight span{color:var(--gz-lime)}
 
 /* ---------- Header / nav / How to play ---------- */
 .tc-logo-word{font-family:var(--gz-display);font-weight:800;font-size:15px;letter-spacing:-.02em;line-height:1}
-.tc-nav .theme-picker summary,.tc-nav-link,.tc-nav :is(.cinema-sound,.screen-awake) button{font-family:var(--gz-body);font-weight:700}
-.tc-nav .theme-gallery{border-radius:24px;background:var(--gz-panel)}
-.tc-nav .theme-gallery-heading>strong{font-family:var(--gz-display);font-weight:800;font-size:20px;letter-spacing:-.03em}
-.tc-nav .theme-option[aria-pressed=true]{border-color:var(--gz-c);box-shadow:0 0 0 1px var(--gz-c)}
+.tc-nav .theme-picker .theme-trigger,.tc-nav-link,.tc-nav :is(.cinema-sound,.screen-awake) button{font-family:var(--gz-body);font-weight:700}
 footer>.footer-note{font-family:var(--gz-display);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .rules>summary{border-radius:16px;font-weight:800;border:2px solid rgba(255,255,255,.22);box-shadow:0 4px 0 rgba(0,0,0,.45)}
 .rules>summary::before{color:var(--gz-lime)}
