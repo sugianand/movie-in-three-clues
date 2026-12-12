@@ -1,19 +1,32 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {useActiveTheme} from '@/components/theme-fx';
 import {Palette} from 'lucide-react';
-import {parseTheme,themeKey,themes,type ThemeId} from '@/lib/themes';
+import {applyTheme,parseTheme,themeKey,themes,type ThemeId} from '@/lib/themes';
+
+/** Header "Themes" menu. Shown only once the player is inside the game (rooms, Daily, Practice);
+ *  the saved theme itself is applied on every screen by the boot script and ThemeFx. */
 export function ThemePicker(){
- const [theme,setTheme]=useState<ThemeId>('original');
+ const active=useActiveTheme()??'original';
+ // The pick shows as selected at once; the page itself switches midway through the transition.
+ const [picked,setPicked]=useState<ThemeId|null>(null);
+ const theme=picked??active;
  const [notice,setNotice]=useState('');
  const panel=useRef<HTMLDetailsElement>(null);
  useEffect(()=>{
-  try{const saved=parseTheme(localStorage.getItem(themeKey));setTheme(saved);document.documentElement.dataset.cinemaTheme=saved;}catch{}
-  function sync(event:StorageEvent){if(event.key!==themeKey&&event.key!==null)return;const next=parseTheme(event.newValue);setTheme(next);document.documentElement.dataset.cinemaTheme=next;}
   function dismiss(event:PointerEvent){if(event.target instanceof Node&&!panel.current?.contains(event.target)&&panel.current)panel.current.open=false;}
-  window.addEventListener('storage',sync);document.addEventListener('pointerdown',dismiss);
-  return()=>{window.removeEventListener('storage',sync);document.removeEventListener('pointerdown',dismiss);};
+  document.addEventListener('pointerdown',dismiss);
+  return()=>document.removeEventListener('pointerdown',dismiss);
  },[]);
- function choose(value:ThemeId){setTheme(value);document.documentElement.dataset.cinemaTheme=value;try{localStorage.setItem(themeKey,value);setNotice('Theme saved for this browser.');}catch{setNotice('Theme applied for this visit. Your browser blocked saving.');}}
+ function choose(value:ThemeId){
+  const changed=value!==parseTheme(document.documentElement.dataset.cinemaTheme);
+  setPicked(value);window.setTimeout(()=>setPicked(null),300);
+  try{localStorage.setItem(themeKey,value);setNotice('');}catch{setNotice('Theme applied for this visit. Your browser blocked saving.');}
+  if(!changed)return;
+  // Close the menu and keep focus on its button.
+  if(panel.current){panel.current.open=false;panel.current.querySelector('summary')?.focus();}
+  applyTheme(value);setNotice(`${themes.find(t=>t.id===value)?.name} theme on.`);
+ }
  return <details ref={panel} className="theme-picker" onKeyDown={e=>{if(e.key==='Escape'&&panel.current){panel.current.open=false;panel.current.querySelector('summary')?.focus();}}}>
   <summary><Palette size={17} aria-hidden="true"/>Themes</summary>
   <div className="theme-popover theme-gallery">

@@ -1,0 +1,149 @@
+/* Theme decorations and the theme menu. Loaded last (see app/layout.tsx).
+   Generated from a template with inline SVG data URIs; no external assets.
+   Rules of the road for every decoration:
+   - aria-hidden and pointer-events:none; the back layer (.theme-fx) sits behind all content, so it
+     never covers text or controls and never lowers text contrast;
+   - only transform/opacity are animated; everything is still under prefers-reduced-motion;
+   - fixed, overflow:hidden containers, so nothing can cause horizontal scroll. */
+
+/* ---------- 1. Themes menu: a solid glass panel with AA contrast ---------- */
+.tc-header .tc-nav .theme-picker .theme-gallery{background:rgba(10,11,18,.975);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:0 28px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);color:#fff;text-shadow:none}
+.tc-header .tc-nav .theme-gallery :is(strong,small,span,p){text-shadow:none}
+.tc-header .tc-nav .theme-gallery-heading>span{color:#cfd5e0}
+.tc-header .tc-nav .theme-gallery-heading>strong{color:#fff}
+.tc-header .tc-nav .theme-option{background:#161925;border:1px solid rgba(255,255,255,.16)}
+.tc-header .tc-nav .theme-option:hover{background:#1e2231;border-color:rgba(255,255,255,.32)}
+.tc-header .tc-nav .theme-option[aria-pressed=true]{background:#1b1f2d;border-color:var(--gz-c);box-shadow:0 0 0 1px var(--gz-c),0 8px 24px rgba(0,0,0,.4)}
+.tc-header .tc-nav .theme-option-copy strong{color:#fff}
+.tc-header .tc-nav .theme-option-copy small{color:#d9dee7}
+.tc-header .tc-nav .theme-option-number{color:#b9c1ce}
+.tc-header .tc-nav .theme-option-check{color:#fff;font-weight:800}
+.tc-header .tc-nav .theme-gallery .theme-gallery-note,.tc-header .tc-nav .theme-notice{color:#c9d0db}
+.tc-header .tc-nav .theme-option-arena .theme-art{color:#ff8cc0;background:repeating-linear-gradient(135deg,#65dfc914 0 1px,transparent 1px 22px),linear-gradient(110deg,#0f3d37,#2b0d24)}
+.tc-header .tc-nav .theme-option-midnight .theme-art{color:#ff8a9a}
+
+/* ---------- Shared layer setup ---------- */
+.theme-fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.theme-fx *{pointer-events:none}
+.theme-fx-top{position:fixed;top:0;left:0;right:0;height:16px;z-index:61;overflow:hidden;pointer-events:none;contain:strict}
+
+/* ---------- 2. Stranger Things ---------- */
+.fx-vine{position:absolute;display:block;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,30,60,.35)) drop-shadow(0 8px 14px rgba(0,0,0,.65));will-change:transform}
+.fx-vine-corner{width:clamp(220px,32vw,460px);height:clamp(220px,32vw,460px)}
+.fx-vine-c0{top:0;left:0;transform-origin:0 0}
+.fx-vine-c1{top:0;right:0;transform-origin:100% 0}
+.fx-vine-c2{bottom:0;left:0;transform-origin:0 100%}
+.fx-vine-c3{bottom:0;right:0;transform-origin:100% 100%}
+.fx-vine-side{width:clamp(140px,17vw,250px);height:clamp(140px,17vw,250px);top:calc(50% - clamp(70px,8.5vw,125px))}
+.fx-vine-s0{left:0;transform-origin:0 50%}
+.fx-vine-s1{right:0;transform-origin:100% 50%}
+.fx-vine{animation:fx-vine-grow 2.8s cubic-bezier(.2,.7,.2,1) both,fx-vine-sway 11s ease-in-out 2.8s infinite alternate}
+.fx-vine-c1{animation-delay:.25s,3.05s;animation-duration:2.8s,13s}
+.fx-vine-c2{animation-delay:.45s,3.25s;animation-duration:2.8s,12s}
+.fx-vine-c3{animation-delay:.15s,2.95s;animation-duration:2.8s,14s}
+.fx-vine-s0,.fx-vine-s1{animation-delay:.8s,3.6s}
+@keyframes fx-vine-grow{from{opacity:0;transform:scale(.3) rotate(-4deg)}60%{opacity:1}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes fx-vine-sway{from{transform:scale(1) rotate(0)}to{transform:scale(1.04) rotate(1.6deg)}}
+.fx-vine-c1,.fx-vine-c2{--sway:-1}
+.fx-spores i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,#ffe2d6 0,#ff6a5a 35%,rgba(255,60,60,0) 70%);opacity:.45;animation:fx-spore linear infinite;will-change:transform,opacity}
+.fx-spores i:nth-child(3n){background:radial-gradient(circle,#f1ecea 0,#a59c9a 40%,rgba(160,150,150,0) 70%)}
+@keyframes fx-spore{0%{opacity:0;transform:translate3d(0,0,0)}12%{opacity:.85}80%{opacity:.55}100%{opacity:0;transform:translate3d(var(--drift,20px),-62vh,0)}}
+.fx-flash{position:absolute;inset:0;background:radial-gradient(70% 55% at 72% 0%,rgba(255,36,70,.5),rgba(255,36,70,0) 70%),radial-gradient(50% 40% at 10% 100%,rgba(255,36,70,.25),rgba(255,36,70,0) 70%);opacity:0;animation:fx-flash 20s linear 4s infinite}
+@keyframes fx-flash{0%,95%{opacity:0}95.6%{opacity:.9}96.2%{opacity:.15}96.8%{opacity:.7}98.5%,100%{opacity:0}}
+
+/* Christmas lights along the top edge (above the sticky header, clear of its buttons). */
+.theme-fx-top-midnight{height:18px}
+.fx-lights{display:flex;width:max-content;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16' viewBox='0 0 64 16'%3E%3Cpath d='M0 1.5Q32 12 64 1.5' fill='none' stroke='%231b1512' stroke-width='1.6'/%3E%3Cpath d='M0 1Q32 11.4 64 1' fill='none' stroke='%235a4a3c' stroke-width='.5'/%3E%3C/svg%3E") repeat-x 0 0/64px 16px}
+.fx-lights span{position:relative;flex:none;width:64px;height:18px}
+.fx-lights i{--c:#ff3b3b;position:absolute;left:28px;top:6px;width:8px;height:11px;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;background:radial-gradient(circle at 40% 35%,#fff 0,var(--c) 45%);box-shadow:0 0 6px 1px var(--c),0 0 16px 2px color-mix(in srgb,var(--c) 60%,transparent);animation:fx-bulb 9s steps(1,end) infinite;will-change:opacity}
+.fx-lights i::before{content:'';position:absolute;left:1.5px;top:-3px;width:5px;height:4px;border-radius:1px;background:#2b2620}
+.fx-lights span:nth-child(5n+2) i{--c:#ffcf3a;animation-duration:7s;animation-delay:-2s}
+.fx-lights span:nth-child(5n+3) i{--c:#3dff7a;animation-duration:11s;animation-delay:-5s}
+.fx-lights span:nth-child(5n+4) i{--c:#3db4ff;animation-duration:8s;animation-delay:-1s}
+.fx-lights span:nth-child(5n) i{--c:#ff6ad5;animation-duration:13s;animation-delay:-7s}
+.fx-lights span:nth-child(7n+3) i{animation-name:fx-bulb-fail}
+@keyframes fx-bulb{0%,61%,64%,100%{opacity:1}62%{opacity:.25}63%{opacity:.9}}
+@keyframes fx-bulb-fail{0%,20%,100%{opacity:1}21%,23%,27%{opacity:.15}22%,24%{opacity:.8}28%,48%{opacity:.25}}
+
+/* Vines wrapping the "THREE CLUES" wordmark (the logo itself is untouched). */
+html[data-cinema-theme=midnight] .tc-logo-word{position:relative}
+html[data-cinema-theme=midnight] .tc-logo-word::after{content:'';position:absolute;inset:-10px -16px -9px -8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 64' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M4 58C4 40 14 12 33 7S60 6 73 11 101 2 119 8C130 12 136 22 131 32 127 40 117 37 120 30' stroke='%234a0a16' stroke-width='3'/%3E%3Cpath d='M6 62C20 55 38 63 55 57S86 52 99 58C110 63 122 60 128 50 132 43 126 40 123 45' stroke='%234a0a16' stroke-width='2.6'/%3E%3Cpath d='M33 7C30 1 24 2 25 6M73 11C76 4 83 5 81 9M99 58C101 63 95 64 95 61M55 57C53 62 47 61 49 58' stroke='%234a0a16' stroke-width='1.6'/%3E%3Cpath d='M4 58C4 40 14 12 33 7S60 6 73 11 101 2 119 8C130 12 136 22 131 32 127 40 117 37 120 30M6 62C20 55 38 63 55 57S86 52 99 58C110 63 122 60 128 50 132 43 126 40 123 45' stroke='%23ff3a55' stroke-opacity='.85' stroke-width='.8'/%3E%3C/g%3E%3Cg fill='%23ff3355' fill-opacity='.7'%3E%3Ccircle cx='119' cy='8' r='1.6'/%3E%3Ccircle cx='55' cy='57' r='1.4'/%3E%3Ccircle cx='16' cy='24' r='1.3'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,40,70,.45))}
+
+/* ---------- 3. Squid Game ---------- */
+.fx-sq{position:absolute;display:block;color:#ff2d87;overflow:visible;filter:drop-shadow(0 0 4px #ff2d87) drop-shadow(0 0 16px rgba(255,45,135,.65));opacity:.8;animation:fx-neon 7s steps(1,end) infinite;will-change:opacity}
+.fx-sq-circle{width:clamp(150px,21vw,290px);height:clamp(150px,21vw,290px);left:calc(clamp(150px,21vw,290px) * -.42);top:16%}
+.fx-sq-tri{width:clamp(140px,19vw,260px);height:clamp(140px,19vw,260px);right:calc(clamp(140px,19vw,260px) * -.36);top:42%;transform:rotate(-10deg);animation-delay:-2.5s;animation-duration:9s}
+.fx-sq-square{width:clamp(110px,14vw,200px);height:clamp(110px,14vw,200px);left:clamp(-60px,-3vw,-20px);bottom:clamp(-70px,-4vw,-30px);transform:rotate(14deg);animation-delay:-5s;animation-duration:8s}
+@keyframes fx-neon{0%,70%,74%,100%{opacity:.82}71%{opacity:.35}72%{opacity:.75}73%{opacity:.4}}
+.fx-sq-rail{position:absolute;top:0;bottom:0;width:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='120' viewBox='0 0 28 120'%3E%3Cg fill='none' stroke='%23ff2d87' stroke-width='2.2' stroke-linejoin='round'%3E%3Ccircle cx='14' cy='18' r='8'/%3E%3Cpath d='M14 51 23 66H5Z'/%3E%3Crect x='6' y='88' width='16' height='16'/%3E%3C/g%3E%3C/svg%3E") repeat-y 0 0/28px 120px;opacity:.38}
+.fx-sq-rail-l{left:max(8px,calc((100vw - 1280px) / 2 - 44px))}
+.fx-sq-rail-r{right:max(8px,calc((100vw - 1280px) / 2 - 44px));background-position:0 60px}
+.fx-dalgona{position:absolute;right:clamp(-110px,-6vw,-40px);bottom:clamp(-110px,-6vw,-40px);width:clamp(180px,24vw,340px);height:clamp(180px,24vw,340px);opacity:.85;transform:rotate(-12deg);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.fx-stairs{position:absolute;right:2vw;top:84px;width:clamp(150px,15vw,230px);opacity:.3;filter:drop-shadow(0 0 20px rgba(255,111,174,.35))}
+.fx-tag{position:absolute;left:clamp(14px,3vw,44px);bottom:clamp(120px,24vh,230px);width:86px;padding:9px 8px 8px;border-radius:6px;background:#0f7a5c;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.12);transform:rotate(-8deg)}
+.fx-tag::before{content:'';position:absolute;left:8px;right:8px;top:-6px;height:6px;background:repeating-linear-gradient(90deg,#e8f5ef 0 6px,#0f7a5c 6px 9px);border-radius:2px 2px 0 0;opacity:.85}
+.fx-tag span{display:block;padding:6px 0 4px;border-radius:3px;background:#f4f1ea;color:#0b0b0b;font:900 28px/1 var(--gz-display,'Arial Black'),system-ui,sans-serif;letter-spacing:.02em;text-align:center}
+/* Red light, green light: a thin glow along the top edge that switches every few seconds. */
+.theme-fx-top-arena{height:6px}
+.fx-light-bar i{position:absolute;inset:0 0 auto;height:3px;will-change:opacity}
+.fx-light-green{background:linear-gradient(90deg,transparent,#3dffa8 20%,#3dffa8 80%,transparent);box-shadow:0 0 12px 2px #3dffa8;animation:fx-light 12s ease-in-out infinite}
+.fx-light-red{background:linear-gradient(90deg,transparent,#ff2d55 20%,#ff2d55 80%,transparent);box-shadow:0 0 12px 2px #ff2d55;animation:fx-light 12s ease-in-out -6s infinite}
+@keyframes fx-light{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+/* Pink and green accents on the glass panels. */
+html[data-cinema-theme=arena] main :is(.screen,.players,.practice-panel,.ticket,.daily-screen){border-color:rgba(255,45,135,.38)}
+
+/* ---------- 4. Classic Cinema ---------- */
+.fx-film{position:absolute;top:0;bottom:0;width:clamp(20px,2.8vw,38px);overflow:hidden;box-shadow:0 0 26px rgba(0,0,0,.7)}
+.fx-film-l{left:0}
+.fx-film-r{right:0}
+.fx-film>div{position:absolute;left:0;right:0;top:-40px;bottom:-40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230d0a08'/%3E%3Crect x='12' y='11' width='16' height='13' rx='3' fill='%23f3dfb8' fill-opacity='.62'/%3E%3Cpath d='M3 0V40M37 0V40' stroke='%233b2a18' stroke-width='1'/%3E%3Cpath d='M3 36H37' stroke='%232a1d12' stroke-width='1'/%3E%3C/svg%3E") repeat-y 0 0/100% 40px;animation:fx-film-roll 2.4s linear infinite;will-change:transform}
+.fx-film-r>div{animation-direction:reverse}
+@keyframes fx-film-roll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,40px,0)}}
+.fx-curtain{position:absolute;top:0;width:clamp(64px,10vw,170px);height:clamp(170px,46vh,440px);background:repeating-linear-gradient(90deg,#3d050c 0,#7c1020 7px,#b51f33 12px,#7c1020 17px,#3d050c 24px);box-shadow:inset 0 -24px 40px rgba(0,0,0,.55),0 12px 30px rgba(0,0,0,.5)}
+.fx-curtain-l{left:0;border-bottom-right-radius:100% 100%;border-right:3px solid #d9a441;border-bottom:3px solid #d9a441;transform-origin:0 0;animation:fx-curtain 9s ease-in-out infinite alternate}
+.fx-curtain-r{right:0;border-bottom-left-radius:100% 100%;border-left:3px solid #d9a441;border-bottom:3px solid #d9a441;transform-origin:100% 0;animation:fx-curtain 10s ease-in-out -3s infinite alternate}
+@keyframes fx-curtain{from{transform:scaleX(1)}to{transform:scaleX(1.06)}}
+.fx-grain{position:absolute;inset:-60px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px;opacity:.1;animation:fx-grain 1s steps(5,end) infinite;will-change:transform}
+@keyframes fx-grain{0%{transform:translate3d(0,0,0)}20%{transform:translate3d(-23px,14px,0)}40%{transform:translate3d(17px,-31px,0)}60%{transform:translate3d(-9px,27px,0)}80%{transform:translate3d(29px,9px,0)}100%{transform:translate3d(0,0,0)}}
+.fx-leak{position:absolute;border-radius:50%;filter:blur(50px);will-change:opacity;animation:fx-leak 9s ease-in-out infinite alternate}
+.fx-leak-a{left:-12vw;top:-14vh;width:46vw;height:46vw;background:radial-gradient(circle,rgba(255,150,60,.3),rgba(255,90,40,0) 65%)}
+.fx-leak-b{right:-14vw;bottom:-18vh;width:44vw;height:44vw;background:radial-gradient(circle,rgba(220,40,50,.26),rgba(220,40,50,0) 65%);animation-delay:-4s}
+@keyframes fx-leak{from{opacity:.35}to{opacity:.85}}
+/* Marquee bulbs chasing along the top edge. */
+.theme-fx-top-premiere{height:14px}
+.fx-marquee{display:flex;gap:12px;width:max-content;height:14px;align-items:center;padding-left:6px;background:linear-gradient(180deg,rgba(40,24,8,.85),rgba(40,24,8,0));border-bottom:1px solid rgba(217,164,65,.0)}
+.fx-marquee i{flex:none;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffbe8,#ffcf6a 55%,#c98a1f);box-shadow:0 0 6px 1px rgba(255,205,100,.9),0 0 14px rgba(255,190,80,.5);animation:fx-chase 1.2s steps(1,end) infinite;will-change:opacity}
+.fx-marquee i:nth-child(3n+2){animation-delay:-.4s}
+.fx-marquee i:nth-child(3n){animation-delay:-.8s}
+@keyframes fx-chase{0%{opacity:1}33.3%,100%{opacity:.3}}
+html[data-cinema-theme=premiere] main :is(.screen,.players,.practice-panel,.ticket,.daily-screen){border-color:rgba(217,164,65,.42)}
+
+/* ---------- Phones: fewer, smaller decorations ---------- */
+@media (max-width:1100px){.fx-sq-rail{display:none}}
+@media (max-width:700px){
+ .fx-vine-corner{width:62vw;height:62vw}
+ .fx-vine-c0,.fx-vine-c1{top:52px}
+ .fx-vine-side,.fx-stairs{display:none}
+ .fx-spores i:nth-child(n+11){display:none}
+ .fx-sq-circle{width:120px;height:120px;left:-58px;top:20%}
+ .fx-sq-tri{width:112px;height:112px;right:-46px}
+ .fx-sq-square{width:90px;height:90px}
+ .fx-dalgona{width:150px;height:150px;right:-52px;bottom:-52px}
+ .fx-tag{width:62px;padding:6px 5px 5px;left:auto;right:10px;bottom:118px}
+ .fx-tag span{font-size:20px}
+ .fx-film{width:14px}
+ .fx-curtain{width:44px;height:150px}
+ .fx-lights span{width:48px}
+ .fx-lights i{left:20px;top:5px;width:6px;height:9px}
+ .fx-lights{background-size:48px 12px}
+ .theme-fx-top-midnight,.fx-lights,.fx-lights span{height:15px}
+ .fx-marquee{gap:9px}
+ .fx-marquee i{width:6px;height:6px}
+ html[data-cinema-theme=midnight] .tc-logo-word::after{inset:-8px -12px -7px -6px}
+}
+
+@media (prefers-reduced-motion:reduce){
+ .theme-fx *,.theme-fx-top *,html[data-cinema-theme] .tc-logo-word::after{animation:none!important}
+ .fx-spores i{opacity:.45}
+ .fx-flash{display:none}
+}

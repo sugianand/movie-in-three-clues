@@ -15,6 +15,8 @@ import "./leaderboard.css";
 import "./elimination.css";
 import "./peek.css";
 import "./how-to-play.css";
+import "./themes-fx.css";
+import {themeBootScript} from "@/lib/themes";
 
 export const metadata: Metadata = {
   title: "Three Clues · The movie guessing game",
@@ -41,8 +43,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{__html: themeBootScript}} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Unbounded:wght@600..900&family=Outfit:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Inter:wght@400..900&display=swap" />
