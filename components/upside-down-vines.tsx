@@ -1,9 +1,13 @@
 'use client';
-import {useId,useMemo,type CSSProperties} from 'react';
+import {useEffect,useId,useMemo,useState,useSyncExternalStore,type CSSProperties} from 'react';
+import {createPortal} from 'react-dom';
 
 /*
  * Stranger Things ("midnight") vines: living Upside Down tendrils.
  * - EdgeGlimpses: a few small tendrils peeking in from the page edges (inside the fixed .theme-fx back layer).
+ * - VineGrapples: thin tendrils that creep out and grip the wordmark, the screen's main heading and the
+ *   corners of the main glass panel. Each is an absolutely positioned, aria-hidden, pointer-events:none
+ *   overlay appended to its host element, so it scrolls with it and never shifts layout.
  * A tendril is a filled, tapering outline revealed by a mask whose stroke draws on (stroke-dashoffset),
  * so it visibly grows, retracts a little and regrows; its group writhes and twitches with transforms.
  * Under prefers-reduced-motion every animation is off and the vines simply sit there fully grown.
@@ -124,3 +128,115 @@ export function EdgeGlimpses(){
  ],[]);
  return <>{spots.map(s=><svg key={s.cls} className={`ud-edge ${s.cls}`} viewBox="0 0 200 200" aria-hidden="true" focusable="false"><Tendrils specs={s.specs}/></svg>)}</>;
 }
+
+/* ---------- Grapples (attached to text and panels) ---------- */
+type Kind='word'|'heading'|'panel';
+type Box={l:number;t:number;r:number;b:number};
+type Layout={W:number;H:number;lines:Box[]};
+const headingSel='main h1, main h2.practice-question, main .room-entry h2, main .daily-question';
+const panelSel='main .practice-panel, main .daily-screen, main .room-entry .ticket, main .gz-card';
+const smallQuery='(max-width:640px)';
+
+function visible(el:Element|null):el is HTMLElement{
+ if(!(el instanceof HTMLElement)||!el.isConnected)return false;
+ const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&!el.classList.contains('sr-only')&&getComputedStyle(el).visibility!=='hidden';
+}
+function findHosts():{el:HTMLElement;kind:Kind}[]{
+ const out:{el:HTMLElement;kind:Kind}[]=[];
+ const word=document.querySelector('.tc-logo-word');if(visible(word))out.push({el:word,kind:'word'});
+ const heading=[...document.querySelectorAll(headingSel)].find(visible);if(heading)out.push({el:heading as HTMLElement,kind:'heading'});
+ const panel=[...document.querySelectorAll(panelSel)].find(visible);if(panel)out.push({el:panel as HTMLElement,kind:'panel'});
+ return out;
+}
+/** Line boxes of the host's own text (not our overlay), relative to the host's padding box. */
+function measure(host:HTMLElement,slot:HTMLElement):Layout{
+ const hr=host.getBoundingClientRect(),W=host.offsetWidth,H=host.offsetHeight,lines:Box[]=[];
+ const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT),range=document.createRange();
+ for(let n=walker.nextNode();n;n=walker.nextNode()){
+  if(slot.contains(n)||!n.textContent?.trim())continue;
+  range.selectNodeContents(n);
+  for(const r of range.getClientRects()){
+   if(r.width<1)continue;
+   const box={l:r.left-hr.left,t:r.top-hr.top,r:r.right-hr.left,b:r.bottom-hr.top},cy=(box.t+box.b)/2;
+   const line=lines.find(x=>Math.abs((x.t+x.b)/2-cy)<(x.b-x.t)/2);
+   if(line){line.l=Math.min(line.l,box.l);line.r=Math.max(line.r,box.r);line.t=Math.min(line.t,box.t);line.b=Math.max(line.b,box.b);}else lines.push(box);
+  }
+ }
+ lines.sort((a,b)=>a.t-b.t);
+ return {W,H,lines:lines.map(l=>({l:Math.round(l.l),t:Math.round(l.t),r:Math.round(l.r),b:Math.round(l.b)}))};
+}
+
+function wordSpecs({W,H}:Layout):TendrilSpec[]{
+ // Up the left side, over the top of "THREE", down the right and curl; a second one under "CLUES".
+ const a=curl(spline([[-7,H+6],[-6,H*.55],[-2,-3],[W*.35,-6],[W*.75,-2],[W+5,H*.25],[W+6,H*.6]],6),1,7,1);
+ const b=curl(spline([[W*.15,H+8],[W*.45,H+2],[W*.8,H+5],[W+3,H+1]],6),-1,6,.9);
+ return [{line:a,w:3,delay:.4,seed:3,sway:2,thorns:true},{line:b,w:2.3,delay:1.2,seed:5,sway:2.5}];
+}
+function headingSpecs({lines}:Layout,small:boolean):TendrilSpec[]{
+ if(!lines.length)return [];
+ const first=lines[0],last=lines[lines.length-1],lh=first.b-first.t,w=Math.min(7.5,Math.max(2.8,lh*.085));
+ const cap=first.t+lh*.14;
+ const out:TendrilSpec[]=[];
+ // Creeps up from the left, hooks over the top-left of the first letter and curls into it.
+ out.push({line:curl(spline([[first.l-lh*.7,first.b-lh*.05],[first.l-lh*.2,first.t+lh*.62],[first.l-lh*.1,cap+lh*.12],[first.l+lh*.1,cap-lh*.1],[first.l+lh*.34,cap-lh*.08]],7),1,lh*.18,1.1),w,delay:.3,seed:11,sway:3});
+ // From the right of the last line: reaches left, hooks over the top of the last letter and curls down into it.
+ const rx=last.r,ry=last.t+lh*.62;
+ out.push({line:curl(spline([[rx+lh*.95,ry+lh*.1],[rx+lh*.42,ry],[rx+lh*.12,last.t+lh*.3],[rx-lh*.04,last.t+lh*.12],[rx-lh*.26,last.t+lh*.14]],7),-1,lh*.17,1.1),w:w*.9,delay:.9,seed:23,sway:3.5});
+ // A thinner creeper from the same root that slides under the last line, hugging the letters' feet (desktop only).
+ if(!small&&last.r-last.l>lh*2){
+  const y=last.b-lh*.09,span=Math.min(last.r-last.l,lh*4.2),pts:Pt[]=[[rx+lh*.95,ry+lh*.12],[rx+lh*.35,y-lh*.02]];
+  for(let k=1;k<=5;k++)pts.push([rx-span*k/5,y+(k%2?lh*.05:-lh*.02)]);
+  out.push({line:curl(spline(pts,6),1,lh*.13,1.2),w:w*.6,delay:1.7,seed:37,sway:1.2});
+ }
+ return out;
+}
+function panelSpecs({W}:Layout,small:boolean):TendrilSpec[]{
+ const s=small?.62:1,out:TendrilSpec[]=[];
+ // Hooks around the rounded top-left corner, then over the top edge and down into the glass.
+ out.push({line:curl(spline([[-22*s,100*s],[-10*s,52*s],[-1*s,16*s],[16*s,-2*s],[44*s,-7*s],[66*s,-1*s],[76*s,11*s]],7),1,10*s,1),w:6*s,delay:.6,seed:41,sway:2.5});
+ out.push({line:curl(spline([[-16*s,74*s],[-4*s,40*s],[9*s,30*s]],7),-1,9*s,1),w:3.4*s,delay:1.4,seed:43,sway:3,thorns:false});
+ if(!small){
+  // Top-right: reaches over the top edge from above and grips round the corner, curling onto the side.
+  out.push({line:curl(spline([[W-150,-34],[W-96,-16],[W-46,-9],[W-12,-1],[W+5,22],[W+4,54]],7),1,11,1),w:5.5,delay:1.1,seed:47,sway:2.5});
+ }
+ return out;
+}
+
+function subscribeSmall(cb:()=>void){const m=window.matchMedia(smallQuery);m.addEventListener('change',cb);return()=>m.removeEventListener('change',cb);}
+function useSmall(){return useSyncExternalStore(subscribeSmall,()=>window.matchMedia(smallQuery).matches,()=>false);}
+
+function Grapple({host,kind,small}:{host:HTMLElement;kind:Kind;small:boolean}){
+ const [slot]=useState(()=>{const s=document.createElement('span');s.className=`ud-grip ud-grip-${kind}`;s.setAttribute('aria-hidden','true');return s;});
+ const [layout,setLayout]=useState<Layout|null>(null);
+ useEffect(()=>{
+  const statik=getComputedStyle(host).position==='static';
+  host.classList.add('ud-grip-host');if(statik)host.classList.add('ud-grip-static');
+  host.appendChild(slot);
+  let key='';
+  const update=()=>{const next=measure(host,slot),k=JSON.stringify(next);if(k!==key){key=k;setLayout(next);}};
+  const ro=new ResizeObserver(update);ro.observe(host);
+  document.fonts?.ready.then(()=>{if(slot.isConnected)update();});
+  return()=>{ro.disconnect();slot.remove();host.classList.remove('ud-grip-host','ud-grip-static');};
+ },[host,slot]);
+ const specs=useMemo(()=>!layout?[]:kind==='word'?wordSpecs(layout):kind==='heading'?headingSpecs(layout,small):panelSpecs(layout,small),[layout,kind,small]);
+ if(!layout||!specs.length)return null;
+ const {W,H}=layout;
+ // The svg box matches the host exactly; tendrils spill out as overflow:visible ink, which never adds scrollable overflow.
+ return createPortal(<svg className="ud-grip-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" focusable="false"><Tendrils specs={specs}/></svg>,slot);
+}
+
+export function VineGrapples(){
+ const small=useSmall();
+ const [hosts,setHosts]=useState<{el:HTMLElement;kind:Kind}[]>([]);
+ useEffect(()=>{
+  let raf=0;
+  const scan=()=>{raf=0;const next=findHosts();setHosts(prev=>prev.length===next.length&&prev.every((h,i)=>h.el===next[i].el)?prev:next);};
+  const queue=()=>{if(!raf)raf=requestAnimationFrame(scan);};
+  const mo=new MutationObserver(queue);mo.observe(document.body,{childList:true,subtree:true});
+  queue();
+  return()=>{mo.disconnect();cancelAnimationFrame(raf);};
+ },[]);
+ return <>{hosts.map(h=><Grapple key={`${h.kind}-${small}`+hostKey(h.el)} host={h.el} kind={h.kind} small={small}/>)}</>;
+}
+const keys=new WeakMap<HTMLElement,number>();let nextKey=1;
+function hostKey(el:HTMLElement){let k=keys.get(el);if(!k){k=nextKey++;keys.set(el,k);}return k;}

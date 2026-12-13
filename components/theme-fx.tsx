@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useMemo,useSyncExternalStore,type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
-import {EdgeGlimpses} from '@/components/upside-down-vines';
+import {EdgeGlimpses,VineGrapples} from '@/components/upside-down-vines';
 import {applyTheme,parseTheme,readSavedTheme,themeKey,type ThemeId} from '@/lib/themes';
 
 /*
@@ -10,7 +10,8 @@ import {applyTheme,parseTheme,readSavedTheme,themeKey,type ThemeId} from '@/lib/
  *   page edges above the posters but always below text, panels and controls.
  * - The top layer is portalled to <body> and only draws a thin strip along the very top edge
  *   (string lights / marquee bulbs / red-green light), above the sticky header but clear of its buttons.
- * - Stranger Things vines (small living glimpses at the page edges) live in components/upside-down-vines.tsx.
+ * - Stranger Things vines (edge glimpses and tendrils gripping the logo, heading and main panel) live in
+ *   components/upside-down-vines.tsx; the grips are appended to their host elements.
  * Original renders nothing.
  */
 
@@ -67,6 +68,7 @@ function StrangerBack(){
  return <>
   <div className="fx-flash"/>
   <EdgeGlimpses/>
+  <VineGrapples/>
   <div className="fx-spores">{spores.map((s,i)=><i key={i} style={{left:`${s.x}%`,top:`${s.y}%`,width:s.s,height:s.s,animationDuration:`${s.d}s`,animationDelay:`${s.delay}s`,'--drift':`${s.drift}px`} as CSSProperties}/>)}</div>
  </>;
 }
