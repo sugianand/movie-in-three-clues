@@ -1,0 +1,22 @@
+# Roadmap
+
+Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
+
+## Shipped
+
+- [x] Rewind: poster timeline mode with a Daily Reel, Endless, challenge links and a score card (2026-12-15)
+
+## Next ideas
+
+- [ ] Rewind pass-and-play: two players on one phone, taking turns on the same timeline
+- [ ] Practice challenge links: the same seeded deck and a score to beat, like Rewind's
+- [ ] Emoji clues: hand-written emoji strings as an optional clue type (original content, reviewed for fairness)
+- [ ] Round replay on the Practice results screen: step through each title's clues and your guesses
+- [ ] Landing demo card that rotates through several example rounds instead of one
+- [ ] Themed share cards: match the card colours to the player's chosen theme
+- [ ] Share cards still draw the old "?" logo; switch them to the 3C monogram
+
+## Needs the owner
+
+- [ ] Global leaderboards: apply `drizzle/0001_leaderboards.sql` and redeploy the Worker (the UI stays hidden until then)
+- [ ] A Rewind leaderboard would need a new server board, so it waits for that redeploy

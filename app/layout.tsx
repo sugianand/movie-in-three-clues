@@ -14,6 +14,7 @@ import "./backdrop-boost.css";
 import "./leaderboard.css";
 import "./elimination.css";
 import "./peek.css";
+import "./rewind.css";
 import "./how-to-play.css";
 import "./themes-fx.css";
 import "./theme-modal.css";

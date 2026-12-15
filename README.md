@@ -37,6 +37,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### Rewind (poster timeline)
+- A second way to play: you are dealt a movie poster and drop it on a growing timeline, oldest to newest. Drag it, tap a gap, or use the arrow keys and Enter.
+- Daily Reel: 10 posters, the same for everyone, one try per UTC day with a day streak. A refresh resumes where you left off.
+- Endless: three hearts and a choice of pool. Reels open with years far apart and tighten as the timeline fills.
+- Challenge links (`?rewind=pool.seed.score`) deal a friend the same posters in the same order with your score to beat. Score cards and share text never name a title.
+- 100 points a poster, plus 20 for each one in a row up to 200. Runs entirely in the browser from a seeded shuffle, so it needs no backend; progress and bests stay in that browser.
+
 ### Global leaderboards
 - Four boards: Daily Premiere (today), Practice Blitz (this week), Practice Survival (this week) and all-time XP, opened from a tabbed dialog on the home screen. Practice and Daily results offer a submit prompt.
 - Pick a nickname once (unique, validated); the browser keeps a private token, so there is still no sign-in. The server validates scores, ranks the top 50, and rate-limits submissions.
@@ -99,6 +106,7 @@ The repo has 79 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
 - Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
 
 Run one file, or all unit tests:
