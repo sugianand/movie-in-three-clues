@@ -37,6 +37,12 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### Face-Off (two players, one screen)
+- No room, no second device. On a phone the screen splits and the far half is flipped, so two people can sit across from each other; on a wide screen player 1 uses Q W A S and player 2 uses I O K L.
+- Both read the same three clues (a new one every 6 seconds) while the poster sharpens. The first to tap the right title out of four takes 300, 200 or 100 points. A wrong tap locks you out of that round.
+- First to 500, 1,000 or 2,000. The two colours behind the board are a tug of war that moves with the score, and rematches keep a running tally.
+- Alone? Play the bot at Chill, Sharp or Brutal. Wrong options are checked so that no clue could also describe them. Runs entirely in the browser.
+
 ### Rewind (poster timeline)
 - A second way to play: you are dealt a movie poster and drop it on a growing timeline, oldest to newest. Drag it, tap a gap, or use the arrow keys and Enter.
 - Daily Reel: 10 posters, the same for everyone, one try per UTC day with a day streak. A refresh resumes where you left off.
@@ -106,12 +112,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 82 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 83 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
 - Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
