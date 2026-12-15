@@ -152,8 +152,14 @@ def daily(browser):
                 expect(dlg).to_be_visible()
             shot(page, "daily-3-dialog")
             confirm = dlg.locator("button.leave-confirm")
+            seen = page.locator(".daily-attempt").count()
             confirm.click()
-            page.wait_for_timeout(500)
+            # Wait for the server's answer, however slow, before choosing the next step.
+            page.wait_for_function(
+                "seen => document.querySelector('h2.daily-answer')"
+                " || document.querySelectorAll('.daily-attempt').length > seen",
+                arg=seen,
+            )
         answer = page.locator("h2.daily-answer")
         expect(answer).to_be_visible()
         assert answer.inner_text().strip(), "daily result has no answer title"
