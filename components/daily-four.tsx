@@ -5,6 +5,7 @@ import {ShareCardButton} from '@/components/share-card-button';
 import {dfCardData,dfCount,dfGames,dfLine,dfMaxStars,dfNext,dfShareText,dfStars,dfStarsEach,dfSwept,dfToday,dfTotal,parseDfSave,type DfGame} from '@/lib/daily-four';
 import {dfEventName,dfKeys,markDfSeen} from '@/lib/daily-four-store';
 import {juice} from '@/lib/juice';
+import {cardFrameDelta} from '@/lib/stage-scroll';
 import {liveStreak,rewindDay,untilNextReel} from '@/lib/rewind';
 
 const icons:Record<DfGame,ComponentType<{size?:number;'aria-hidden'?:boolean|'true'}>>={premiere:Clapperboard,string:Link2,scratch:Coins,reel:Rewind};
@@ -33,11 +34,18 @@ function useDailyFour(){
  return {view,day,now};
 }
 
+/** Scrolls just enough to show something that opened off screen. */
+function frame(el:HTMLElement|null){
+ if(!el)return;
+ const top=cardFrameDelta(el.getBoundingClientRect(),document.querySelector('.tc-header')?.getBoundingClientRect().bottom??0,window.innerHeight);
+ if(top)window.scrollBy({top,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+
 const Stars=({n}:{n:number})=><span className="df-stars" role="img" aria-label={`${n} of ${dfStarsEach} stars`}>{Array.from({length:dfStarsEach},(_,i)=><Star key={i} size={20} aria-hidden="true" data-on={i<n}/>)}</span>;
 
 /** The landing strip: four tickets that light up and get stamped, and a fifth stub for the sweep. */
 export function DailyFour(){
- const {view,day,now}=useDailyFour(),strip=useRef<HTMLDivElement>(null),[live,setLive]=useState(false),[card,setCard]=useState(false),[note,setNote]=useState(''),[fallback,setFallback]=useState('');
+ const {view,day,now}=useDailyFour(),strip=useRef<HTMLDivElement>(null),noteRef=useRef<HTMLParagraphElement>(null),textRef=useRef<HTMLTextAreaElement>(null),cardRef=useRef<HTMLDivElement>(null),[live,setLive]=useState(false),[card,setCard]=useState(false),[note,setNote]=useState(''),[fallback,setFallback]=useState('');
  const results=view?.save.results??{},half=view?.open??[],done=dfCount(results),swept=dfSwept(results),stars=dfTotal(results),next=dfNext(results,half);
  const streak=view?liveStreak(view.save.streak,day):0,seen=view?.save.seen??[];
  const fresh=dfGames.filter(g=>results[g.id]!==undefined&&!seen.includes(g.id)).map(g=>g.id),freshKey=fresh.join();
@@ -57,8 +65,18 @@ export function DailyFour(){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[live,freshKey,swept,day]);
 
+ // Whatever Share and Card open sits under the strip, which on a phone is below the screen.
+ useEffect(()=>{if(note)frame(textRef.current??noteRef.current);},[note,fallback]);
+ useEffect(()=>{
+  const el=cardRef.current;if(!card||!el)return;
+  // The image arrives a moment after the panel opens, so follow it until it is in.
+  if(typeof ResizeObserver==='undefined'){frame(el);return;}
+  const ro=new ResizeObserver(()=>{frame(el);if(el.querySelector('img'))ro.disconnect();});
+  ro.observe(el);return()=>ro.disconnect();
+ },[card]);
+
  async function share(){
-  const text=dfShareText(results,day,streak);setFallback('');
+  const text=dfShareText(results,day,streak);setFallback('');setNote('');
   try{if(typeof navigator.share==='function'){await navigator.share({text});setNote('Shared.');return;}}
   catch(e){if((e as Error)?.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(text);setNote('Copied. Paste it anywhere.');}
@@ -89,9 +107,9 @@ export function DailyFour(){
     </>}
    </div>
   </div>
-  <p className="df-note" role="status">{note}</p>
-  {fallback&&<textarea className="practice-share-text" readOnly rows={7} aria-label="Result text to copy" value={fallback} onFocus={e=>e.currentTarget.select()}/>}
-  <div id="df-card">{card&&swept&&<ShareCardButton data={dfCardData(results,day,streak)}/>}</div>
+  <p className="df-note" ref={noteRef} role="status">{note}</p>
+  {fallback&&<textarea ref={textRef} className="practice-share-text" readOnly rows={7} aria-label="Result text to copy" value={fallback} onFocus={e=>e.currentTarget.select()}/>}
+  <div id="df-card" ref={cardRef}>{card&&swept&&<ShareCardButton data={dfCardData(results,day,streak)}/>}</div>
  </section>;
 }
 
