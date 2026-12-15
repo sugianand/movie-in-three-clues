@@ -12,7 +12,7 @@
 .practice-area .mode-card[data-mode=survival]{--mode-grad:linear-gradient(135deg,#ff3d6e,var(--gz-b,#a855f7));--mode-edge:#ff5c87;--mode-edge-dark:#8b1e3d;--mode-glow:rgba(255,61,110,.35)}
 .practice-area .mode-icon{font-size:34px;line-height:1}
 .practice-area .mode-name{font:900 clamp(20px,2.4vw,26px)/1 var(--gz-display,var(--tc-display));letter-spacing:-.02em;text-transform:uppercase}
-.practice-area .mode-tag{display:inline-block;padding:4px 9px;border-radius:999px;font:800 11px/1 var(--gz-body,var(--tc-font));letter-spacing:.1em;text-transform:uppercase;background:var(--mode-edge);color:#0b0d12}
+.practice-area .mode-tag{display:inline-block;white-space:nowrap;padding:4px 9px;border-radius:999px;font:800 11px/1 var(--gz-body,var(--tc-font));letter-spacing:.1em;text-transform:uppercase;background:var(--mode-edge);color:#0b0d12}
 .practice-area .mode-blurb{font-size:14px;line-height:1.4;color:rgba(255,255,255,.82);font-weight:500}
 .practice-area .mode-note{align-items:center}
 
@@ -53,3 +53,10 @@
 .share-card-note{margin:0;font-size:13px;color:#c9cfdb}
 .share-card button:focus-visible,.share-card a:focus-visible{outline:3px solid #8ea5ff;outline-offset:2px}
 @media (max-width:420px){.share-card-actions>*{flex:1 1 100%;justify-content:center}}
+/* Narrow phones: "Survival" and its tag do not fit on one line, so the tag drops below the name. */
+@media(max-width:420px){
+ .practice-area .mode-card{grid-template-columns:auto 1fr}
+ .practice-area .mode-tag{grid-column:2;grid-row:2;justify-self:start}
+ .practice-area .mode-blurb{grid-column:2;grid-row:3}
+ .practice-area .mode-icon{grid-row:1/4}
+}
