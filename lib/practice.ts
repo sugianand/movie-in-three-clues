@@ -74,7 +74,8 @@ export type PracticeBests=Partial<Record<PracticePool,PracticeBest>>&{blitz?:Par
  /** Poster Peek runs keep their own bests per mode (the score includes bonus points). */
  peek?:{classic?:PoolBests;blitz?:PoolBests;survival?:PoolBests}};
 type PoolBests=Partial<Record<PracticePool,PracticeBest>>;
-function cleanBest(b:any):PracticeBest|undefined{
+function cleanBest(value:unknown):PracticeBest|undefined{
+ const b=value as Record<string,number>|null;
  return b&&typeof b==='object'&&Number.isFinite(b.score)&&b.score>=0?{score:b.score|0,streak:Math.max(0,b.streak|0),solved:Math.max(0,b.solved|0)}:undefined;
 }
 export function parseBests(raw:string|null|undefined):PracticeBests{

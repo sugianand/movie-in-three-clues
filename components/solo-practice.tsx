@@ -13,7 +13,7 @@ import {PosterPeek} from '@/components/poster-peek';
 import {buildPosterIndex,posterMap,peekBonus,peekMinTitles,posterSourcesUrl,type PosterIndex,type PosterSources} from '@/lib/poster-peek';
 import {awardProgress} from '@/lib/progression-store';
 import {SubmitScorePrompt} from '@/components/leaderboard';
-import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,practiceModes,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
+import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
 
 const clock=()=>Date.now();
 const modeCards=[{value:'classic',icon:'🎬',name:'Classic',tag:'Chill',blurb:'No timer. 5, 10 or endless rounds. Warm up at your own pace.'},{value:'blitz',icon:'⚡',name:'Blitz',tag:'90 seconds',blurb:'One clock for the whole run. Solve as many as you can before it hits zero.'},{value:'survival',icon:'❤️',name:'Survival',tag:'3 lives',blurb:'Endless titles. Every miss costs a heart, and it gets harder every 5 titles.'}] as const;

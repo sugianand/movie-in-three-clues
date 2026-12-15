@@ -31,7 +31,7 @@ export function HowToPlay() {
         </div>
         <ul className="htp-extras">
           <li><Zap size={18} aria-hidden="true"/><p><strong>Speed Bonus</strong> (host option): time left on the clue adds 5–50 points.</p></li>
-          <li><Flame size={18} aria-hidden="true"/><p><strong>Double Down</strong>, once per match: arm it before guessing for double clue points, or lose 100 if you're wrong.</p></li>
+          <li><Flame size={18} aria-hidden="true"/><p><strong>Double Down</strong>, once per match: arm it before guessing for double clue points, or lose 100 if you’re wrong.</p></li>
           <li><Timer size={18} aria-hidden="true"/><p>Answers stay hidden until everyone gets it or the round timer runs out (90, 45 or 30 seconds).</p></li>
         </ul>
 
@@ -43,11 +43,11 @@ export function HowToPlay() {
 
         <details className="htp-more">
           <summary>Rooms, reconnecting &amp; more</summary>
-          <p>Play again in the same room for unseen movies; the pool reshuffles once it's used up. Friends who arrive mid-match watch live, then join the next game. Refresh to reconnect, or use Recent Room within six hours to get your seat back. Rooms last 24 hours. If the host leaves, another player becomes host.</p>
+          <p>Play again in the same room for unseen movies; the pool reshuffles once it’s used up. Friends who arrive mid-match watch live, then join the next game. Refresh to reconnect, or use Recent Room within six hours to get your seat back. Rooms last 24 hours. If the host leaves, another player becomes host.</p>
           <p>Movie facts include data from <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>; this game is not endorsed or certified by TMDB.</p>
         </details>
 
-        <Dialog.Close asChild><button type="button" className="htp-go">Got it, let's play</button></Dialog.Close>
+        <Dialog.Close asChild><button type="button" className="htp-go">Got it, let’s play</button></Dialog.Close>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>;

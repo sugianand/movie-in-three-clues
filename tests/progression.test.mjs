@@ -38,7 +38,6 @@ assert.equal(applyEvent(first,{...round(1),id:''}).award.xp,0);
 // Achievement coverage.
 assert.ok(achievements.length>=15&&achievements.length<=20);
 assert.equal(new Set(achievements.map(a=>a.id)).size,achievements.length);
-const play=(state,events)=>events.reduce((acc,e)=>applyEvent(acc,e).state,state);
 let sniper=emptyProgression();
 for(let i=0;i<5;i++)sniper=applyEvent(sniper,round(1,1,{id:'s'+i})).state;
 assert.ok(sniper.unlocked['clue-1-sniper']);assert.ok(!sniper.unlocked['one-shot-legend']);

@@ -156,6 +156,8 @@ export function leaveRoom(r:Room,token:string){
  }
  r.notice=`${p.name} left the room.${wasRunning?' The match ended; get ready for a new game.':''}${wasHost&&r.players.length?` ${r.players[0].name} is now the host.`:''}`;
 }
+// The body is untrusted JSON; each action validates the fields it reads.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function act(r:Room,token:string,body:any,now=Date.now()){
  advance(r,now);const p=r.players.find(p=>p.token===token);if(!p){if(r.spectators?.some(p=>p.token===token))throw Error('Spectators can watch this match and will join the next one when a seat is available.');throw Error('Your player session is no longer available. Rejoin the room.');}
  // Older open tabs omit this stamp; current clients bind actions to one round instance.
