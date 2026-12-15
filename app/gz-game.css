@@ -261,3 +261,10 @@ main :is(.host-transfer,.host-remove){white-space:nowrap;flex:none}
 /* shadcn adds a `translate` offset on top of the centring transform in daily.css, which pushed every confirm dialog off-screen */
 .leave-dialog[data-slot=alert-dialog-content]{translate:none}
 @media(max-width:760px){main .game-grid{grid-template-columns:minmax(0,1fr)}main .player:has(.host-player-actions) .player-name{min-width:0}}
+
+/* Narrow phones: a code of wide letters (YWLWZH) ran under Leave room and off the invite card, so it gets its own row */
+@media (max-width:380px){
+ main .room-bar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"code code" "pill leave"!important}
+ main .room-bar .pill{padding:7px 6px!important;font-size:11px!important;letter-spacing:.02em!important;white-space:nowrap}
+ main .invite-code{font-size:24px!important;letter-spacing:.08em!important}
+}
