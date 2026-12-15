@@ -200,7 +200,18 @@ main .fo-area .practice-panel .text-button::before{content:none}
 }
 
 /* Short phones: the strip already shows what the clue is worth, so the words get the space. */
-@media (max-width:700px) and (max-height:720px){.fo-arena[data-solo=false] .fo-own .fo-clues li b{display:none}.fo-own .fo-answer strong{font-size:19px}}
+@media (max-width:700px) and (max-height:720px){.fo-arena[data-solo=false] .fo-own .fo-clues li b{display:none}.fo-own .fo-answer strong{font-size:19px}.fo-arena[data-solo=false] .fo-own .fo-answer{gap:6px}.fo-arena[data-solo=false] .fo-own .fo-answer small{display:none}.fo-arena[data-solo=false] .fo-own .fo-answer strong{font-size:17px}.fo-arena[data-solo=false] .fo-own .fo-answer span{padding:5px 9px;font-size:14px}}
+/* Shorter still (small phones, or a browser bar top and bottom): two players share it, so every row gives a little and the whole clue fits. */
+@media (max-width:700px) and (max-height:600px){
+ .fo-arena[data-solo=false] :is(.fo-board,.fo-half){gap:6px}
+ .fo-arena[data-solo=false] .fo-options{grid-auto-rows:46px;gap:8px}
+ .fo-arena[data-solo=false] .fo-option{padding:2px 8px;font-size:15px;line-height:1.05}
+ .fo-arena[data-solo=false] .fo-option[data-long=true]{font-size:13px;line-height:1}
+ .fo-arena[data-solo=false] .fo-score{font-size:22px}
+ .fo-arena[data-solo=false] .fo-own .fo-brief{padding:6px 10px;border-radius:16px}
+ .fo-arena[data-solo=false] .fo-own .fo-clues li p{font-size:14px;line-height:1.25}
+ .fo-arena[data-solo=false] .fo-own .fo-answer strong{font-size:15px}
+}
 
 /* Results */
 .fo-area .practice-actions{align-items:center}
@@ -214,6 +225,7 @@ main .fo-area .practice-panel .text-button::before{content:none}
 .fo-final span{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;overflow-wrap:anywhere}
 .fo-final b{font:900 clamp(30px,6.4vw,58px)/1 var(--gz-display);letter-spacing:-.05em}
 .fo-final small{font-size:15px;font-weight:600}
+@media (max-width:400px){.fo-final{gap:10px}.fo-final>div{padding:14px 10px}.fo-final span{gap:4px;font-size:15px}.fo-final b{font-size:clamp(20px,6.6vw,28px)}}
 .fo-tally{margin:0;font-size:17px;font-weight:600}
 .fo-log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .fo-log li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 18px 10px 10px;border-radius:16px;background:rgba(10,11,20,.5);border:2px solid rgba(255,255,255,.16)}
