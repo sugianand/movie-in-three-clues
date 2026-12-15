@@ -63,6 +63,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Daily Scratch: the same roll for everyone, one try per UTC day with a day streak. Foil and clues are saved as you go, so a refresh never prints a fresh ticket. Free rolls have a choice of pool, and challenge links (`?scratch=pool.seed.score`) print a friend the same five tickets.
 - Works with touch, mouse or keyboard (arrow keys move the coin, Space or Shift and an arrow scratches, 1 to 4 picks a title). The foil takes its colours from your theme. No backend needed.
 
+### Main Character (phone on your forehead)
+- A party game for one phone. Hold it to your forehead: everyone sees the title except you, and they have to get you there. Tilt down for "got it", up to skip. The clock starts by itself once the phone is up.
+- Chaos deals a new rule on every card (act it, noises only, one word each, trailer voice, one-star review and more). Say it and Act it keep one rule all game.
+- Each card has a plot line for friends who never saw the film, and up to three names nobody may say, taken from the title's own clues.
+- 1 to 8 players, 45, 60 or 90 seconds, up to three turns each. After a turn, tap any title to fix a wrong tilt or count a shout on the buzzer. Titles you had recently wait at the back of the deck.
+- Works with rotation lock on (the page turns itself), and on a laptop or TV with two buttons or the down and up arrow keys. iPhones ask once for motion access; saying no switches to buttons. Motion readings never leave the phone. No backend needed.
+
 ### Face-Off (two players, one screen)
 - No room, no second device. On a phone the screen splits and the far half is flipped, so two people can sit across from each other; on a wide screen player 1 uses Q W A S and player 2 uses I O K L.
 - Both read the same three clues (a new one every 6 seconds) while the poster sharpens. The first to tap the right title out of four takes 300, 200 or 100 points. A wrong tap locks you out of that round.
@@ -138,7 +145,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 87 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 88 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
@@ -148,6 +155,7 @@ The repo has 87 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Daily Four: star cut-offs, first result stands, one sweep per day, streaks, rollover, spoiler-free sharing.
 - Red String: one solution per board (checked by brute force), red herrings, hearts and clues, daily resume and streaks, links, spoiler-free sharing.
 - Scratch Off: fair rolls, foil and pricing, voids and golden tickets, daily saves, links.
+- Main Character: names to avoid never leak the title, chaos rules never repeat back to back, tilt detection in every grip, corrections, standings, spoiler-free sharing.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.

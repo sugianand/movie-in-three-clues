@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Main Character: the phone-on-your-forehead party game. Tilt to answer, a new rule on every card in Chaos, names nobody may say, 1 to 8 players, fixable calls, a podium and a score card (2026-12-15)
 - [x] Quick Five: the static hero demo is now a playable five-round run, with a poster that sharpens behind the clues, challenge links and a saved best. On phones it sits right under the buttons (2026-12-15)
 - [x] Daily Four: the four dailies on one ticket strip with stars, stamps, a next-puzzle link on every daily result, clean sweep streak, share text and card, and three achievements. The landing's mode tiles moved into their own full-width grid (2026-12-15)
 - [x] Red String: sixteen posters, four hidden groups that share a star or director, pins and a string that snaps, Daily String with a streak, challenge links and a score card (2026-12-15)
@@ -15,6 +16,9 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Main Character clips: opt-in front camera recording of the friends acting it out, saved on the phone with the titles on top
+- [ ] Main Character teams: two sides, the other team picks your rule
+- [ ] Main Character decks: one star, one decade or one director per night
 - [ ] Rewind pass-and-play: two players on one phone, taking turns on the same timeline
 - [ ] Practice challenge links: the same seeded deck and a score to beat, like Rewind's
 - [ ] Emoji clues: hand-written emoji strings as an optional clue type (original content, reviewed for fairness)
