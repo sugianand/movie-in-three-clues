@@ -120,6 +120,17 @@ npm run build            # production build
 
 `tests/integration.mjs` can also test a running server when `GAME_TEST_URL` is set to its origin.
 
+### Running the checks
+
+```
+npm run lint && npm run typecheck
+npm test                      # every unit test file; add a word to filter, e.g. npm test -- daily
+npm run test:worker
+npm run test:integration      # needs `npm run local` running in another terminal
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs all of these, plus the Vercel frontend build, on every push to `main` and every pull request.
+
 ### End-to-end smoke test
 
 `tests/e2e/smoke.py` drives a real headless Chromium against the live site: home page (poster wall, no horizontal scroll at 1440 and 390 px), a throwaway Daily Premiere run, a two-player room from create through reveal and leave, and Practice solo. It fails on any page error, same-origin `/api/` 5xx, or missing element.
