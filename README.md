@@ -125,7 +125,7 @@ npm run build            # production build
 ```
 npm run lint && npm run typecheck
 npm test                      # every unit test file; add a word to filter, e.g. npm test -- daily
-npm run test:worker
+npm run build && npm run test:worker
 npm run test:integration      # needs `npm run local` running in another terminal
 ```
 

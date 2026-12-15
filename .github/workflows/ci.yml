@@ -26,6 +26,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
       - run: npm run test:worker
       - name: Start the game locally
         run: npm run local > local-game.log 2>&1 &
@@ -35,7 +36,7 @@ jobs:
           GAME_TEST_WAIT_MS: 180000
       - name: Server log
         if: failure()
-        run: cat local-game.log
+        run: cat local-game.log || true
 
   vercel:
     name: Vercel frontend build
