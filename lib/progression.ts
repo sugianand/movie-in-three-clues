@@ -57,6 +57,7 @@ export type ProgressEvent=
  |{kind:'sweep';id:string;at:number;stars:number;streak:number}
  |{kind:'faceoff';id:string;at:number;won:boolean;solves:number}
  |{kind:'main';id:string;at:number;players:number;titles:number}
+ |{kind:'read';id:string;at:number;solves:number;points:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -98,6 +99,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'faceoff':return 15+int(event.solves,20)*8+(event.won?35:0);
   // Main Character: the whole crew shares one phone, so it pays for titles called across the table.
   case 'main':return event.titles>0?15+int(event.titles,40)*4+(event.players>1?10:0):5;
+  // Left on Read: solves pay, and reading the plot early pays a bit more.
+  case 'read':return 5+int(event.solves,8)*8+Math.floor(int(event.points,2400)/60);
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;
