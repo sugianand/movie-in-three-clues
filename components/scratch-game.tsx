@@ -70,10 +70,16 @@ export function ScratchGame({onBack}:{onBack:()=>void}){
   setAnnounce(`Ticket ${at+1} of ${r.deck.length}. Scratch the foil, then pick the title.`);
  }
  const print=(p:PracticePool,seed:string)=>buildRoll(poolIndices(p,'all',only),movies,seed);
+ /** Files a finished roll. The last call does this, not "Cash in", so leaving early never loses the XP. Safe to repeat for a daily. */
+ function file(r:ScratchRun,on:string){
+  const points=rollTotal(r.results),daily=r.kind==='daily';
+  awardProgress({kind:'scratch',id:daily?`so:${on}`:`so:${runId.current}`,at:Date.now(),hits:rollHits(r.results),points,daily});
+  if(daily)noteDaily('scratch',on,points);
+ }
  function startDaily(){
   const d=scratchDay(Date.now()),mine=save.daily?.day===d?save.daily:undefined,seed=dailyRollSeed(d);
-  setDay(d);setReview((mine?.results.length??0)>=scratchTickets);
-  open(startRoll('daily','mixed',seed,print('mixed',seed),mine?.results??[]),unpackFoil(mine?.foil),mine?.clues??0);
+  const roll=startRoll('daily','mixed',seed,print('mixed',seed),mine?.results??[]),finished=roll.results.length>=roll.deck.length;
+  setDay(d);setReview(finished);open(roll,unpackFoil(mine?.foil),mine?.clues??0);if(finished)file(roll,d);
  }
  function startFree(p:PracticePool,seed:string){setDay(scratchDay(Date.now()));setReview(false);open(startRoll('free',p,seed,print(p,seed)),newFoil(),0);}
  function fresh(){setChallenge(null);window.history.replaceState(null,'','?scratch=1');startFree(run?.pool??pool,newSeed());}
@@ -95,19 +101,20 @@ export function ScratchGame({onBack}:{onBack:()=>void}){
   const done=callTicket(run,pick,foil.current,clues);if(done===run)return;
   const r=done.results[pos],m=movies[ticket.id];
   setRun(done);if(done.kind==='daily')keep(saveDailyRoll(save,day,done.results));
+  if(done.results.length>=done.deck.length){
+   if(done.kind==='free'){const b=saveRollBest(save,done.pool,rollTotal(done.results));setIsBest(b.isBest);keep(b.save);}
+   file(done,day);
+  }
   if(r.hit)juice(golden?'win':'correct');else juice('wrong',{target:picks.current});
   setAnnounce(r.hit?`Winner! ${m.title}, ${m.year}. ${r.points} points with ${r.left}% of the foil left.`:`Void. It was ${m.title}, ${m.year}.`);
  }
  function goOn(){
   if(!run||!result)return;
   if(pos+1<run.deck.length){load(pos+1,newFoil(),0);window.scrollTo({top:0});playJuice('round');setAnnounce(`Ticket ${pos+2} of ${run.deck.length}.${pos+1===goldenTicket?' Golden ticket, it pays double.':''} Scratch the foil, then pick the title.`);return;}
-  const points=rollTotal(run.results),hits=rollHits(run.results);let best=false;
-  if(run.kind==='free'){const r=saveRollBest(save,run.pool,points);best=r.isBest;keep(r.save);}
-  setIsBest(best);setOver(true);
+  const points=rollTotal(run.results),hits=rollHits(run.results),best=isBest;
+  setOver(true);
   const beat=target>0&&points>target;
   if(best||beat||hits===run.deck.length)juice('best');else playJuice('finish');
-  awardProgress({kind:'scratch',id:run.kind==='daily'?`so:${day}`:`so:${runId.current}`,at:Date.now(),hits,points,daily:run.kind==='daily'});
-  if(run.kind==='daily')noteDaily('scratch',day,points);
   setAnnounce(`Roll finished. ${points} points, ${hits} of ${run.deck.length} winners.${best?' New best!':''}${target?beat?' You beat the challenge!':` The score to beat was ${target}.`:''}`);
  }
  useEffect(()=>{if(result&&!over)next.current?.focus({preventScroll:true});},[result,over]);

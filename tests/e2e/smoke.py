@@ -263,6 +263,27 @@ class Skip(Exception):
     pass
 
 
+def scratch_early_exit(browser):
+    """Leaving after the last ticket, before "Cash in", must still count the roll once."""
+    ctx, page = new_page(browser, "scratch", 390, 700)
+    events = "() => (JSON.parse(localStorage['three-clues-progression-v1'] || '{}').events || []).filter(e => e.startsWith('so:')).length"
+    page.goto(BASE + "/?scratch=1")
+    page.get_by_role("button", name="Scratch today").click()
+    for ticket in range(5):
+        page.locator(".so-options button").first.click()
+        expect(page.locator(".so-result")).to_be_visible()
+        if ticket < 4:
+            page.locator(".so-result .practice-primary").click()
+    page.locator(".so-quit").click()
+    expect(page.locator(".df-ticket[data-game=scratch]")).to_have_attribute("data-done", "true")
+    assert page.evaluate(events) == 1, "the finished roll earned no XP"
+    page.locator(".df-ticket[data-game=scratch]").click()
+    page.get_by_role("button", name="See my tickets").click()
+    expect(page.locator(".df-next")).to_be_visible()
+    assert page.evaluate(events) == 1, "reopening the roll changed its XP"
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -271,6 +292,8 @@ def main():
             check("1. Home page", lambda: home(browser))
             check("2. Daily Premiere", lambda: daily(browser))
             check("3. Multiplayer room", lambda: multiplayer(browser))
+
+            check("5. Daily Scratch, left early", lambda: scratch_early_exit(browser))
 
             def prac():
                 try:

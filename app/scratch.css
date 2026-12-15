@@ -161,3 +161,5 @@
  .so-stamp{display:none}
  .so-coin,.so-options button,.so-tile-art u{transition:none}
 }
+/* The last ticket pays its XP straight away, so on phones the pop-up stays clear of "Cash in". */
+@media (max-width:560px){body:has(.so-table) .pg-toasts{top:72px;bottom:auto}}

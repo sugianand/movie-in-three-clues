@@ -80,21 +80,30 @@ export function RewindGame({onBack}:{onBack:()=>void}){
  }
  function startDaily(){
   const d=rewindDay(Date.now()),marks=save.daily?.day===d?save.daily.marks:[],seed=dailySeed(d);
-  setDay(d);setReview(marks.length>=rewindDailyCards);open(replayDaily(seed,reel('mixed',seed,rewindDailyCards+1),marks,yearOf));
+  const r=replayDaily(seed,reel('mixed',seed,rewindDailyCards+1),marks,yearOf);
+  setDay(d);setReview(marks.length>=rewindDailyCards);open(r);if(r.state==='over')file(r,d);
  }
  function startEndless(p:PracticePool,seed:string){setDay(rewindDay(Date.now()));setReview(false);open(startRun('endless',p,seed,reel(p,seed),yearOf));}
  function fresh(){setChallenge(null);window.history.replaceState(null,'','?rewind=1');startEndless(run?.pool??pool,newSeed());}
  function toSetup(){setRun(null);setChallenge(null);setNow(Date.now());window.history.replaceState(null,'','?rewind=1');}
 
- function finish(done:RewindRun){
-  const placed=placedCount(done.marks),perfect=done.kind==='daily'&&placed===done.marks.length;
+ const flawless=(r:RewindRun)=>r.kind==='daily'&&placedCount(r.marks)===r.marks.length;
+ /** Files a finished reel. The last poster does this, not the results screen, so leaving early never loses the XP. Safe to repeat for a daily. */
+ function file(r:RewindRun,on:string){
+  const placed=placedCount(r.marks),daily=r.kind==='daily';
+  if(r.marks.length)awardProgress({kind:'rewind',id:daily?`rw:${on}`:`rw:${runId.current}`,at:Date.now(),placed,daily,perfect:flawless(r)});
+  if(daily)noteDaily('reel',on,placed);
+ }
+ function settle(r:RewindRun){
   let best=false;
-  if(done.kind==='endless'){const r=saveEndless(save,done.pool,done.points);best=r.isBest;setSave(r.save);writeSave(r.save);}
-  setIsBest(best);
+  if(r.kind==='endless'){const b=saveEndless(save,r.pool,r.points);best=b.isBest;setIsBest(best);setSave(b.save);writeSave(b.save);}
+  file(r,day);
+  return best;
+ }
+ function finish(done:RewindRun,best=isBest){
+  const placed=placedCount(done.marks),perfect=flawless(done);
   const beat=target>0&&done.points>target;
   if(best||beat||perfect)juice('best');else playJuice('finish');
-  if(done.marks.length)awardProgress({kind:'rewind',id:done.kind==='daily'?`rw:${day}`:`rw:${runId.current}`,at:Date.now(),placed,daily:done.kind==='daily',perfect});
-  if(done.kind==='daily')noteDaily('reel',day,placed);
   setAnnounce(`Reel over. ${placed} of ${done.marks.length} posters in the right spot, ${done.points} points.${best?' New personal best!':''}${target?beat?' You beat the challenge!':` The score to beat was ${target}.`:''}`);
  }
  function deal(){
@@ -109,6 +118,7 @@ export function RewindGame({onBack}:{onBack:()=>void}){
   byKey.current=keyboard;flyFrom.current=hand.current?.getBoundingClientRect()??null;
   setRun(next);setHot(-1);
   if(next.kind==='daily'){const s=saveDailyMarks(save,day,next.marks,next.marks.length>=next.deck.length-1);setSave(s);writeSave(s);}
+  if(dealNext(next).state==='over')settle(next);
   if(hit)juice('correct',{streak:next.streak});else juice('wrong',{target:strip.current});
   setAnnounce(`${hit?`Right spot! ${movie.title} is from ${movie.year}. ${next.gain} points.`:`Not quite. ${movie.title} is from ${movie.year}.${next.kind==='endless'?` ${next.hearts} ${next.hearts===1?'heart':'hearts'} left.`:''}`}`);
  }
@@ -267,7 +277,7 @@ export function RewindGame({onBack}:{onBack:()=>void}){
      </div>
     </div>
    </div>
-   {run.kind==='endless'&&<button type="button" className="text-button rw-quit" onClick={()=>{const over:RewindRun={...run,state:'over'};setRun(over);finish(over);}}>End run</button>}
+   {run.kind==='endless'&&<button type="button" className="text-button rw-quit" onClick={()=>{const over:RewindRun={...run,state:'over'};setRun(over);finish(over,dealNext(run).state==='over'?isBest:settle(over));}}>End run</button>}
   </div>}
 
   {phase==='end'&&run&&<div className="practice-panel practice-end-panel">
