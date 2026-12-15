@@ -11,16 +11,17 @@ import {pointsForClue,poolIndices} from '@/lib/practice';
 import {awardProgress} from '@/lib/progression-store';
 import {buildQfDeck,parseQfBest,parseQfChallenge,qfMaxPoints,qfNext,qfOver,qfPick,qfReveal,qfRounds,qfSettled,qfShareText,qfSolved,qfStorageKey,qfStreak,qfTotal,qfVerdict,startQf,type QfChallenge,type QfRun} from '@/lib/quick-five';
 import {newSeed} from '@/lib/rewind';
+import {cardFrameDelta} from '@/lib/stage-scroll';
 
 const num=(n:number)=>n.toLocaleString('en-US');
 const readBest=()=>{try{return parseQfBest(localStorage.getItem(qfStorageKey));}catch{return 0;}};
 
 const headerSpace=76;
-/** Once someone is playing, the whole card belongs on screen. Scrolls only as far as it has to. */
+/** Once someone is playing, the whole card belongs on screen. On a short screen a reveal keeps its title and next button in view. */
 function frame(el:HTMLElement|null){
  if(!el)return;
- const b=el.getBoundingClientRect(),below=b.bottom+14-window.innerHeight,by=b.top<headerSpace?b.top-headerSpace:below>0?Math.min(below,b.top-headerSpace):0;
- if(Math.abs(by)>4)window.scrollBy({top:by,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const by=cardFrameDelta(el.getBoundingClientRect(),headerSpace,window.innerHeight,el.dataset.phase==='reveal'?'bottom':'top');
+ if(by)window.scrollBy({top:by,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 
 /** The hero card: five real rounds, playable without leaving the home screen. The poster is the glass behind the clues. */

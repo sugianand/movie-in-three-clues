@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {stageMoment,stageScrollDelta} from '../lib/stage-scroll.ts';
+import {cardFrameDelta,stageMoment,stageScrollDelta} from '../lib/stage-scroll.ts';
 
 assert.equal(stageMoment(null),'');
 assert.equal(stageMoment({status:'lobby',roundStarted:5}),'','the lobby never moves the page');
@@ -14,5 +14,13 @@ assert.equal(stageScrollDelta({top:-650,bottom:76},64,844),-724,'scrolled past t
 assert.equal(stageScrollDelta({top:265,bottom:991},64,844),191,'guess box below the fold: move down');
 assert.equal(stageScrollDelta({top:74,bottom:800},64,640),0,'a stage taller than the phone settles at the top');
 assert.equal(stageScrollDelta({top:70,bottom:800},64,640),0,'tiny corrections are ignored');
+
+assert.equal(cardFrameDelta({top:100,bottom:640},76,740),0,'a card in view stays put');
+assert.equal(cardFrameDelta({top:300,bottom:840},76,740),114,'below the fold: just far enough to show the bottom');
+assert.equal(cardFrameDelta({top:-40,bottom:500},76,740),-116,'under the header: back down to the top');
+assert.equal(cardFrameDelta({top:200,bottom:740},76,568),124,'too tall while playing: the clues start under the header');
+assert.equal(cardFrameDelta({top:76,bottom:616},76,568,'bottom'),62,'too tall on the reveal: the title and the next button show');
+assert.equal(cardFrameDelta({top:14,bottom:554},76,568,'bottom'),0,'and it stays there');
+assert.equal(cardFrameDelta({top:14,bottom:554},76,568),-62,'the next round goes back to its first clue');
 
 console.log('PASS: new rounds, reveals and results bring the stage into view; clue changes and visible stages do not move the page.');

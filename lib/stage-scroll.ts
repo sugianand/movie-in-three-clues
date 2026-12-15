@@ -15,3 +15,13 @@ export function stageScrollDelta(stage:StageBox,headerBottom:number,viewportHeig
  const delta=Math.round(stage.top-headerBottom-gap);
  return Math.abs(delta)<8?0:delta;
 }
+
+/**
+ * The smallest scroll that puts a card between the sticky header and the bottom of the screen, or 0 when it already fits there.
+ * A card taller than that space shows its `keep` end: the top while there is something to read, the bottom when that is where the next button is.
+ */
+export function cardFrameDelta(card:StageBox,headerBottom:number,viewportHeight:number,keep:'top'|'bottom'='top',gap=14){
+ const up=card.top-headerBottom,down=card.bottom+gap-viewportHeight,fits=down<=up;
+ const delta=Math.round(up>=0&&down<=0?0:fits?(up<0?up:down):keep==='top'?up:down);
+ return Math.abs(delta)<=4?0:delta;
+}
