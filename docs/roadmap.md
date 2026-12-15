@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Red String: sixteen posters, four hidden groups that share a star or director, pins and a string that snaps, Daily String with a streak, challenge links and a score card (2026-12-15)
 - [x] Scratch Off: scratch the foil off a poster with a coin, less scratched pays more, golden ticket, Daily Scratch with a streak, challenge links and a score card (2026-12-15)
 - [x] Face-Off: two players on one screen (flipped halves on phones, split keyboard on desktop) or a bot, three clues, lockouts and a tug-of-war backdrop (2026-12-15)
 - [x] Share cards use the 3C monogram instead of the old "?" logo (2026-12-15)
@@ -23,8 +24,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Face-Off power-ups: steal, freeze or double, once per match
 - [ ] Face-Off tournament: 4 to 8 names, one phone, a bracket to the final
 - [ ] Scratch Off pass-and-play: same roll, two players, closest to a full foil wins
-- [ ] Daily hub on the landing page: Premiere, Reel and Scratch in one strip with their streaks
-- [ ] Achievements for Scratch Off, Cap, Rewind and Face-Off (all 18 today come from the older modes)
+- [ ] Daily hub on the landing page: Premiere, String, Reel and Scratch in one strip with their streaks
+- [ ] Red String co-op: two players on one phone take turns pulling, shared hearts
+- [ ] Red String years and countries as link types, once boards stay single-solution with them
+- [ ] Achievements for Red String, Scratch Off, Cap, Rewind and Face-Off (all 18 today come from the older modes)
 
 ## Needs the owner
 

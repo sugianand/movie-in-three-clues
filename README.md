@@ -37,6 +37,12 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### Red String (find the four)
+- Sixteen posters hide four groups of four, and each group shares a star or a director. Pin four posters, a red string joins them, then pull it: a real link files the group away, a wrong one snaps and costs one of four hearts. "So close" means three of the four belong together.
+- 200 points a group plus 50 for each heart left, up to 1,000. Up to three clues name a link for 75 points each.
+- Every board has exactly one solution, and the generator keeps the fair line-up with the most red herrings. Links come from the billed cast (top four) and directors in the checked-in TMDB snapshot. Sequels never meet on a board.
+- Daily String: the same board for everyone, one try per UTC day with a day streak, and guesses survive a refresh. Free boards come in Big names and Deep cuts, with challenge links (`?string=level.seed.score`). Share text and cards show colours only. No backend needed.
+
 ### Scratch Off (foil tickets)
 - A poster hides under scratch-off foil, with four titles to choose from. Drag the coin to scratch. A ticket starts at 500 points and loses value with every bit of foil you take off, down to 50.
 - The title zone at the bottom costs three times as much to scratch. Up to three clues cost 60 points each. One call per ticket: the wrong title voids it.
@@ -119,12 +125,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 84 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 85 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- Red String: one solution per board (checked by brute force), red herrings, hearts and clues, daily resume and streaks, links, spoiler-free sharing.
 - Scratch Off: fair rolls, foil and pricing, voids and golden tickets, daily saves, links.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
