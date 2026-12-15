@@ -9,7 +9,7 @@ export const cardUrlHref='https://movie-in-three-clues.vercel.app/';
 export type CellOutcome='c1'|'c2'|'c3'|'miss'|'skip'|'unused'|'placed';
 export type ShareCardStat={label:string;value:string};
 export type ShareCardData={
- kind:'practice'|'daily'|'multiplayer'|'rewind';
+ kind:'practice'|'daily'|'multiplayer'|'rewind'|'cap';
  mode:string;          // chip text, e.g. SURVIVAL
  subtitle:string;      // pool, premiere number, match format
  score:number;
@@ -87,7 +87,7 @@ export const outcomeColors:Record<CellOutcome,{fill:string;ink:string}>={
 };
 export const outcomeGlyph=(o:CellOutcome)=>o==='c1'?'1':o==='c2'?'2':o==='c3'?'3':o==='miss'?'×':o==='skip'?'–':o==='placed'?'✓':'·';
 export const shareCardFilename=(d:Pick<ShareCardData,'kind'|'mode'>)=>`three-clues-${d.kind}-${d.mode.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.png`;
-export const shareCardAlt=(d:ShareCardData)=>`Three Clues ${d.mode} result card: ${d.score} ${d.scoreLabel.toLowerCase()}. ${d.cells.length} ${d.kind==='rewind'?'placements':'clue outcomes'} shown as colored squares. No spoilers.`;
+export const shareCardAlt=(d:ShareCardData)=>`Three Clues ${d.mode} result card: ${d.score} ${d.scoreLabel.toLowerCase()}. ${d.cells.length} ${d.kind==='rewind'?'placements':d.kind==='cap'?'calls':'clue outcomes'} shown as colored squares. No spoilers.`;
 
 const A='#3d63f5',B='#a855f7',C='#22d3ee',LIME='#c6ff3d';
 const display="Unbounded,'Arial Black',system-ui,sans-serif",body="Outfit,'DM Sans',ui-sans-serif,system-ui,sans-serif";

@@ -50,6 +50,7 @@ export type ProgressEvent=
  |{kind:'round';id:string;at:number;mode:'classic'|'blitz'|'survival';solvedOn:number;streak:number;tv:boolean;index?:number}
  |{kind:'run';id:string;at:number;mode:'classic'|'blitz'|'survival';rounds:number;solved:number;total:number;bestStreak:number}
  |{kind:'rewind';id:string;at:number;placed:number;daily:boolean;perfect:boolean}
+ |{kind:'cap';id:string;at:number;hits:number;bestStreak:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -77,6 +78,8 @@ export function xpForEvent(event:ProgressEvent):number{
   }
   // Rewind: 12 XP a poster in the right spot (capped), plus the Daily Reel and clean-sweep bonuses.
   case 'rewind':return 10+int(event.placed,40)*12+(event.daily?40:0)+(event.perfect?50:0);
+  // Cap or No Cap: a coin flip is right half the time, so a call pays less than a placed poster and streaks add the rest.
+  case 'cap':return event.hits>0?10+int(event.hits,60)*5+int(event.bestStreak,20)*4:5;
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;
