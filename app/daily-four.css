@@ -34,7 +34,8 @@
 /* Perforation between stubs */
 .df-strip li+li .df-ticket::before,.df-prize::before{content:'';position:absolute;left:-1.5px;top:16px;bottom:16px;border-left:3px dashed rgba(255,255,255,.34)}
 .df-ticket:focus-visible,.df-prize button:focus-visible{outline:3px solid #fff;outline-offset:-7px;border-radius:14px}
-.df-ticket-top{display:flex;align-items:center;justify-content:space-between;min-height:38px;color:var(--df-c)}
+.df-ticket-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:38px;color:var(--df-c)}
+.df-ticket-top>svg{flex:none}
 .df-go{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:800 15px/1 var(--gz-body);white-space:nowrap;transition:transform .15s ease}
 .df-ticket[data-next=true] .df-go{background:var(--df-c);color:var(--df-ink);text-shadow:none!important}
 .df-ticket:hover .df-go{transform:translateX(3px)}
@@ -135,6 +136,7 @@
  .df-next a{flex:1 0 100%}
 }
 @media (max-width:420px){.df-prize>strong{font-size:17px}.df-prize[data-won=true] .df-prize-big b{font-size:38px}.df-prize{column-gap:12px}.df-ticket>strong{font-size:18px}.df-pips i{width:32px;height:32px}.df-pips{gap:4px}.df-next{gap:12px}.df-next strong{font-size:16.5px}}
+@media (max-width:350px){.df-ticket{padding:16px 11px}.df-go{padding:9px 8px;font-size:14px;gap:4px}.df-ticket>strong{font-size:17px}}
 @media (prefers-reduced-motion:reduce){
  .df-ticket,.df-go,.df-next a{transition:none}
  .df-ticket:hover .df-go,.df-next a:hover{transform:none}

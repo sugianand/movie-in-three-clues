@@ -64,9 +64,9 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
  const [slugs,setSlugs]=useState<Map<number,string>|null>(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const [save,setSave]=useState<RsSave>(readSave),[now,setNow]=useState(()=>Date.now()),[level,setLevel]=useState<RsLevel>('stars'),[challenge,setChallenge]=useState(firstChallenge);
  const [run,setRun]=useState<RsRun|null>(null),[wall,setWall]=useState<number[]>([]),[picks,setPicks]=useState<number[]>([]),[ending,setEnding]=useState(false);
- const [pull,setPull]=useState<StringState>('slack'),[pins,setPins]=useState<Pt[]>([]),[toast,setToast]=useState<{text:string;tone:'warn'|'bad'|'good';n:number}|null>(null);
+ const [pull,setPull]=useState<StringState>('slack'),[pins,setPins]=useState<Pt[]>([]),[toast,setToast]=useState<{text:string;tone:'warn'|'bad'|'good';n:number;float:string}|null>(null);
  const [day,setDay]=useState(''),[review,setReview]=useState(false),[isBest,setIsBest]=useState(false),[announce,setAnnounce]=useState(''),[note,setNote]=useState(''),[fallback,setFallback]=useState('');
- const heading=useRef<HTMLHeadingElement>(null),board=useRef<HTMLDivElement>(null),grid=useRef<HTMLDivElement>(null),finish=useRef<HTMLButtonElement>(null),rects=useRef<Map<string,DOMRect>|null>(null),timers=useRef<number[]>([]),busy=useRef(false),runId=useRef(''),toastN=useRef(0);
+ const heading=useRef<HTMLHeadingElement>(null),hud=useRef<HTMLDivElement>(null),board=useRef<HTMLDivElement>(null),grid=useRef<HTMLDivElement>(null),finish=useRef<HTMLButtonElement>(null),rects=useRef<Map<string,DOMRect>|null>(null),timers=useRef<number[]>([]),busy=useRef(false),runId=useRef(''),toastN=useRef(0);
  usePrimeJuice();
  const phase=!run?'setup':ending?'end':'run';
 
@@ -87,8 +87,11 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
  const hints=run?run.clues.filter(i=>!run.solved.includes(i)):[],canBuy=!!run&&nextClue(run)>=0;
 
  const keep=(s:RsSave)=>{setSave(s);writeSave(s);};
- const say=(text:string,tone:'warn'|'bad'|'good')=>{setToast({text,tone,n:++toastN.current});setAnnounce(text);};
- useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),2600);return()=>clearTimeout(id);},[toast]);
+ /** On a short screen the bottom posters push the hearts under the page header, and the verdict with them. */
+ const hudAway=()=>(hud.current?.getBoundingClientRect().bottom??Infinity)<110;
+ /** `full` is for screen readers, and for a verdict that has to float because the hearts are out of view. */
+ const say=(text:string,tone:'warn'|'bad'|'good',full=text)=>{setToast({text,tone,n:++toastN.current,float:hudAway()?full:''});setAnnounce(full);};
+ useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),toast.float?3600:2600);return()=>clearTimeout(id);},[toast]);
 
  function begin(r:RsRun,seen=false){
   runId.current=String(Date.now());busy.current=false;rects.current=null;
@@ -167,7 +170,7 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
    else{
     if(r.kind==='daily')keep(saveRsDaily(save,day,r));
     const text=v==='close'?'So close. Three of them link.':'No link there.';
-    say(text,v==='close'?'warn':'bad');setAnnounce(`${text} ${r.hearts} ${r.hearts===1?'heart':'hearts'} left.`);
+    say(text,v==='close'?'warn':'bad',`${text} ${r.hearts} ${r.hearts===1?'heart':'hearts'} left.`);
    }
    later(()=>{setPicks([]);setPull('slack');busy.current=false;},620);
   }
@@ -176,7 +179,8 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
   if(!run||busy.current||!canBuy)return;
   const r=buyRsClue(run),g=r.board.groups[r.clues[r.clues.length-1]];
   setRun(r);playJuice('clue');if(r.kind==='daily')keep(saveRsDaily(save,day,r));
-  setAnnounce(`Clue: ${g.name} is ${g.role==='star'?'in the cast of':'the director of'} four of these.`);
+  const text=`Clue: ${g.name} is ${g.role==='star'?'in the cast of':'the director of'} four of these.`;
+  if(hudAway())say(text,'warn');else setAnnounce(text);
  }
  function mix(){if(!run||busy.current)return;remember();setWall(w=>shuffle(w));playJuice('tick');}
  useEffect(()=>{if(run?.over&&!ending)finish.current?.focus({preventScroll:true});},[run?.over,ending]);
@@ -226,7 +230,8 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
 
   {phase==='run'&&run&&slugs&&<div className="rs-table">
    <h1 id="rs-title" className="sr-only">Red String</h1>
-   <div className="rs-hud">
+   {toast?.float&&<p className="rs-float" key={`f${toast.n}`} data-tone={toast.tone} aria-hidden="true">{toast.float}</p>}
+   <div className="rs-hud" ref={hud}>
     <button type="button" className="rs-quit" aria-label="Back to game intro" onClick={onBack}><ArrowLeft size={20} aria-hidden="true"/></button>
     <span className="rs-hearts" role="img" aria-label={`${run.hearts} of ${rsHearts} hearts left`}>{Array.from({length:rsHearts},(_,i)=><Heart key={i} size={24} aria-hidden="true" data-on={i<run.hearts}/>)}</span>
     {toast?<p className="rs-toast" key={toast.n} data-tone={toast.tone} aria-hidden="true">{toast.text}</p>:<p className="rs-toast rs-goal" aria-hidden="true">{run.over?rsWon(run)?'Case closed.':'Out of hearts.':'Pin four that share a star or director'}</p>}
