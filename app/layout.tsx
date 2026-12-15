@@ -18,6 +18,7 @@ import "./rewind.css";
 import "./cap.css";
 import "./faceoff.css";
 import "./main-character.css";
+import "./left-on-read.css";
 import "./scratch.css";
 import "./redstring.css";
 import "./daily-four.css";
