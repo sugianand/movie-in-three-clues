@@ -293,6 +293,6 @@ export function RewindGame({onBack}:{onBack:()=>void}){
 export function RewindHomeLink({onOpen}:{onOpen:()=>void}){
  return <a href="?rewind=1" className="rw-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
   <span className="rw-tile-fan" aria-hidden="true">{['jurassic-park','inception','barbie'].map(s=><i key={s} style={{backgroundImage:`url(${posterUrl(s)})`}}/>)}</span>
-  <span className="rw-tile-copy"><small>New mode</small><strong><Rewind size={18} aria-hidden="true"/>Rewind</strong><span>Which came out first? Build the timeline.</span></span>
+  <span className="rw-tile-copy"><small>Daily reel</small><strong><Rewind size={18} aria-hidden="true"/>Rewind</strong><span>Which came out first? Build the timeline.</span></span>
  </a>;
 }

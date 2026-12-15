@@ -1,6 +1,6 @@
 'use client';
 import {Dialog} from 'radix-ui';
-import {Flame, Swords, Timer, Users, X, Zap} from 'lucide-react';
+import {Flame, Layers, Rewind, Swords, Timer, Users, X, Zap} from 'lucide-react';
 
 /** Header "How to play" button that opens the rules in a modal instead of scrolling to the footer. */
 export function HowToPlay() {
@@ -39,6 +39,8 @@ export function HowToPlay() {
         <div className="htp-modes">
           <div><Users size={18} aria-hidden="true"/><strong>Classic &amp; Teams</strong><p>Highest total wins. In Teams, everyone guesses on their own and points add to the team.</p></div>
           <div><Swords size={18} aria-hidden="true"/><strong>Elimination</strong><p>3–8 players. Lowest round score is out each round. Last one standing wins.</p></div>
+          <div><Layers size={18} aria-hidden="true"/><strong>Cap or No Cap</strong><p>Solo, 60 seconds. Swipe left if the clue is a lie, right if it really belongs to the poster.</p></div>
+          <div><Rewind size={18} aria-hidden="true"/><strong>Rewind</strong><p>Solo. Drop each poster in the right spot on the timeline. A new Daily Reel every day.</p></div>
         </div>
 
         <details className="htp-more">
