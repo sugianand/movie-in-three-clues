@@ -15,3 +15,7 @@ export function elimStartBlock(g:{settings:{mode?:string};players:unknown[];spec
  const n=Math.min(8,g.players.length+g.spectators.length);
  return n<3?'Elimination needs at least 3 players.':'';
 }
+/** Elimination reports its round cap as `totalRounds`, but the match ends when one player is left. Results count the rounds played. */
+export function withPlayedRounds<T extends {status:string;matchMode:string;totalRounds:number;recap:unknown[]}>(game:T):T{
+ return game.status==='finished'&&game.matchMode==='elimination'&&game.recap.length>0?{...game,totalRounds:game.recap.length}:game;
+}

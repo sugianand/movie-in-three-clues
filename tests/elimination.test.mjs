@@ -68,3 +68,20 @@ console.log('PASS: elimination rules');
  assert.equal(supportsElimination({}),false);assert.equal(supportsElimination({features:['elimination']}),true);
  assert.match(elimStartBlock({settings:{mode:'elimination'},players:[1,2],spectators:[]}),/3 players/);
  console.log('PASS: elimination ui helpers');}
+// Results count the rounds played, not the 10-round cap, and survivors outrank knocked-out players with more points
+{const {withPlayedRounds}=await import('../lib/elimination-ui.ts');const {multiplayerCardData}=await import('../lib/share-card.ts');const {multiplayerCardSvg}=await import('../lib/multiplayer-card.ts');
+ const {personalMatchSummary}=await import('../lib/personal-match-summary.ts');const {recordMovieNight,emptyMovieNightPassport}=await import('../lib/movie-night-passport.ts');
+ const {r,ps}=setup(3);act(r,ps[0].token,{action:'start'},T);
+ const t0=r.started;guess(r,ps[0],t0+1);guess(r,ps[1],t0+2);advance(r,t0+50000);assert.equal(ps[2].out,0);
+ act(r,ps[0].token,{action:'next',round:0},t0+50001);const t1=r.started;guess(r,ps[0],t1+1);advance(r,t1+50000);assert.equal(ps[1].out,1);
+ ps[1].score=ps[0].score+500; // an earlier lead the knocked-out player keeps
+ act(r,ps[0].token,{action:'next',round:1},t1+50001);
+ const raw=view(r,ps[0].token,t1+50002);assert.equal(raw.status,'finished');assert.equal(raw.totalRounds,10);
+ const won=withPlayedRounds(raw),lost=withPlayedRounds(view(r,ps[1].token,t1+50002));assert.equal(won.totalRounds,2);
+ assert.match(personalMatchSummary(won).headline,/Perfect slate/);
+ assert.equal(recordMovieNight(emptyMovieNightPassport(),{...won,seriesMatches:1}).perfectMatches,1);
+ const card=multiplayerCardData(won);assert.deepEqual(card.cells,['c1','c1']);assert.match(card.subtitle,/Elimination · 2 rounds/);assert.equal(card.badge,'WINNER');assert.equal(card.stats[0].value,'#1 of 3');
+ assert.equal(multiplayerCardData(lost).badge,undefined);assert.equal(multiplayerCardData(lost).stats[0].value,'#2 of 3');
+ const svg=multiplayerCardSvg(won);assert.match(svg,/ELIMINATION · 2 ROUNDS/);assert.match(svg,/1\. P0/);assert.match(svg,/2\. P1/);
+ assert.equal(withPlayedRounds({...raw,status:'playing'}).totalRounds,10);assert.equal(withPlayedRounds({...raw,matchMode:'individual'}).totalRounds,10);
+ console.log('PASS: elimination results count rounds played');}

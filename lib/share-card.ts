@@ -45,15 +45,15 @@ export function dailyCardData(r:{number:number;date:string;score:number;marks:('
  if(streak!==undefined&&streak>0)stats.push({label:'DAILY STREAK',value:`${streak} ${streak===1?'DAY':'DAYS'}`});
  return {kind:'daily',mode:'DAILY PREMIERE',subtitle:`#${r.number} · ${safeText(r.date,10)}`,score:r.score,scoreLabel:'OF 300 POINTS',cells,stats,tagline:r.score===300?'One clue. That is all I needed.':'Same movie for everyone. Your turn.'};
 }
-type MpShape={totalRounds:number;matchMode:string;me:{id:string};players:{id:string;name:string;score:number}[];recap:{round:number;solvers:{id?:string;name:string;clue:number}[]}[]};
+type MpShape={totalRounds:number;matchMode:string;me:{id:string};players:{id:string;name:string;score:number;out?:boolean}[];recap:{round:number;solvers:{id?:string;name:string;clue:number}[]}[]};
 export function multiplayerCardData(r:MpShape):ShareCardData{
  const me=r.players.find(p=>p.id===r.me.id);
- const score=me?.score??0,rank=1+r.players.filter(p=>p.score>score).length;
+ const score=me?.score??0,out=!!me?.out,rank=1+r.players.filter(p=>!!p.out===out?p.score>score:!p.out).length; // Elimination: survivors rank above anyone knocked out
  const cells=Array.from({length:r.totalRounds},(_,round)=>{
   const solve=r.recap.find(x=>x.round===round)?.solvers.find(p=>p.id?p.id===r.me.id:p.name===me?.name);
   return solve&&solve.clue>=1&&solve.clue<=3?(['c1','c2','c3'] as const)[solve.clue-1]:'miss' as CellOutcome;
  });
- return {kind:'multiplayer',mode:'MOVIE NIGHT',subtitle:`${r.matchMode==='teams'?'Teams':'Free for all'} · ${r.totalRounds} rounds`,score,scoreLabel:'POINTS',cells,
+ return {kind:'multiplayer',mode:'MOVIE NIGHT',subtitle:`${r.matchMode==='teams'?'Teams':r.matchMode==='elimination'?'Elimination':'Free for all'} · ${r.totalRounds} ${r.totalRounds===1?'round':'rounds'}`,score,scoreLabel:'POINTS',cells,
   stats:[{label:'RANK',value:`#${rank} of ${r.players.length}`},{label:'SOLVED',value:`${cells.filter(c=>c!=='miss').length}/${cells.length}`}],badge:rank===1?'WINNER':undefined,tagline:rank===1?'Run it back?':'Rematch?'};
 }
 
