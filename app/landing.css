@@ -1,5 +1,5 @@
 /* Landing page, Gen Z gaming style: Unbounded display type, Outfit body, neon gradient accents,
-   chunky "pressable" buttons, and a live demo card that shows how a round plays at a glance.
+   chunky "pressable" buttons, and a hero card you can play on the spot.
    Uses gz- classes only, so rules in home.css and globals.css cannot reach these elements. */
 
 :root{
@@ -54,7 +54,7 @@ html:not([data-cinema-theme=premiere],[data-cinema-theme=midnight],[data-cinema-
 .gz-stats li{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--gz-line);font-size:14px;font-weight:600;color:rgba(255,255,255,.72)}
 .gz-stats b{font-family:var(--gz-display);font-size:18px;font-weight:800;color:#fff;letter-spacing:-.02em}
 
-/* Demo card: plays a looping round so the rules are obvious without reading. */
+/* Hero card frame. The playable round inside it is styled in quick-five.css. */
 .gz-demo{position:relative;perspective:1200px}
 .gz-demo::before{content:'';position:absolute;inset:8% 4%;border-radius:40px;background:var(--gz-grad);filter:blur(60px);opacity:.38;z-index:-1}
 .gz-card{position:relative;padding:22px;border-radius:26px;background:var(--gz-panel);border:1px solid var(--gz-line);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transform:rotate(2.5deg);transition:transform .4s ease}
@@ -63,17 +63,7 @@ html:not([data-cinema-theme=premiere],[data-cinema-theme=midnight],[data-cinema-
 .gz-live{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 var(--gz-body);letter-spacing:.14em;color:#ff5c7a}
 .gz-live i{width:8px;height:8px;border-radius:50%;background:#ff5c7a;animation:gz-pulse 1.2s ease-in-out infinite}
 .gz-timer{font-family:var(--gz-display);font-weight:800;font-size:18px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
-.gz-demo-clues{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.gz-demo-clues li{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--gz-line);opacity:.25;filter:blur(3px);animation:gz-reveal 9s ease infinite both}
-.gz-demo-clues li:nth-child(2){animation-name:gz-reveal-2}
-.gz-demo-clues li:nth-child(3){animation-name:gz-reveal-3}
-.gz-demo-clues p{margin:0;font-size:15px;line-height:1.4;color:rgba(255,255,255,.9)}
 .gz-pts{display:grid;place-items:center;height:40px;border-radius:12px;font-family:var(--gz-display);font-size:16px;font-weight:800;background:rgba(255,255,255,.08)}
-.gz-demo-clues li:first-child .gz-pts{background:var(--gz-grad)}
-.gz-guess{display:flex;align-items:center;gap:10px;margin-top:14px;padding:8px 8px 8px 16px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid var(--gz-line)}
-.gz-typed{flex:0 0 auto;overflow:hidden;white-space:nowrap;font-size:16px;font-weight:600;width:0;max-width:9ch;border-right:2px solid var(--gz-c);animation:gz-type 9s steps(9,end) infinite}
-.gz-go{margin-left:auto;padding:10px 14px;border-radius:10px;background:var(--gz-grad);font:800 13px/1 var(--gz-body);letter-spacing:.08em}
-.gz-pop{position:absolute;right:-14px;bottom:-22px;padding:10px 16px;border-radius:14px;background:var(--gz-lime);color:#0b0c14;font-family:var(--gz-display);font-weight:900;font-size:22px;transform:rotate(-8deg) scale(0);box-shadow:0 10px 30px rgba(198,255,61,.4);animation:gz-pop 9s ease infinite}
 
 /* How it plays */
 .gz-how{margin:clamp(56px,8vw,96px) 0 0}
@@ -89,17 +79,9 @@ html:not([data-cinema-theme=premiere],[data-cinema-theme=midnight],[data-cinema-
 .gz-landing~.encore-home h2,.gz-landing~.movie-night-passport h2{font-family:var(--gz-display);font-weight:800;text-transform:none;letter-spacing:-.02em}
 
 @keyframes gz-pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes gz-reveal{0%,4%{opacity:.25;filter:blur(3px)}8%,92%{opacity:1;filter:none}100%{opacity:.25;filter:blur(3px)}}
-@keyframes gz-reveal-2{0%,18%{opacity:.25;filter:blur(3px)}22%,92%{opacity:1;filter:none}100%{opacity:.25;filter:blur(3px)}}
-@keyframes gz-reveal-3{0%,34%{opacity:.25;filter:blur(3px)}38%,92%{opacity:1;filter:none}100%{opacity:.25;filter:blur(3px)}}
-@keyframes gz-type{0%,44%{width:0}58%,92%{width:9ch}100%{width:0}}
-@keyframes gz-pop{0%,62%{transform:rotate(-8deg) scale(0)}66%{transform:rotate(-8deg) scale(1.2)}70%,90%{transform:rotate(-8deg) scale(1)}94%,100%{transform:rotate(-8deg) scale(0)}}
 
 @media (prefers-reduced-motion:reduce){
- .gz-chip-dot,.gz-live i,.gz-demo-clues li,.gz-typed,.gz-pop{animation:none}
- .gz-demo-clues li{opacity:1;filter:none}
- .gz-typed{width:9ch}
- .gz-pop{transform:rotate(-8deg) scale(1)}
+ .gz-chip-dot,.gz-live i{animation:none}
  .gz-btn,.gz-card,.gz-how li{transition:none}
  .gz-btn:hover,.gz-btn:active,.gz-how li:hover{transform:none}
 }
@@ -117,10 +99,7 @@ html:not([data-cinema-theme=premiere],[data-cinema-theme=midnight],[data-cinema-
  .gz-btn-ghost{align-items:center}
  .gz-stats li{flex:1 1 0;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;text-align:center}
  .gz-card{transform:none;padding:16px}
- .gz-pop{right:8px;bottom:-16px;font-size:18px}
  .gz-chip{font-size:11px;letter-spacing:.04em;white-space:nowrap}
- .gz-demo-clues li{grid-template-columns:52px 1fr;padding:10px 12px}
- .gz-demo-clues p{font-size:14px}
 }
 
 /* Tablet widths: icon-only Sound and Screen sleep buttons so the header nav never overflows. */

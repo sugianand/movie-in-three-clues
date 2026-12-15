@@ -1,0 +1,129 @@
+/* Quick Five: the hero card is a playable round. The title's poster sits behind the glass and sharpens with every
+   clue, then the whole card becomes the poster on the reveal. The card keeps one height, so nothing below it jumps. */
+.qf{--qf-hit:var(--gz-lime);--qf-mid:#ffd65c;--qf-low:#ff9a4d;--qf-miss:#ff5c7a}
+.qf-card{--qf-x:0;--qf-y:0;isolation:isolate;display:flex;flex-direction:column;min-height:560px;box-sizing:border-box;
+ transform:rotate(2deg) rotateX(calc(var(--qf-y)*-7deg)) rotateY(calc(var(--qf-x)*9deg));transition:transform .25s ease-out}
+.gz-demo.qf:hover .qf-card,.qf-card:focus-within,.qf-card[data-started=true]{transform:rotateX(calc(var(--qf-y)*-7deg)) rotateY(calc(var(--qf-x)*9deg))}
+.qf-card :is(h2,h3,p,ol,ul){margin:0;padding:0;list-style:none}
+
+/* ---------- The poster behind the glass ---------- */
+.qf-glass{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;background:#0b0c16}
+.qf-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:scale(1.16);filter:blur(28px) saturate(1.6) brightness(1.05);transition:filter .7s cubic-bezier(.2,.8,.3,1),transform .9s cubic-bezier(.2,.8,.3,1)}
+.qf-card[data-clue="1"] .qf-poster{filter:blur(17px) saturate(1.5) brightness(1)}
+.qf-card[data-clue="2"] .qf-poster{filter:blur(9px) saturate(1.35) brightness(.95)}
+.qf-card[data-phase=reveal] .qf-poster{filter:none;transform:scale(1.01)}
+.qf-card[data-phase=reveal][data-hit=false] .qf-poster{filter:saturate(.35) brightness(.8)}
+.qf-card[data-phase=end] .qf-poster{filter:blur(26px) saturate(1.5) brightness(.6)}
+.qf-glass::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,16,.72),rgba(8,8,16,.5) 45%,rgba(8,8,16,.74));transition:opacity .5s ease}
+.qf-card[data-phase=reveal] .qf-glass::after{background:linear-gradient(180deg,rgba(8,8,16,.72) 0,rgba(8,8,16,0) 24%,rgba(8,8,16,0) 42%,rgba(8,8,16,.9) 78%,rgba(8,8,16,.96))}
+/* One sweep of light as the poster develops. */
+.qf-glass::before{content:'';position:absolute;z-index:1;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);transform:translateX(-70%);opacity:0}
+.qf-card[data-phase=reveal][data-hit=true] .qf-glass::before{animation:qf-sweep .9s ease-out both}
+@keyframes qf-sweep{0%{transform:translateX(-70%);opacity:1}100%{transform:translateX(70%);opacity:1}}
+
+/* ---------- Top row ---------- */
+.qf .gz-card-top{gap:12px;margin-bottom:14px}
+.qf h2.gz-live{font:800 18px/1 var(--gz-display);letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.qf-pips{display:flex;gap:6px;margin-left:auto}
+.qf-pips i{width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,.22);transition:background .25s ease,transform .25s ease}
+.qf-pips i[data-now=true]{background:#fff;transform:scale(1.2)}
+.qf :is(.qf-pips i,.qf-reel li)[data-clue="1"]{--qf-c:var(--qf-hit)}
+.qf :is(.qf-pips i,.qf-reel li)[data-clue="2"]{--qf-c:var(--qf-mid)}
+.qf :is(.qf-pips i,.qf-reel li)[data-clue="3"]{--qf-c:var(--qf-low)}
+.qf :is(.qf-pips i,.qf-reel li)[data-clue="0"]{--qf-c:var(--qf-miss)}
+.qf-pips i[data-clue]{background:var(--qf-c)}
+.qf-score{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums;background:rgba(8,8,16,.6)}
+
+/* ---------- A round ---------- */
+.qf-play{display:flex;flex-direction:column;flex:1;animation:qf-in .35s ease-out both}
+@keyframes qf-in{from{opacity:0;transform:translateY(12px)}}
+.qf-dare{display:flex;align-items:center;gap:9px;margin:0 0 12px!important;padding:10px 14px!important;border-radius:12px;background:var(--gz-lime);color:#0b0c14;font-size:15.5px;font-weight:800;line-height:1.3;text-shadow:none!important}
+.qf-dare svg{flex:none}
+.qf-clues{display:grid;gap:8px}
+.qf-clues li,.qf-clues button{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:12px}
+.qf-clues button{grid-template-columns:58px minmax(0,1fr) auto}
+.qf-clues li{min-height:62px;padding:9px 14px 9px 9px;border-radius:16px;background:rgba(8,8,16,.62);border:1px solid var(--gz-line);box-sizing:border-box}
+.qf-clues li[data-state=now]{animation:qf-flip .45s cubic-bezier(.2,.9,.3,1) both;border-color:rgba(255,255,255,.34)}
+.qf-clues li[data-state=old]{background:rgba(8,8,16,.48)}
+.qf-clues li[data-state=shut]{background:rgba(8,8,16,.36)}
+.qf-clues li[data-state=shut]>p{color:rgba(255,255,255,.72)}
+@keyframes qf-flip{0%{transform:perspective(700px) rotateX(-70deg);opacity:0}100%{transform:none;opacity:1}}
+.qf-clues p{font-size:16px;line-height:1.35;font-weight:500;color:#fff}
+.qf-clues .gz-pts{height:42px;color:#fff}
+.qf-clues li[data-state=now] .gz-pts{background:var(--gz-grad)}
+.qf-clues li:has(button){display:block;padding:0;border-style:dashed;border-color:rgba(255,255,255,.4)}
+.qf-clues button{width:100%;min-height:60px;margin:0;padding:9px 14px 9px 9px;border:0;border-radius:15px;background:none;color:#fff;font:700 16px/1.2 var(--gz-body);text-align:left;cursor:pointer;transition:background .15s ease}
+.qf-clues button:hover{background:rgba(255,255,255,.14)}
+.qf-ask{margin:auto 0 0!important;padding:16px 0 10px!important;font:800 18px/1.2 var(--gz-display)!important;letter-spacing:-.02em!important;color:#fff;text-transform:none}
+.qf-ask:focus,.qf-end h3:focus{outline:none}
+.qf-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.qf-options button{min-height:58px;margin:0;padding:8px 12px;border-radius:15px;border:1.5px solid rgba(255,255,255,.3);background:rgba(8,8,16,.66);color:#fff;font:700 16px/1.18 var(--gz-body);overflow-wrap:anywhere;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.5);transition:transform .1s ease,box-shadow .1s ease,background .15s ease,border-color .15s ease}
+.qf-options button[data-long=true]{font-size:14.5px}
+.qf-options button:hover:not(:disabled){background:rgba(255,255,255,.2);border-color:#fff;transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.5)}
+.qf-options button:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.5)}
+.qf-options button:disabled{opacity:1;color:rgba(255,255,255,.62);background:rgba(90,12,30,.6);border-color:color-mix(in srgb,var(--qf-miss) 60%,transparent);text-decoration:line-through;text-decoration-thickness:2px;box-shadow:none;cursor:not-allowed}
+.qf button:focus-visible{outline:3px solid var(--gz-lime);outline-offset:3px}
+
+/* ---------- Reveal ---------- */
+.qf-reveal{display:flex;flex-direction:column;align-items:flex-start;margin-top:auto}
+.qf-reveal .juice-streak-slot{justify-content:flex-start;min-height:0;margin:0 0 10px;overflow:visible}
+.qf-reveal h3{font:900 clamp(26px,2.7vw,36px)/1.05 var(--gz-display)!important;letter-spacing:-.035em!important;text-transform:none;color:#fff;overflow-wrap:anywhere;text-wrap:balance;animation:qf-in .4s .12s ease-out both}
+.qf-card .qf-stamp{margin-bottom:14px;padding:9px 15px 10px;border-radius:13px;background:var(--qf-miss);color:#16040a;font:900 24px/1 var(--gz-display);letter-spacing:-.03em;text-shadow:none!important;transform:rotate(-4deg);animation:qf-stamp .45s cubic-bezier(.2,1.5,.4,1) both}
+.qf-card .qf-stamp[data-hit=true]{background:var(--gz-lime);color:#0b0c14}
+@keyframes qf-stamp{0%{transform:rotate(-20deg) scale(2.2);opacity:0}100%{transform:rotate(-4deg) scale(1);opacity:1}}
+.qf-meta{margin:8px 0 18px!important;font-size:17px;font-weight:600;color:rgba(255,255,255,.86)}
+.qf-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;margin:0;padding:0 18px;border-radius:15px;border:1.5px solid rgba(255,255,255,.34);background:rgba(8,8,16,.6);color:#fff;font:800 16px/1.1 var(--gz-body);cursor:pointer;transition:transform .12s ease,filter .15s ease,background .15s ease}
+.qf-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}
+.qf-btn:active{transform:translateY(3px)}
+.qf-btn-main{width:100%;min-height:58px;border:0;background:#fff;color:#0b0c14;font-size:17.5px}
+.qf-btn-main:hover{background:#fff;filter:brightness(.92)}
+
+/* ---------- Final score ---------- */
+.qf-end{display:flex;flex-direction:column;flex:1;justify-content:center;text-align:center;animation:qf-in .35s ease-out both}
+.qf-end h3{font:900 clamp(52px,5vw,68px)/1 var(--gz-display)!important;letter-spacing:-.05em!important;color:#fff}
+.qf-end h3 small{font-size:.32em;letter-spacing:-.02em;color:rgba(255,255,255,.78)}
+.qf-verdict{margin-top:10px!important;font-size:18px;font-weight:700;line-height:1.3;color:#fff}
+.qf-reel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:22px 0 14px!important}
+.qf-reel li{position:relative;animation:qf-deal .5s cubic-bezier(.2,1.2,.4,1) both}
+.qf-reel li:nth-child(2){animation-delay:.07s}.qf-reel li:nth-child(3){animation-delay:.14s}.qf-reel li:nth-child(4){animation-delay:.21s}.qf-reel li:nth-child(5){animation-delay:.28s}
+@keyframes qf-deal{from{opacity:0;transform:translateY(40px) rotate(9deg)}}
+.qf-thumb{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:2.5px solid var(--qf-c);box-sizing:border-box}
+.qf-reel [data-clue="0"] .qf-thumb{filter:grayscale(.9) brightness(.65)}
+.qf-reel b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:4px 7px;border-radius:7px;background:var(--qf-c);color:#0b0c14;font:900 12.5px/1 var(--gz-display);text-shadow:none}
+.qf-best{margin:8px 0 14px!important;font-size:16px;font-weight:700;color:rgba(255,255,255,.88)}
+.qf-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.qf-note:empty{display:none}
+.qf-note{margin-top:10px!important;font-size:15px;font-weight:600}
+
+/* ---------- Loading ---------- */
+.qf-bones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1;align-content:space-between}
+.qf-bones :is(i,b){border-radius:16px;background:rgba(255,255,255,.08);animation:gz-pulse 1.4s ease-in-out infinite}
+.qf-bones i{grid-column:1/-1;height:62px}.qf-bones b{height:58px}
+.qf-fail{display:grid;place-content:center;justify-items:center;gap:14px;flex:1;font-size:17px;font-weight:600}
+
+@media (max-width:900px){.gz-demo.qf{max-width:520px}}
+@media (max-width:560px){
+ .qf-card,.gz-demo.qf:hover .qf-card{transform:none}
+ .qf-card{min-height:540px}
+ /* The card runs wider than the copy, so clues keep long lines. */
+ .gz-demo.qf{width:auto;margin:0 -14px}
+ .qf-card{padding:14px}
+ .qf .gz-card-top{gap:8px}
+ .qf h2.gz-live{font-size:16px;gap:7px}
+ .qf-pips{gap:4px}.qf-pips i{width:10px;height:10px}
+ .qf-score{font-size:16px;padding:6px 8px}
+ .qf-clues li{grid-template-columns:50px minmax(0,1fr);gap:10px;padding:8px 10px 8px 8px}
+ .qf-clues button{grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px}
+ .qf-btn{padding:0 10px}
+ /* The round itself says what the numbers said, and this keeps its first clue on the first screen. */
+ .gz-copy .gz-stats{display:none}
+ .gz-hero{row-gap:30px}
+ .qf-clues .gz-pts{font-size:15px}
+ .qf-options button{padding:8px;font-size:15.5px}
+}
+@media (hover:none){.qf-options button:hover:not(:disabled),.qf-btn:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){
+ .qf-card,.gz-demo.qf:hover .qf-card{transform:none;transition:none}
+ .qf-poster,.qf-glass::after,.qf-pips i,.qf-btn,.qf-options button{transition:none}
+ .qf :is(.qf-play,.qf-clues li,.qf-reveal h3,.qf-end,.qf-reel li,.qf-stamp,.qf-bones i,.qf-bones b),.qf-card[data-phase=reveal] .qf-glass::before{animation:none!important}
+}

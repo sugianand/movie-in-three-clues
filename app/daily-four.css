@@ -116,8 +116,6 @@
  .gz-modes .gz-quick .rw-tile:is(*,.fo-tile){grid-column:auto}
  .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).rs-home{grid-column:1/-1}
 }
-/* Phones and small tablets: puzzles and modes come before the demo round. */
-@media (max-width:900px){.gz-hero>.gz-demo{order:3}}
 @media (max-width:720px){
  .df-strip ul{grid-template-columns:repeat(2,minmax(0,1fr))}
  .df-ticket{min-height:164px;padding:16px}

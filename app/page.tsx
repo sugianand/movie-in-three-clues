@@ -6,6 +6,7 @@ import {SoloPractice} from '@/components/solo-practice';
 import {RewindGame,RewindHomeLink} from '@/components/rewind-game';
 import {CapGame,CapHomeLink} from '@/components/cap-game';
 import {FaceoffGame,FaceoffHomeLink} from '@/components/faceoff-game';
+import {QuickFive} from '@/components/quick-five';
 import {ScratchGame,ScratchHomeLink} from '@/components/scratch-game';
 import {RedStringGame,RedStringHomeLink} from '@/components/redstring-game';
 import {DailyFour,dfOpenEvent,type DfScreen} from '@/components/daily-four';
@@ -127,7 +128,7 @@ export default function Home(){
  {!session?(entryStep==='practice'?<SoloPractice onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='daily'?<DailyPremiere onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='rewind'?<RewindGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='cap'?<CapGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='faceoff'?<FaceoffGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='scratch'?<ScratchGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='string'?<RedStringGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='landing'?<section className="gz-landing" aria-labelledby="tc-title">
 <div className="gz-hero">
  <div className="gz-copy">
-  <p className="gz-chip"><span className="gz-chip-dot" aria-hidden="true"/>New: Daily Four</p>
+  <p className="gz-chip"><span className="gz-chip-dot" aria-hidden="true"/>New: play right here</p>
   <h1 id="tc-title" className="gz-title">Guess the movie in <span className="gz-grad">3&nbsp;clues.</span></h1>
   <p className="gz-sub">Faster guess, bigger score. Run it with the squad or sweep today’s four puzzles.</p>
   {resumePrompt}
@@ -139,18 +140,7 @@ export default function Home(){
   <LeaderboardHomeLink/>
   <ul className="gz-stats" aria-label="At a glance"><li><b>2–8</b>players</li><li><b>1,200+</b>titles</li><li><b>0</b>sign-ups</li></ul>
  </div>
- <div className="gz-demo" aria-hidden="true">
-  <div className="gz-card">
-   <div className="gz-card-top"><span className="gz-live"><i/>LIVE ROUND</span><span className="gz-timer">0:15</span></div>
-   <ol className="gz-demo-clues">
-    <li><span className="gz-pts">300</span><p>A thief steals secrets by entering people’s dreams.</p></li>
-    <li><span className="gz-pts">200</span><p>2010 · Directed by Christopher Nolan</p></li>
-    <li><span className="gz-pts">100</span><p>Leonardo DiCaprio · I _ _ _ _ _ _ _ n</p></li>
-   </ol>
-   <div className="gz-guess"><span className="gz-typed">Inception</span><span className="gz-go">GUESS</span></div>
-   <div className="gz-pop">+300</div>
-  </div>
- </div>
+ <QuickFive onHost={()=>{setEntryStep('rooms');setError('');window.history.replaceState(null,'','?play=1');window.scrollTo({top:0});}}/>
  <DailyFour/>
  <section className="gz-modes" aria-labelledby="gz-modes-title">
   <h2 id="gz-modes-title">Pick a mode</h2>
