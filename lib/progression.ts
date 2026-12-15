@@ -53,6 +53,7 @@ export type ProgressEvent=
  |{kind:'cap';id:string;at:number;hits:number;bestStreak:number}
  |{kind:'scratch';id:string;at:number;hits:number;points:number;daily:boolean}
  |{kind:'string';id:string;at:number;groups:number;points:number;daily:boolean}
+ |{kind:'sweep';id:string;at:number;stars:number;streak:number}
  |{kind:'faceoff';id:string;at:number;won:boolean;solves:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
@@ -87,6 +88,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'scratch':return 10+int(event.hits,5)*10+Math.floor(int(event.points,3000)/50)+(event.daily?30:0);
   // Red String: every group found pays, and a clean board (1,000 points) adds another 50.
   case 'string':return 10+int(event.groups,4)*15+Math.floor(int(event.points,1000)/20)+(event.daily?30:0);
+  // Daily Four: all four dailies in one day, plus 5 XP for each of the twelve stars.
+  case 'sweep':return 100+int(event.stars,12)*5;
   // Face-Off: `won` is only set against the bot, so handing the phone over can't farm wins.
   case 'faceoff':return 15+int(event.solves,20)*8+(event.won?35:0);
   case 'daily':{
@@ -110,9 +113,10 @@ export type ProgressStats={
  bestRunStreak:number;blitzRuns:number;bestBlitzSolved:number;bestSurvival:number;practiceRuns:number;
  dailyPlayed:number;dailySolved:number;daily300:number;bestDailyStreak:number;
  matches:number;wins:number;hosted:number;perfectGames:number;nightOwl:number;eliminationWins:number;
+ sweeps:number;perfectSweeps:number;bestSweepStreak:number;
 };
 export type ProgressionState={v:1;xp:number;stats:ProgressStats;unlocked:Record<string,number>;events:string[]};
-export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,bestSurvival:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0,eliminationWins:0});
+export const emptyStats=():ProgressStats=>({rounds:0,solves:0,firstClueSolves:0,tvSolves:0,bestRunStreak:0,blitzRuns:0,bestBlitzSolved:0,bestSurvival:0,practiceRuns:0,dailyPlayed:0,dailySolved:0,daily300:0,bestDailyStreak:0,matches:0,wins:0,hosted:0,perfectGames:0,nightOwl:0,eliminationWins:0,sweeps:0,perfectSweeps:0,bestSweepStreak:0});
 export const emptyProgression=():ProgressionState=>({v:1,xp:0,stats:emptyStats(),unlocked:{},events:[]});
 
 export function parseProgression(raw:unknown):ProgressionState{
@@ -150,6 +154,9 @@ export const achievements:readonly Achievement[]=[
  {id:'on-fire',title:'On Fire',how:'Solve 8 titles in a row in Practice.',target:8,xp:80,progress:s=>s.bestRunStreak},
  {id:'night-owl',title:'Night Owl',how:'Finish a round between midnight and 5am.',target:1,xp:40,progress:s=>s.nightOwl},
  {id:'century',title:'Century',how:'Play 100 Practice rounds.',target:100,xp:150,progress:s=>s.rounds},
+ {id:'clean-sweep',title:'Clean Sweep',how:'Finish all four dailies in one day.',target:1,xp:80,progress:s=>s.sweeps},
+ {id:'sweep-7',title:'Full Reel Week',how:'Sweep the Daily Four 7 days in a row.',target:7,xp:200,progress:s=>s.bestSweepStreak},
+ {id:'perfect-twelve',title:'Perfect Twelve',how:'Sweep the Daily Four with all 12 stars.',target:1,xp:250,progress:s=>s.perfectSweeps},
  {id:'rising-star',title:'Rising Star',how:'Reach level 10.',target:10,xp:100,progress:()=>0},
 ];
 const levelAchievement='rising-star';
@@ -199,6 +206,11 @@ function updateStats(prev:ProgressStats,event:ProgressEvent):ProgressStats{
    s.dailyPlayed++;
    if(score>0){s.dailySolved++;s.solves++;if(score>=300){s.daily300++;s.firstClueSolves++;}}
    s.bestDailyStreak=Math.max(s.bestDailyStreak,int(event.streak,9999));
+   break;
+  }
+  case 'sweep':{
+   s.sweeps++;if(int(event.stars,12)===12)s.perfectSweeps++;
+   s.bestSweepStreak=Math.max(s.bestSweepStreak,int(event.streak,9999));
    break;
   }
   case 'match':{

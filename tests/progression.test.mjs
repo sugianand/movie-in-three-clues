@@ -36,7 +36,7 @@ assert.ok(first.unlocked['first-blood'],'first correct guess unlocks First Blood
 assert.equal(applyEvent(first,{...round(1),id:''}).award.xp,0);
 
 // Achievement coverage.
-assert.ok(achievements.length>=15&&achievements.length<=20);
+assert.ok(achievements.length>=15&&achievements.length<=24);
 assert.equal(new Set(achievements.map(a=>a.id)).size,achievements.length);
 let sniper=emptyProgression();
 for(let i=0;i<5;i++)sniper=applyEvent(sniper,round(1,1,{id:'s'+i})).state;
