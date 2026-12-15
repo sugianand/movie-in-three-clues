@@ -37,6 +37,12 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### Daily Four (one strip, four puzzles)
+- The home screen deals the day's four dailies as a strip of cinema tickets: Premiere, String, Scratch and Reel. A ticket stays dark until you play it, then lights up and gets stamped with your result and up to three stars.
+- Every daily's result screen shows where the strip stands, with one tap to the next puzzle. A half-played one is offered first.
+- Finish all four on the same UTC day for a clean sweep: bonus XP (100, plus 5 a star), a sweep streak, and a share text and card that show stars only.
+- Stars: Premiere 100/200/300 points, String 200/700/900, Scratch 300/1,000/1,800, Reel 3/6/9 posters placed. The strip never changes how a game scores. Kept in the browser; no new backend.
+
 ### Red String (find the four)
 - Sixteen posters hide four groups of four, and each group shares a star or a director. Pin four posters, a red string joins them, then pull it: a real link files the group away, a wrong one snaps and costs one of four hearts. "So close" means three of the four belong together.
 - 200 points a group plus 50 for each heart left, up to 1,000. Up to three clues name a link for 75 points each.
@@ -94,7 +100,7 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 
 ### XP, levels and achievements
 - Every round, Daily Premiere, Practice run and multiplayer match earns XP (earlier clues pay more); 25 levels with rank names, shown as a level badge in the header.
-- 18 achievements (First Blood, One Take, Daily Habit, Blitz Brain, Host with the Most and more) with level-up and unlock toasts.
+- 23 achievements (First Blood, One Take, Daily Habit, Blitz Brain, Host with the Most and more) with level-up and unlock toasts.
 - A profile dialog shows your level, lifetime stats and locked or unlocked achievements.
 - Stored only in this browser, and awards are idempotent so reloading a result never pays out twice.
 
@@ -125,12 +131,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 85 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 86 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- Daily Four: star cut-offs, first result stands, one sweep per day, streaks, rollover, spoiler-free sharing.
 - Red String: one solution per board (checked by brute force), red herrings, hearts and clues, daily resume and streaks, links, spoiler-free sharing.
 - Scratch Off: fair rolls, foil and pricing, voids and golden tickets, daily saves, links.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
