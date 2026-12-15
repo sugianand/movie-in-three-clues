@@ -48,7 +48,7 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
  const [flash,setFlash]=useState<Flash|null>(null),[sensed,setSensed]=useState(false),[asked,setAsked]=useState(0),[tapOnly,setTapOnly]=useState(false),[spin,setSpin]=useState<McSpin>(0);
  const [announce,setAnnounce]=useState(''),[note,setNote]=useState(''),[fallback,setFallback]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),stage=useRef<HTMLDivElement>(null),main=useRef<HTMLButtonElement>(null),resume=useRef<HTMLButtonElement>(null),lastName=useRef<HTMLInputElement>(null);
- const gameRef=useRef<McGame|null>(null),leftMs=useRef(0),cardAt=useRef(0),armed=useRef(false),flashAt=useRef(0),level=useRef(1),raisedAt=useRef(0),awarded=useRef('');
+ const gameRef=useRef<McGame|null>(null),leftMs=useRef(0),cardAt=useRef(0),cardMs=useRef(0),armed=useRef(false),flashAt=useRef(0),level=useRef(1),raisedAt=useRef(0),awarded=useRef('');
  usePrimeJuice();
  const tilt=sensed&&!tapOnly,staged=phase!=='setup'&&phase!=='end',name=game?mcName(game.names,mcTurn(game).player):'';
  const put=useCallback((g:McGame)=>{gameRef.current=g;setGame(g);},[]);
@@ -147,7 +147,9 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
   playJuice('tick');
   const t=setTimeout(()=>{
    if(count>1){setCount(count-1);return;}
-   leftMs.current=(gameRef.current?.seconds??60)*1000;setLeft(leftMs.current/1000);armed.current=false;flashAt.current=0;cardAt.current=performance.now();
+   // Time left over means this countdown follows a pause, so the turn picks up where it stopped.
+   if(leftMs.current<=0){leftMs.current=(gameRef.current?.seconds??60)*1000;cardMs.current=0;setLeft(leftMs.current/1000);}
+   armed.current=false;flashAt.current=0;
    playJuice('round');setPhase('run');
   },800);
   return()=>clearTimeout(t);
@@ -155,6 +157,8 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
  useEffect(()=>{
   if(!live)return;
   let last=performance.now(),shown=Math.ceil(leftMs.current/1000);
+  // Paused time is not thinking time: a card carries on from what it had used.
+  cardAt.current=last-cardMs.current;
   const id=setInterval(()=>{
    const now=performance.now();leftMs.current-=now-last;last=now;
    const s=Math.max(0,Math.ceil(leftMs.current/1000));
@@ -167,7 +171,7 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
    put(done);flashAt.current=0;setFlash(null);setPhase('time');
    playJuice('finish');vibrate('win');setAnnounce(`Time. ${mcGot(mcTurn(done).calls)} titles.`);
   },50);
-  return()=>clearInterval(id);
+  return()=>{clearInterval(id);cardMs.current=flashAt.current?0:performance.now()-cardAt.current;};
  },[live,put]);
  useEffect(()=>{if(phase!=='time')return;const t=setTimeout(()=>setPhase('recap'),1500);return()=>clearTimeout(t);},[phase]);
  useEffect(()=>{
@@ -180,9 +184,15 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
  useEffect(()=>{if(game&&staged)for(let i=1;i<4;i++){const slug=posters.get(game.deck[(game.pos+i)%game.deck.length]);if(slug)new Image().src=posterUrl(slug);}},[game,staged,posters]);
 
  function ready(){
-  raisedAt.current=0;level.current=1;
+  raisedAt.current=0;level.current=1;leftMs.current=0;
   if(tilt){setPhase('raise');setAnnounce('Hold the phone to your forehead, screen facing out.');}
   else{setCount(3);setPhase('count');}
+ }
+ // With tilt, Resume is pressed with the phone in hand, which reads as a skip. Wait for the forehead again, clock stopped.
+ function carryOn(){
+  setPaused(false);
+  if(tilt){raisedAt.current=0;level.current=1;flashAt.current=0;setFlash(null);setPhase('raise');setAnnounce('Hold the phone to your forehead, screen facing out.');}
+  stage.current?.focus();
  }
  function nextUp(){
   const g=gameRef.current;if(!g)return;
@@ -275,7 +285,7 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
     <div className="mc-acts"><button type="button" ref={main} className="mc-btn mc-btn-main" onClick={nextUp}>{mcOver(game)?(game.names.length>1?'See who won':'See my score'):game.names.length>1?`Pass it to ${upNext}`:'Next turn'}</button></div>
    </div>}
    </div>
-   {paused&&<div className="mc-paused"><h2>Paused</h2><div className="mc-acts"><button type="button" ref={resume} className="mc-btn mc-btn-main" onClick={()=>{setPaused(false);stage.current?.focus();}}><Play size={20} aria-hidden="true"/>Resume</button>{sensed&&<button type="button" className="mc-btn" onClick={()=>setTapOnly(v=>!v)}>{tapOnly?'Use tilt instead':'Use buttons instead'}</button>}<button type="button" className="mc-btn" onClick={quit}>Quit game</button></div></div>}
+   {paused&&<div className="mc-paused"><h2>Paused</h2><div className="mc-acts"><button type="button" ref={resume} className="mc-btn mc-btn-main" onClick={carryOn}><Play size={20} aria-hidden="true"/>Resume</button>{sensed&&<button type="button" className="mc-btn" onClick={()=>setTapOnly(v=>!v)}>{tapOnly?'Use tilt instead':'Use buttons instead'}</button>}<button type="button" className="mc-btn" onClick={quit}>Quit game</button></div></div>}
   </div>,document.body)}
 
   {phase==='end'&&game&&<div className="practice-panel practice-end-panel mc-end">

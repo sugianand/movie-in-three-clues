@@ -284,6 +284,36 @@ def scratch_early_exit(browser):
     ctx.close()
 
 
+def main_character(browser):
+    """A pause hands the phone back, and a phone in the hand reads as a tilt up. Resuming must not skip the title."""
+    ctx = browser.new_context(viewport={"width": 740, "height": 300}, has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+    page.set_default_timeout(30000)
+    watch(page, "main")
+    page.add_init_script("""window.__hold=null;setInterval(()=>{if(window.__hold)window.dispatchEvent(
+      new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:window.__hold[0],gamma:window.__hold[1]}))},40);""")
+    page.goto(f"{BASE}/?main=1", wait_until="domcontentloaded")
+    page.get_by_role("button", name="Start the show").click()
+    # No motion yet: tap buttons, on a phone held sideways with the browser bars showing.
+    page.get_by_role("button", name="Start the clock").click()
+    page.locator(".mc-title h2").wait_for()
+    assert page.evaluate("()=>{const b=document.querySelector('.mc-title'),t=b.querySelector('h2');return t.offsetHeight<=b.clientHeight}"), "title is cut off"
+    page.get_by_role("button", name="Pause").click()
+    page.evaluate("window.__hold=[30,0]")
+    page.get_by_role("button", name="Use buttons instead").wait_for()
+    title = page.locator(".mc-title h2").inner_text()
+    clock = int(page.locator(".mc-clock b").inner_text())
+    page.get_by_role("button", name="Resume").click()
+    page.wait_for_timeout(1500)
+    assert page.locator(".mc-stage").get_attribute("data-phase") == "raise", "play went on with the phone in hand"
+    page.evaluate("window.__hold=[0,-90]")
+    page.locator(".mc-title h2").wait_for()
+    assert page.locator(".mc-title h2").inner_text() == title, "resuming skipped the title"
+    assert clock - int(page.locator(".mc-clock b").inner_text()) <= 2, "the clock ran while the phone was coming back up"
+    shot(page, "main-character")
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -294,6 +324,7 @@ def main():
             check("3. Multiplayer room", lambda: multiplayer(browser))
 
             check("5. Daily Scratch, left early", lambda: scratch_early_exit(browser))
+            check("6. Main Character, pause and resume", lambda: main_character(browser))
 
             def prac():
                 try:
