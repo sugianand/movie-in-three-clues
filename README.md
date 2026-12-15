@@ -44,6 +44,12 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Challenge links (`?rewind=pool.seed.score`) deal a friend the same posters in the same order with your score to beat. Score cards and share text never name a title.
 - 100 points a poster, plus 20 for each one in a row up to 200. Runs entirely in the browser from a seeded shuffle, so it needs no backend; progress and bests stay in that browser.
 
+### Cap or No Cap (swipe mode)
+- A card shows a poster with a clue as its caption. Swipe left for cap (the clue was borrowed from another title) or right for no cap (it is the real one). Buttons and the left and right arrow keys work too.
+- 60 seconds on the clock. Right calls pay 100 points, climbing to x2, x3 and x4 at 3, 6 and 10 in a row; every 5 in a row adds 5 seconds and a miss costs 4.
+- Borrowed clues are checked so they are never accidentally true: no sequels, shared characters or same-year cast lists. They are picked to be believable (same language, nearby year).
+- The results screen lists the receipts: every card, the truth, and where a borrowed clue came from. Challenge links (`?cap=pool.seed.score`) deal a friend the same deck. No backend needed; bests stay in the browser.
+
 ### Global leaderboards
 - Four boards: Daily Premiere (today), Practice Blitz (this week), Practice Survival (this week) and all-time XP, opened from a tabbed dialog on the home screen. Practice and Daily results offer a submit prompt.
 - Pick a nickname once (unique, validated); the browser keeps a private token, so there is still no sign-in. The server validates scores, ranks the top 50, and rate-limits submissions.
@@ -100,12 +106,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 79 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 82 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
 - Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
 

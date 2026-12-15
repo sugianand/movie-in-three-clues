@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Cap or No Cap: 60 second swipe mode (real clue or borrowed one), streak multipliers, receipts, challenge links and a score card (2026-12-15)
 - [x] Rewind: poster timeline mode with a Daily Reel, Endless, challenge links and a score card (2026-12-15)
 
 ## Next ideas
@@ -15,6 +16,9 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Landing demo card that rotates through several example rounds instead of one
 - [ ] Themed share cards: match the card colours to the player's chosen theme
 - [ ] Share cards still draw the old "?" logo; switch them to the 3C monogram
+
+- [ ] Cap or No Cap pass-and-play: hand the phone over, same deck, higher score wins
+- [ ] A Daily Cap deck: the same 20 cards for everyone, with a day streak
 
 ## Needs the owner
 
