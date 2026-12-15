@@ -51,6 +51,7 @@ export type ProgressEvent=
  |{kind:'run';id:string;at:number;mode:'classic'|'blitz'|'survival';rounds:number;solved:number;total:number;bestStreak:number}
  |{kind:'rewind';id:string;at:number;placed:number;daily:boolean;perfect:boolean}
  |{kind:'cap';id:string;at:number;hits:number;bestStreak:number}
+ |{kind:'faceoff';id:string;at:number;won:boolean;solves:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -80,6 +81,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'rewind':return 10+int(event.placed,40)*12+(event.daily?40:0)+(event.perfect?50:0);
   // Cap or No Cap: a coin flip is right half the time, so a call pays less than a placed poster and streaks add the rest.
   case 'cap':return event.hits>0?10+int(event.hits,60)*5+int(event.bestStreak,20)*4:5;
+  // Face-Off: `won` is only set against the bot, so handing the phone over can't farm wins.
+  case 'faceoff':return 15+int(event.solves,20)*8+(event.won?35:0);
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;

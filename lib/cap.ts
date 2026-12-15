@@ -52,6 +52,9 @@ const profiles=new WeakMap<Movie,Profile>();
 const profileOf=(m:Movie)=>{let p=profiles.get(m);if(!p)profiles.set(m,p=profile(m));return p;};
 const cluesOf=(m:Movie)=>{const p=profileOf(m);return p.story.length?p.story:p.facts;};
 
+/** True when a clue gives away a word of its own title. */
+export const clueLeaks=(m:Movie,clue:string)=>words(clue).some(w=>near(w,profileOf(m).title));
+
 /** True only when `clue`, written for `from`, clearly is not about `shown`: no shared names, sequels, years or subject. */
 export function cleanCap(shown:Movie,from:Movie,clue:string):boolean{
  if(shown===from||shown.title===from.title||shown.region!==from.region)return false;
@@ -64,7 +67,7 @@ export function cleanCap(shown:Movie,from:Movie,clue:string):boolean{
 }
 
 /** How believable a borrowed clue is: same language, a nearby year and one shared word all help the bluff. */
-function likeness(shown:Movie,from:Movie){
+export function likeness(shown:Movie,from:Movie){
  const a=profileOf(shown).content,gap=Math.abs(shown.year-from.year);
  return (shown.language===from.language?3:0)+(gap<=4?2:gap<=10?1:0)+([...profileOf(from).content].some(w=>a.has(w))?1:0);
 }

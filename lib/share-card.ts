@@ -9,7 +9,7 @@ export const cardUrlHref='https://movie-in-three-clues.vercel.app/';
 export type CellOutcome='c1'|'c2'|'c3'|'miss'|'skip'|'unused'|'placed';
 export type ShareCardStat={label:string;value:string};
 export type ShareCardData={
- kind:'practice'|'daily'|'multiplayer'|'rewind'|'cap';
+ kind:'practice'|'daily'|'multiplayer'|'rewind'|'cap'|'faceoff';
  mode:string;          // chip text, e.g. SURVIVAL
  subtitle:string;      // pool, premiere number, match format
  score:number;
@@ -107,8 +107,9 @@ export function drawShareCard(ctx:Ctx,d:ShareCardData){
  glow(900,260,620,'rgba(168,85,247,.38)');glow(120,1180,640,'rgba(34,211,238,.24)');glow(540,640,520,'rgba(61,99,245,.18)');
  ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=3;rr(ctx,28,28,W-56,H-56,44);ctx.stroke();
  // Logo
- const lg=ctx.createLinearGradient(80,70,170,160);lg.addColorStop(0,C);lg.addColorStop(.5,A);lg.addColorStop(1,B);ctx.fillStyle=lg;rr(ctx,80,72,92,92,26);ctx.fill();
- text(ctx,'?',126,142,`900 66px ${display}`,'#fff','center');
+ const lg=ctx.createLinearGradient(80,70,170,160);lg.addColorStop(0,C);lg.addColorStop(.5,A);lg.addColorStop(1,'#ff2bd6');ctx.fillStyle='#07080f';rr(ctx,80,72,92,92,26);ctx.fill();ctx.strokeStyle=lg;ctx.lineWidth=5;ctx.stroke();
+ // The 3C monogram with its cyan and magenta split.
+ for(const [dx,fill] of [[-3,'#00f0ff'],[3,'#ff2bd6'],[0,'#fff']] as const)text(ctx,'3C',124+dx,134,`900 44px ${display}`,fill,'center','-5px');
  text(ctx,'THREE',196,113,`900 38px ${display}`,'#fff','left','-1px');text(ctx,'CLUES',196,158,`900 38px ${display}`,'#fff','left','-1px');
  // Mode chip
  ctx.font=`800 30px ${body}`;const chipText=d.mode,cw=Math.min(W-160,ctx.measureText(chipText).width+72);
