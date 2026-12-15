@@ -6,10 +6,10 @@ export const cardWidth=1080,cardHeight=1350;
 export const cardUrl='movie-in-three-clues.vercel.app';
 export const cardUrlHref='https://movie-in-three-clues.vercel.app/';
 
-export type CellOutcome='c1'|'c2'|'c3'|'miss'|'skip'|'unused';
+export type CellOutcome='c1'|'c2'|'c3'|'miss'|'skip'|'unused'|'placed';
 export type ShareCardStat={label:string;value:string};
 export type ShareCardData={
- kind:'practice'|'daily'|'multiplayer';
+ kind:'practice'|'daily'|'multiplayer'|'rewind';
  mode:string;          // chip text, e.g. SURVIVAL
  subtitle:string;      // pool, premiere number, match format
  score:number;
@@ -18,6 +18,8 @@ export type ShareCardData={
  stats:ShareCardStat[]; // streak, rank, lives... max 3 shown
  badge?:string;        // e.g. NEW BEST
  tagline:string;
+ gridTitle?:string;                // defaults to CLUE BY CLUE
+ legend?:[CellOutcome,string][];    // defaults to the three clues plus MISS
 };
 
 const poolNames:Record<PracticePool,string>={mixed:'Mixed movies',indian:'Indian',hollywood:'Hollywood',tv:'TV shows'};
@@ -81,11 +83,11 @@ export function fitFont(measure:(px:number)=>number,start:number,maxWidth:number
 }
 export const outcomeColors:Record<CellOutcome,{fill:string;ink:string}>={
  c1:{fill:'#c6ff3d',ink:'#0b0d12'},c2:{fill:'#ffd23f',ink:'#0b0d12'},c3:{fill:'#ff8a3d',ink:'#0b0d12'},
- miss:{fill:'#2a2f48',ink:'#8e97b8'},skip:{fill:'#1e2236',ink:'#8e97b8'},unused:{fill:'#14172a',ink:'#4b5273'},
+ miss:{fill:'#2a2f48',ink:'#8e97b8'},skip:{fill:'#1e2236',ink:'#8e97b8'},unused:{fill:'#14172a',ink:'#4b5273'},placed:{fill:'#c6ff3d',ink:'#0b0d12'},
 };
-export const outcomeGlyph=(o:CellOutcome)=>o==='c1'?'1':o==='c2'?'2':o==='c3'?'3':o==='miss'?'×':o==='skip'?'–':'·';
+export const outcomeGlyph=(o:CellOutcome)=>o==='c1'?'1':o==='c2'?'2':o==='c3'?'3':o==='miss'?'×':o==='skip'?'–':o==='placed'?'✓':'·';
 export const shareCardFilename=(d:Pick<ShareCardData,'kind'|'mode'>)=>`three-clues-${d.kind}-${d.mode.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.png`;
-export const shareCardAlt=(d:ShareCardData)=>`Three Clues ${d.mode} result card: ${d.score} ${d.scoreLabel.toLowerCase()}. ${d.cells.length} clue outcomes shown as colored squares. No spoilers.`;
+export const shareCardAlt=(d:ShareCardData)=>`Three Clues ${d.mode} result card: ${d.score} ${d.scoreLabel.toLowerCase()}. ${d.cells.length} ${d.kind==='rewind'?'placements':'clue outcomes'} shown as colored squares. No spoilers.`;
 
 const A='#3d63f5',B='#a855f7',C='#22d3ee',LIME='#c6ff3d';
 const display="Unbounded,'Arial Black',system-ui,sans-serif",body="Outfit,'DM Sans',ui-sans-serif,system-ui,sans-serif";
@@ -128,16 +130,16 @@ export function drawShareCard(ctx:Ctx,d:ShareCardData){
   text(ctx,s.value,x+pw/2,731,`900 ${vf}px ${display}`,'#fff','center');text(ctx,s.label,x+pw/2,776,`800 21px ${body}`,'rgba(255,255,255,.62)','center','3px');
  });
  // Grid
- text(ctx,'CLUE BY CLUE',80,872,`800 24px ${body}`,'rgba(255,255,255,.62)','left','5px');
+ text(ctx,d.gridTitle??'CLUE BY CLUE',80,872,`800 24px ${body}`,'rgba(255,255,255,.62)','left','5px');
  const grid=gridLayout(d.cells,{x:80,y:896,w:920,h:290},{maxSize:104,gap:14,maxCells:36});
  for(const c of grid.cells){
   const col=outcomeColors[c.outcome];ctx.fillStyle=col.fill;rr(ctx,c.x,c.y,c.size,c.size,Math.round(c.size*.22));ctx.fill();
-  if(c.outcome==='c1'||c.outcome==='c2'||c.outcome==='c3'){ctx.shadowColor=col.fill;ctx.shadowBlur=18;rr(ctx,c.x,c.y,c.size,c.size,Math.round(c.size*.22));ctx.fill();ctx.shadowBlur=0;}
+  if(c.outcome==='c1'||c.outcome==='c2'||c.outcome==='c3'||c.outcome==='placed'){ctx.shadowColor=col.fill;ctx.shadowBlur=18;rr(ctx,c.x,c.y,c.size,c.size,Math.round(c.size*.22));ctx.fill();ctx.shadowBlur=0;}
   text(ctx,outcomeGlyph(c.outcome),c.x+c.size/2,c.y+c.size/2+Math.round(c.size*.17),`900 ${Math.round(c.size*.5)}px ${display}`,col.ink,'center');
  }
  if(grid.hidden>0)text(ctx,`+${grid.hidden} more`,W-80,872,`800 24px ${body}`,'rgba(255,255,255,.62)','right','2px');
  // Legend
- const legend:[CellOutcome,string][]=[['c1','CLUE 1'],['c2','CLUE 2'],['c3','CLUE 3'],['miss','MISS']];
+ const legend:[CellOutcome,string][]=d.legend??[['c1','CLUE 1'],['c2','CLUE 2'],['c3','CLUE 3'],['miss','MISS']];
  let lx=80;for(const [o,l] of legend){ctx.fillStyle=outcomeColors[o].fill;rr(ctx,lx,1196,26,26,8);ctx.fill();text(ctx,l,lx+38,1218,`700 22px ${body}`,'rgba(255,255,255,.7)','left','1px');ctx.font=`700 22px ${body}`;lx+=38+ctx.measureText(l).width+36;}
  // Footer
  const fg=ctx.createLinearGradient(80,0,W-80,0);fg.addColorStop(0,C);fg.addColorStop(.5,A);fg.addColorStop(1,B);ctx.fillStyle=fg;rr(ctx,80,1258,920,64,20);ctx.fill();

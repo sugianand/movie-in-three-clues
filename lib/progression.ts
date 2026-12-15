@@ -49,6 +49,7 @@ export function levelInfo(xp:number):LevelInfo{
 export type ProgressEvent=
  |{kind:'round';id:string;at:number;mode:'classic'|'blitz'|'survival';solvedOn:number;streak:number;tv:boolean;index?:number}
  |{kind:'run';id:string;at:number;mode:'classic'|'blitz'|'survival';rounds:number;solved:number;total:number;bestStreak:number}
+ |{kind:'rewind';id:string;at:number;placed:number;daily:boolean;perfect:boolean}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -74,6 +75,8 @@ export function xpForEvent(event:ProgressEvent):number{
    if(solved===rounds&&rounds>=5)xp+=50;
    return xp;
   }
+  // Rewind: 12 XP a poster in the right spot (capped), plus the Daily Reel and clean-sweep bonuses.
+  case 'rewind':return 10+int(event.placed,40)*12+(event.daily?40:0)+(event.perfect?50:0);
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;
