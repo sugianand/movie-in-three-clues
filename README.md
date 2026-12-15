@@ -45,7 +45,7 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 ### Content
 - 200 active movies: 100 Indian (Hindi, Tamil, Telugu) and 100 Hollywood, each with three hand-written clues, split 50 before 2010 and 50 from 2010 onward.
 - A TV shows collection of 107 series.
-- Title autocomplete over a larger catalog with aliases, accent/punctuation-insensitive matching, and typo-tolerant grading (an exact title for a different film, such as Alien vs. Aliens, never passes as a typo).
+- Title autocomplete over a larger catalog with aliases, accent/punctuation-insensitive matching, and typo-tolerant grading (an exact title for a different film, such as Alien vs. Aliens, never passes as a typo). Ampersands, Roman numerals and number words all count: Rick & Morty, Iron Man III, Toy Story three.
 - No-repeat movie rotation per room across rematches until the pool is exhausted.
 
 ### Design
@@ -93,7 +93,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 78 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 79 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.

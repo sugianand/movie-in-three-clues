@@ -1,6 +1,7 @@
 import popularAmerican from '../data/popular-american.json' with {type:'json'};
 import {defaultSettings,parseSettings,collections,eras,teams,clueSeconds,roundCount,eliminationMinPlayers,eliminationMaxPlayers,type GameSettings} from './game-settings.ts';
 import {movies} from './movie-bank.ts';
+import {nearTitle,sameTitle,titleKey} from './title-match.ts';
 import {isRevealReaction,revealReactionCounts,type RevealReaction} from './reveal-reactions.ts';
 export {movies};
 export const roundCountdownMs=3000;
@@ -66,14 +67,19 @@ export function chooseDeck(r:Room){
  }
  r.seen=[...seen];r.deck=deck;
 }
-const norm=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'').replace(/^the/,'');
-function distance(a:string,b:string){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next;}return row[b.length];}
+const titleKeys=new Map<typeof movies[number],ReturnType<typeof titleKey>[]>();
+function keysFor(m:typeof movies[number]){
+ let keys=titleKeys.get(m);
+ if(!keys){keys=[m.title,...m.aliases].map(titleKey);titleKeys.set(m,keys);}
+ return keys;
+}
 export function matches(guess:string,m:typeof movies[number]){
- const x=norm(guess);const answers=[m.title,...m.aliases];
- if(answers.some(a=>norm(a)===x))return true;
+ // "Titanic (1997)" is right, but a year from a different film is not.
+ const x=titleKey(guess.replace(/\s*\((\d{4})\)\s*$/,(suffix,year)=>Number(year)===m.year?'':suffix)),answers=keysFor(m);
+ if(answers.some(answer=>sameTitle(x,answer)))return true;
  // An exact title for another film is never a typo for this one (Alien vs Aliens).
- if(movies.some(other=>other!==m&&[other.title,...other.aliases].some(a=>norm(a)===x)))return false;
- return answers.some(a=>{const y=norm(a);return (x.match(/\d+/g)||[]).join(',')===(y.match(/\d+/g)||[]).join(',')&&y.length>=5&&distance(x,y)<=(y.length>=12?2:1);});
+ if(movies.some(other=>other!==m&&keysFor(other).some(answer=>sameTitle(x,answer))))return false;
+ return answers.some(answer=>nearTitle(x,answer));
 }
 export function assignTeams(r:Room){
  for(const p of r.players)if(!teams.some(t=>t.id===p.team))p.team=r.players.filter(x=>x.team==='purple').length<=r.players.filter(x=>x.team==='gold').length?'purple':'gold';
@@ -249,7 +255,7 @@ export function act(r:Room,token:string,body:any,now=Date.now()){
   if(typeof body.guess!=='string'||!body.guess.trim()||body.guess.length>150)throw Error('Enter a movie title.');
   if(body.doubleDown!==undefined&&typeof body.doubleDown!=='boolean')throw Error('Choose a valid Double Down option.');
   if(body.doubleDown&&p.doubleUsed)throw Error('Double Down has already been used this match.');
-  if(p.guesses?.some(guess=>norm(guess)===norm(body.guess)))throw Error('You already tried that title this round. Choose a different guess.');
+  const guessKey=titleKey(body.guess);if(p.guesses?.some(guess=>guess===body.guess.trim()||sameTitle(titleKey(guess),guessKey)))throw Error('You already tried that title this round. Choose a different guess.');
   p.attempt=s;p.guesses??=[];p.guesses.push(body.guess.trim());if(body.doubleDown)p.doubleUsed=true;
   if(matches(body.guess,movies[r.deck[r.round]])){p.solved=true;p.solvedStage=s;p.solveMs=Math.max(0,now-(r.started+s*clueSeconds(r.settings)*1000));p.speedBonus=speedBonus(r,now);const points=(3-s)*100*(body.doubleDown?2:1)+p.speedBonus;p.gain+=points;p.score+=points;}else if(body.doubleDown){p.gain-=100;p.score-=100;}advance(r,now);
  }else throw Error('Unknown action.');

@@ -1,6 +1,6 @@
 export type TitleEntry = {title:string;year:number;aliases:string[]};
 export function normalizeTitle(value:string){
- return value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
 }
 // Search the entire catalog. No room, collection, clue or answer enters this function.
 export function findTitles(catalog:TitleEntry[],query:string):TitleEntry[]{
