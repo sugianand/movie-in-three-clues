@@ -35,6 +35,7 @@ import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertD
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import {Table,TableHeader,TableBody,TableRow,TableHead,TableCell} from '@/components/ui/table';
 import {acceptsSnapshot,roundAnnouncement,timeWarning,errorAfterRecovery,gameRequest,runActionOnce} from '@/lib/client-sync';
+import {useStageScroll} from '@/hooks/use-stage-scroll';
 import {startVisiblePolling} from '@/lib/visible-polling';
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/components/ui/select';
 import {collections,eras,difficulties,matchLengths,settingsLabel,type GameSettings} from '@/lib/game-settings';
@@ -62,7 +63,7 @@ export default function Home(){
  const [session,setSession]=useState<Session|null>(null),[resumeSession,setResumeSession]=useState<Session|null>(null),[game,setGame]=useState<Game|null>(null),[name,setName]=useState(''),[code,setCode]=useState(''),[guess,setGuess]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now()),[copied,setCopied]=useState(false),[online,setOnline]=useState(true);
  const [doubleDown,setDoubleDown]=useState(false);
  const offset=useRef(0),current=useRef<Session|null>(null),latest=useRef({version:-1,serverNow:0}),input=useRef<HTMLInputElement>(null),recovering=useRef(false),actionLock=useRef(false),joinToken=useRef(crypto.randomUUID());
- function accept(data:Game){if(!acceptsSnapshot(data,latest.current))return;latest.current={version:data.version,serverNow:data.serverNow};setFatalError('');setError(errorAfterRecovery(recovering.current));recovering.current=false;offset.current=data.serverNow-Date.now();setGame(data);setNow(Date.now()+offset.current);setOnline(true);}
+ function accept(data:Game){if(!acceptsSnapshot(data,latest.current))return;latest.current={version:data.version,serverNow:data.serverNow};setFatalError('');setError(errorAfterRecovery(recovering.current));recovering.current=false;offset.current=data.serverNow-Date.now();setGame(data);if(data.status==='playing')setRoomTab('game');setNow(Date.now()+offset.current);setOnline(true);}
  useEffect(()=>{const invite=normalizeRoomCode(new URLSearchParams(window.location.search).get('room')||'');if(!invite&&new URLSearchParams(window.location.search).has('daily'))setEntryStep('daily');else if(!invite&&new URLSearchParams(window.location.search).has('practice'))setEntryStep('practice');else if(!invite&&new URLSearchParams(window.location.search).has('rewind'))setEntryStep('rewind');else if(!invite&&new URLSearchParams(window.location.search).has('play'))setEntryStep('rooms');if(invite){setCode(invite);setMode('join');setEntryStep('rooms');}try{const value=JSON.parse(sessionStorage.getItem('movie-clues-session')||'null');if(value?.code&&value?.token&&(!invite||value.code===invite)){current.current=value;setSession(value);return;}const recent=parseRecoverableSession(localStorage.getItem(recentRoomKey));if(recent&&(!invite||recent.session.code===invite))setResumeSession(recent.session);else if(localStorage.getItem(recentRoomKey))clearRecoverableSession(localStorage);}catch{}},[]);
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()+offset.current),200);return()=>clearInterval(id);},[]);
  useEffect(()=>{if(!session)return;let alive=true;let terminal=false;const controller=new AbortController();
@@ -72,6 +73,7 @@ export default function Home(){
  const stopPolling=startVisiblePolling(poll,()=>{if(alive&&current.current===session){recovering.current=true;setOnline(false);}},document);
  return()=>{alive=false;stopPolling();controller.abort();};},[session]);
  useRoomJuice(game);
+ useStageScroll(game);
  const draftContext=guessDraftContext(game);
  useEffect(()=>{if(!game){setGuess('');return;}let restored='';try{restored=readGuessDraft(sessionStorage.getItem(multiplayerDraftKey),game);if(!restored)sessionStorage.removeItem(multiplayerDraftKey);}catch{}setGuess(restored);},[draftContext]);
  useEffect(()=>{if(!game)return;try{const draft=writeGuessDraft(game,guess);if(draft)sessionStorage.setItem(multiplayerDraftKey,draft);else sessionStorage.removeItem(multiplayerDraftKey);}catch{}},[guess]);
@@ -79,7 +81,7 @@ export default function Home(){
  async function perform(action:string,extra:Record<string,unknown>={}){
   try{return await runActionOnce(actionLock,async()=>{setBusy(true);setError('');const start=current.current;let transportFailure=true;
    try{const response=await gameRequest<Game & {error?:string;token?:string}>({...start,action,...extra,...(action==='join'?{joinToken:joinToken.current}:{})});transportFailure=false;const data=response.data;if(!response.ok)throw Error(data.error||'Please try again.');if(current.current!==start)return;
-    if(data.token){const s={code:data.code,token:data.token};window.history.replaceState(window.history.state,'',activeRoomUrl(window.location.href,s.code));try{sessionStorage.setItem('movie-clues-session',JSON.stringify(s));saveRecoverableSession(localStorage,s);setResumeSession(null);}catch{setStorageNotice('Your browser is blocking saved sessions. You can still play—keep this tab open.');}current.current=s;latest.current={version:-1,serverNow:0};setSession(s);if(action==='join')joinToken.current=crypto.randomUUID();}accept(data);if(action==='start'||action==='replay')setRoomTab('game');if(action==='guess'){setGuess('');try{sessionStorage.removeItem(multiplayerDraftKey);}catch{}}return {room:data.code,status:data.status};
+    if(data.token){const s={code:data.code,token:data.token};window.history.replaceState(window.history.state,'',activeRoomUrl(window.location.href,s.code));try{sessionStorage.setItem('movie-clues-session',JSON.stringify(s));saveRecoverableSession(localStorage,s);setResumeSession(null);}catch{setStorageNotice('Your browser is blocking saved sessions. You can still play—keep this tab open.');}current.current=s;latest.current={version:-1,serverNow:0};setSession(s);if(action==='join')joinToken.current=crypto.randomUUID();}accept(data);if(action==='guess'){setGuess('');try{sessionStorage.removeItem(multiplayerDraftKey);}catch{}}return {room:data.code,status:data.status};
    }catch(e){const message=e instanceof Error?e.message:'Connection lost. Please try again.';if(transportFailure){recovering.current=true;setOnline(false);}setError(message);throw Error(message);}finally{setBusy(false);}
   });}catch(e){const message=e instanceof Error?e.message:'Please try again.';setError(message);throw Error(message);}
  }
