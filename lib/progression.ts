@@ -51,6 +51,7 @@ export type ProgressEvent=
  |{kind:'run';id:string;at:number;mode:'classic'|'blitz'|'survival';rounds:number;solved:number;total:number;bestStreak:number}
  |{kind:'rewind';id:string;at:number;placed:number;daily:boolean;perfect:boolean}
  |{kind:'cap';id:string;at:number;hits:number;bestStreak:number}
+ |{kind:'five';id:string;at:number;solves:number;points:number}
  |{kind:'scratch';id:string;at:number;hits:number;points:number;daily:boolean}
  |{kind:'string';id:string;at:number;groups:number;points:number;daily:boolean}
  |{kind:'sweep';id:string;at:number;stars:number;streak:number}
@@ -84,6 +85,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'rewind':return 10+int(event.placed,40)*12+(event.daily?40:0)+(event.perfect?50:0);
   // Cap or No Cap: a coin flip is right half the time, so a call pays less than a placed poster and streaks add the rest.
   case 'cap':return event.hits>0?10+int(event.hits,60)*5+int(event.bestStreak,20)*4:5;
+  // Quick Five: a short home-screen run, so it tops out well under a Practice run.
+  case 'five':return 5+int(event.solves,5)*5+Math.floor(int(event.points,1500)/100);
   // Scratch Off: winners pay by how much foil was left, plus a bonus for the daily roll.
   case 'scratch':return 10+int(event.hits,5)*10+Math.floor(int(event.points,3000)/50)+(event.daily?30:0);
   // Red String: every group found pays, and a clean board (1,000 points) adds another 50.
