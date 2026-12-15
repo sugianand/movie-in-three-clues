@@ -56,6 +56,7 @@ export type ProgressEvent=
  |{kind:'string';id:string;at:number;groups:number;points:number;daily:boolean}
  |{kind:'sweep';id:string;at:number;stars:number;streak:number}
  |{kind:'faceoff';id:string;at:number;won:boolean;solves:number}
+ |{kind:'main';id:string;at:number;players:number;titles:number}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -95,6 +96,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'sweep':return 100+int(event.stars,12)*5;
   // Face-Off: `won` is only set against the bot, so handing the phone over can't farm wins.
   case 'faceoff':return 15+int(event.solves,20)*8+(event.won?35:0);
+  // Main Character: the whole crew shares one phone, so it pays for titles called across the table.
+  case 'main':return event.titles>0?15+int(event.titles,40)*4+(event.players>1?10:0):5;
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;
