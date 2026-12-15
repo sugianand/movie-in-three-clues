@@ -19,6 +19,7 @@ import "./cap.css";
 import "./faceoff.css";
 import "./scratch.css";
 import "./redstring.css";
+import "./daily-four.css";
 import "./how-to-play.css";
 import "./themes-fx.css";
 import "./theme-modal.css";

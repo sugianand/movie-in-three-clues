@@ -1,0 +1,145 @@
+/* Daily Four: the day's four puzzles as one strip of cinema tickets. Dark until played, then lit and stamped.
+   Also holds the landing's mode grid, which sits under the strip at full width. */
+.df,.df-next{
+ --df-ink:#0b0c14;--df-premiere:#6ea8ff;--df-string:#ff6b81;--df-scratch:#ffd65c;--df-reel:#c6ff3d;
+}
+.df [data-game=premiere],.df-next [data-game=premiere]{--df-c:var(--df-premiere)}
+.df [data-game=string],.df-next [data-game=string]{--df-c:var(--df-string)}
+.df [data-game=scratch],.df-next [data-game=scratch]{--df-c:var(--df-scratch)}
+.df [data-game=reel],.df-next [data-game=reel]{--df-c:var(--df-reel)}
+
+.gz-hero{row-gap:48px}
+.gz-hero>:is(.df,.gz-modes){grid-column:1/-1;min-width:0}
+.df{scroll-margin:90px}
+.df-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:18px}
+.gz-landing :is(.df-head,.gz-modes) h2{margin:0;font-family:var(--gz-display);font-weight:900;font-size:clamp(26px,3vw,38px);line-height:1.05;letter-spacing:-.035em}
+.df-head h2:focus{outline:none}
+.df-head p{margin:8px 0 0;font-size:17px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.9)}
+.df-head .df-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.df-meta span{padding:9px 14px;border-radius:12px;background:rgba(10,11,20,.8);text-shadow:none}
+.df-flame{display:inline-flex;align-items:center;gap:6px;color:#ffb35c}
+
+/* ---------- The strip ---------- */
+.df-strip{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1.25fr);filter:drop-shadow(0 8px 0 rgba(0,0,0,.45)) drop-shadow(0 20px 34px rgba(0,0,0,.4))}
+.df-strip ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0}
+.df-strip li{min-width:0}
+/* Every stub loses a quarter circle at each corner, so two neighbours share a punched notch. */
+.df-ticket,.df-prize{
+ --df-r:11px;position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:100%;height:100%;min-height:196px;padding:20px 22px;color:#fff;text-decoration:none;
+ -webkit-mask:radial-gradient(circle var(--df-r) at 0 0,#0000 97%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--df-r) at 100% 0,#0000 97%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--df-r) at 0 100%,#0000 97%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle var(--df-r) at 100% 100%,#0000 97%,#000) 100% 100%/51% 51% no-repeat;
+ mask:radial-gradient(circle var(--df-r) at 0 0,#0000 97%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--df-r) at 100% 0,#0000 97%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--df-r) at 0 100%,#0000 97%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle var(--df-r) at 100% 100%,#0000 97%,#000) 100% 100%/51% 51% no-repeat;
+}
+.df-ticket{background:linear-gradient(180deg,color-mix(in srgb,var(--df-c) 34%,transparent),color-mix(in srgb,var(--df-c) 8%,transparent)),rgba(10,11,20,.86);transition:background-color .2s ease}
+.df-ticket:hover{background-color:rgba(44,46,68,.9)}
+/* Perforation between stubs */
+.df-strip li+li .df-ticket::before,.df-prize::before{content:'';position:absolute;left:-1.5px;top:16px;bottom:16px;border-left:3px dashed rgba(255,255,255,.34)}
+.df-ticket:focus-visible,.df-prize button:focus-visible{outline:3px solid #fff;outline-offset:-7px;border-radius:14px}
+.df-ticket-top{display:flex;align-items:center;justify-content:space-between;min-height:38px;color:var(--df-c)}
+.df-go{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:800 15px/1 var(--gz-body);white-space:nowrap;transition:transform .15s ease}
+.df-ticket[data-next=true] .df-go{background:var(--df-c);color:var(--df-ink);text-shadow:none!important}
+.df-ticket:hover .df-go{transform:translateX(3px)}
+.df-ticket>strong,.df-prize>strong{margin-top:auto;font:900 clamp(19px,1.75vw,24px)/1.1 var(--gz-display);letter-spacing:-.035em}
+.df-blurb{margin-top:8px;font-size:15.5px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.86)}
+
+/* Played: the stub lights up in its colour and takes a stamp. */
+.df-ticket[data-done=true]{background:var(--df-c);color:var(--df-ink)}
+.df-ticket[data-done=true] *{text-shadow:none!important}
+.df-ticket[data-done=true]:focus-visible{outline-color:var(--df-ink)}
+.df-ticket[data-done=true] .df-ticket-top{color:var(--df-ink)}
+.df-stamp{position:absolute;right:16px;top:26px;padding:9px 12px 8px;border:3px solid var(--df-ink);border-radius:10px;font:900 clamp(18px,1.7vw,23px)/1 var(--gz-display);letter-spacing:-.04em;color:var(--df-ink);transform:rotate(-8deg)}
+.df-stars{display:flex;gap:3px;margin-top:8px;color:var(--df-ink)}
+.df-stars svg{width:23px;height:23px;stroke-width:2.2;opacity:.45}
+.df-stars svg[data-on=true]{fill:currentColor;opacity:1}
+
+/* ---------- The fifth stub ---------- */
+.df-prize{background:rgba(10,11,20,.86)}
+.df-prize-big{display:flex;align-items:center;gap:10px;margin:0;min-height:38px}
+.df-prize-big b{font:900 30px/1 var(--gz-display);letter-spacing:-.05em}
+.df-prize-big svg{color:var(--df-scratch)}
+.df-prize-big span{font-size:16px;font-weight:800;line-height:1.1}
+.df-prize[data-won=true]{background:linear-gradient(135deg,#fff 0%,#f3e8ff 45%,#cdf3ff 100%);color:var(--df-ink)}
+.df-prize[data-won=true] *{text-shadow:none!important}
+.df-prize[data-won=true]::before{border-color:rgba(11,12,20,.4)}
+.df-prize[data-won=true] .df-prize-big b{font-size:48px}
+.df-prize-actions{display:flex;gap:8px;margin-top:12px}
+.df-prize-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;margin:0;padding:0 8px;border:0;border-radius:12px;background:var(--df-ink);color:#fff;font:800 15px/1 var(--gz-body);cursor:pointer}
+.df-prize-actions button+button{background:rgba(11,12,20,.12);color:var(--df-ink)}
+.df-prize-actions button:active{transform:translateY(2px)}
+.df-prize button:focus-visible{outline-color:var(--gz-a);outline-offset:2px}
+.df-note{margin:12px 0 0;font-weight:700;text-align:right}
+.df-note:empty{display:none}
+.df #df-card:not(:empty){margin-top:24px}
+
+/* ---------- The stamp lands ---------- */
+.df-ticket[data-fresh=true]::after{content:'';position:absolute;inset:0;background:#0f111d;pointer-events:none;animation:df-light .5s ease .25s both;transform-origin:right}
+.df-ticket[data-fresh=true] .df-stamp{animation:df-stamp .42s cubic-bezier(.2,1.5,.4,1) .55s both}
+.df-ticket[data-fresh=true] .df-stars svg{animation:df-star .4s cubic-bezier(.2,1.7,.4,1) both}
+.df-ticket[data-fresh=true] .df-stars svg:nth-child(1){animation-delay:.85s}
+.df-ticket[data-fresh=true] .df-stars svg:nth-child(2){animation-delay:.97s}
+.df-ticket[data-fresh=true] .df-stars svg:nth-child(3){animation-delay:1.09s}
+.df-prize[data-fresh=true]{animation:df-prize .6s cubic-bezier(.2,1.5,.4,1) .8s both}
+.df[data-live=false] :is(.df-ticket,.df-prize,.df-stamp,.df-stars svg),.df[data-live=false] .df-ticket::after{animation-play-state:paused!important}
+@keyframes df-light{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes df-stamp{from{transform:rotate(14deg) scale(2.6);opacity:0}60%{opacity:1}to{transform:rotate(-8deg) scale(1);opacity:1}}
+@keyframes df-star{from{transform:scale(0) rotate(-80deg)}to{transform:none}}
+@keyframes df-prize{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- On each daily's result ---------- */
+.df-next{display:flex;align-items:center;gap:14px 18px;width:100%;box-sizing:border-box;padding:14px 14px 14px 18px;border-radius:20px;background:rgba(10,11,20,.6);border:2px solid rgba(255,255,255,.2);font-family:var(--gz-body);text-align:left}
+.df-pips{display:flex;gap:6px}
+.df-pips i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:2px solid color-mix(in srgb,var(--df-c) 60%,transparent);color:var(--df-c);box-sizing:border-box}
+.df-pips i[data-done=true]{background:var(--df-c);border-color:var(--df-c);color:var(--df-ink)}
+.df-next p{display:flex;flex-direction:column;gap:3px;margin:0 auto 0 0;font-size:15px;line-height:1.25;color:rgba(255,255,255,.86)}
+.df-next strong{font-size:18px;font-weight:800;color:#fff}
+.df-next a{--df-c:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;box-sizing:border-box;padding:0 20px;border-radius:15px;background:var(--df-c);color:var(--df-ink);font:800 17px/1 var(--gz-body);text-decoration:none;text-shadow:none!important;white-space:nowrap;box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .12s ease}
+.df-next a:hover{transform:translateY(-2px)}
+.df-next a:active{transform:translateY(3px)}
+.df-next a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.daily-screen .df-next{margin:22px 0 18px;flex-wrap:wrap}
+.daily-screen .df-next a{flex:1 0 100%}
+
+/* ---------- Mode grid ---------- */
+.gz-modes h2{margin-bottom:18px!important}
+.gz-modes .gz-quick{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:0}
+.gz-modes .gz-quick .rw-tile{grid-column:span 2}
+.gz-modes .gz-quick :is(.rs-home,.fo-tile){grid-column:span 3}
+
+@media (max-width:1100px){
+ .df-strip{grid-template-columns:minmax(0,1fr)}
+ .df-prize{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 18px;padding:18px 24px}
+ .df-prize::before{left:16px;right:16px;top:-1.5px;bottom:auto;border-left:0;border-top:3px dashed rgba(255,255,255,.34)}
+ .df-prize>strong{margin:0}
+ .df-prize .df-blurb{margin:0;text-align:right}
+ .df-prize-actions{margin:0}
+ .df-prize-actions button{padding:0 18px}
+ .gz-modes .gz-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gz-modes .gz-quick .rw-tile:is(*,.fo-tile){grid-column:auto}
+ .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).rs-home{grid-column:1/-1}
+}
+/* Phones and small tablets: puzzles and modes come before the demo round. */
+@media (max-width:900px){.gz-hero>.gz-demo{order:3}}
+@media (max-width:720px){
+ .df-strip ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .df-ticket{min-height:164px;padding:16px}
+ .df-strip li:nth-child(3) .df-ticket::before{content:none}
+ .df-strip li:nth-child(n+3) .df-ticket{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2)}
+ .df-ticket>strong{font-size:20px}
+ .df-ticket-top{min-height:34px}
+ .df-go{padding:9px 11px;font-size:14.5px}
+ .df-blurb{margin-top:5px;font-size:15px}
+ .df-stamp{right:12px;top:18px;font-size:18px;padding:8px 9px 7px}
+ .df-prize{grid-template-columns:auto minmax(0,1fr);padding:18px 20px}
+ .df-prize .df-blurb{grid-column:1/-1;margin-top:6px;text-align:left}
+ .df-prize-actions{grid-column:1/-1;margin-top:10px}
+ .df-note{text-align:left}
+ .gz-modes .gz-quick{grid-template-columns:minmax(0,1fr)}
+ .df-next{flex-wrap:wrap;padding:14px}
+ .df-next a{flex:1 0 100%}
+}
+@media (max-width:420px){.df-prize>strong{font-size:17px}.df-prize[data-won=true] .df-prize-big b{font-size:38px}.df-prize{column-gap:12px}.df-ticket>strong{font-size:18px}.df-pips i{width:32px;height:32px}.df-pips{gap:4px}.df-next{gap:12px}.df-next strong{font-size:16.5px}}
+@media (prefers-reduced-motion:reduce){
+ .df-ticket,.df-go,.df-next a{transition:none}
+ .df-ticket:hover .df-go,.df-next a:hover{transform:none}
+ .df-ticket[data-fresh=true]::after{content:none}
+ .df-ticket[data-fresh=true] :is(.df-stamp,.df-stars svg),.df-prize[data-fresh=true]{animation:none}
+}

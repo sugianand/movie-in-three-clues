@@ -8,6 +8,8 @@ import {juice} from '@/lib/juice';
 import {playJuice} from '@/lib/juice-sound';
 import {buildPosterIndex,posterMap,posterSourcesUrl,posterUrl,type PosterSources} from '@/lib/poster-peek';
 import {buildDeck,poolCount,poolIndices,practicePools,type PracticePool} from '@/lib/practice';
+import {DailyFourNext} from '@/components/daily-four';
+import {noteDaily} from '@/lib/daily-four-store';
 import {awardProgress} from '@/lib/progression-store';
 import {buildReel,dailySeed,dealNext,liveStreak,newSeed,parseChallenge,parseRewindSave,placeCard,placedCount,replayDaily,rewindCardData,rewindDailyCards,rewindDay,rewindMaxHearts,rewindNumber,rewindShareText,rewindStorageKey,saveDailyMarks,saveEndless,startRun,untilNextReel,type RewindRun,type RewindSave} from '@/lib/rewind';
 
@@ -92,6 +94,7 @@ export function RewindGame({onBack}:{onBack:()=>void}){
   const beat=target>0&&done.points>target;
   if(best||beat||perfect)juice('best');else playJuice('finish');
   if(done.marks.length)awardProgress({kind:'rewind',id:done.kind==='daily'?`rw:${day}`:`rw:${runId.current}`,at:Date.now(),placed,daily:done.kind==='daily',perfect});
+  if(done.kind==='daily')noteDaily('reel',day,placed);
   setAnnounce(`Reel over. ${placed} of ${done.marks.length} posters in the right spot, ${done.points} points.${best?' New personal best!':''}${target?beat?' You beat the challenge!':` The score to beat was ${target}.`:''}`);
  }
  function deal(){
@@ -274,6 +277,7 @@ export function RewindGame({onBack}:{onBack:()=>void}){
    {target>0&&<p className="rw-versus" data-won={run.points>target}>{run.points>target?`Challenge beaten by ${(run.points-target).toLocaleString('en-US')} points.`:run.points===target?'Dead heat. Exactly the same score.':`${(target-run.points).toLocaleString('en-US')} points short of ${target.toLocaleString('en-US')}.`}</p>}
    <div className="practice-stats"><div><b>{placed}/{run.marks.length}</b><span>Right spot</span></div><div><b>{run.bestStreak}</b><span>Best streak</span></div><div><b>{run.kind==='daily'?liveStreak(save.streak,day):(save.bests[run.pool]??0).toLocaleString('en-US')}</b><span>{run.kind==='daily'?'Day streak':'Personal best'}</span></div></div>
    {run.kind==='daily'&&<p className="practice-lede">{review?'You’ve already played today’s reel. ':''}Next reel in {untilNextReel(now)}.</p>}
+   {run.kind==='daily'&&<DailyFourNext/>}
    <div className="practice-actions">
     <button type="button" className="practice-primary" onClick={()=>void send(rewindShareText(run,day))}>{run.kind==='daily'?<><Share2 size={18} aria-hidden="true"/>Share result</>:<><Link2 size={18} aria-hidden="true"/>Challenge a friend</>}</button>
     <button type="button" className="practice-share" onClick={fresh}><Rewind size={18} aria-hidden="true"/>{run.kind==='daily'?'Play endless':'New reel'}</button>

@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentType} from 'react';
 import {createPortal} from 'react-dom';
 import {Dialog} from 'radix-ui';
-import {Award,CalendarCheck,Check,Clapperboard,Crosshair,Crown,Flame,Gem,Lock,Medal,Moon,Rocket,Sparkles,Star,Target,Trophy,Tv,Users,X,Zap} from 'lucide-react';
+import {Award,CalendarCheck,Check,Clapperboard,Crosshair,Crown,Flame,Gem,Lock,Medal,Moon,Rocket,Sparkles,Star,Target,Ticket,Trophy,Tv,Users,X,Zap} from 'lucide-react';
 import {achievements,awardNotice,achievementProgress,levelInfo,matchEventFromResult,parseProgression,progressionStorageKey,type Achievement,type Award as ProgressAward,type AwardNotice,type ProgressionState} from '@/lib/progression';
 import {awardProgress,progressionEventName} from '@/lib/progression-store';
 import type {PassportResult} from '@/lib/movie-night-passport';
@@ -11,7 +11,7 @@ type Icon=ComponentType<{size?:number;'aria-hidden'?:boolean|'true'|'false'}>;
 const icons:Record<string,Icon>={
  'first-blood':Crosshair,'clue-1-sniper':Target,'one-shot-legend':Gem,'daily-3':CalendarCheck,'daily-7':CalendarCheck,'daily-30':Crown,'daily-one-take':Zap,
  'blitz-10':Rocket,'binge-watcher':Tv,'host-with-the-most':Clapperboard,'first-win':Medal,'champion':Trophy,'squad-regular':Users,'perfect-game':Sparkles,
- 'on-fire':Flame,'night-owl':Moon,'century':Award,'rising-star':Star,
+ 'on-fire':Flame,'night-owl':Moon,'century':Award,'clean-sweep':Ticket,'sweep-7':CalendarCheck,'perfect-twelve':Gem,'rising-star':Star,
 };
 type Toast=AwardNotice&{id:number};
 /** Awards can land back to back (last round, then the match), so keep two at most. */

@@ -10,6 +10,8 @@ import {juice} from '@/lib/juice';
 import {playJuice} from '@/lib/juice-sound';
 import {buildPosterIndex,posterMap,posterSourcesUrl,posterUrl,type PosterSources} from '@/lib/poster-peek';
 import {poolIndices,practicePools,type PracticePool} from '@/lib/practice';
+import {DailyFourNext} from '@/components/daily-four';
+import {noteDaily} from '@/lib/daily-four-store';
 import {awardProgress} from '@/lib/progression-store';
 import {liveStreak,newSeed,parseChallenge,untilNextReel} from '@/lib/rewind';
 import {buildRoll,callTicket,dailyRollSeed,foilKept,goldenTicket,newFoil,parseScratchSave,rollHits,rollTotal,saveDailyRoll,saveRollBest,scratchCardData,scratchClueCost,scratchDay,scratchMax,scratchNumber,scratchShareText,scratchStorageKey,scratchTickets,startRoll,ticketGrade,ticketValue,unpackFoil,type Foil,type ScratchResult,type ScratchRun,type ScratchSave} from '@/lib/scratch';
@@ -105,6 +107,7 @@ export function ScratchGame({onBack}:{onBack:()=>void}){
   const beat=target>0&&points>target;
   if(best||beat||hits===run.deck.length)juice('best');else playJuice('finish');
   awardProgress({kind:'scratch',id:run.kind==='daily'?`so:${day}`:`so:${runId.current}`,at:Date.now(),hits,points,daily:run.kind==='daily'});
+  if(run.kind==='daily')noteDaily('scratch',day,points);
   setAnnounce(`Roll finished. ${points} points, ${hits} of ${run.deck.length} winners.${best?' New best!':''}${target?beat?' You beat the challenge!':` The score to beat was ${target}.`:''}`);
  }
  useEffect(()=>{if(result&&!over)next.current?.focus({preventScroll:true});},[result,over]);
@@ -197,6 +200,7 @@ export function ScratchGame({onBack}:{onBack:()=>void}){
    {target>0&&<p className="cap-versus so-versus" data-won={total>target}>{total>target?`Challenge beaten by ${num(total-target)} points.`:total===target?'Dead heat. Exactly the same score.':`${num(target-total)} points short of ${num(target)}.`}</p>}
    <div className="practice-stats"><div><b>{rollHits(run.results)}/{run.results.length}</b><span>Winners</span></div><div><b>{foilKept(run.results)}%</b><span>Foil left</span></div><div><b>{run.kind==='daily'?liveStreak(save.streak,day):num(save.bests[run.pool]??0)}</b><span>{run.kind==='daily'?'Day streak':'Personal best'}</span></div></div>
    {run.kind==='daily'&&<p className="practice-lede">{review?'You’ve already scratched today’s roll. ':''}Next roll in {untilNextReel(now)}.</p>}
+   {run.kind==='daily'&&<DailyFourNext/>}
    <div className="practice-actions">
     <button type="button" className="practice-primary" onClick={()=>void send(scratchShareText(run,day))}>{run.kind==='daily'?<><Share2 size={18} aria-hidden="true"/>Share result</>:<><Link2 size={18} aria-hidden="true"/>Challenge a friend</>}</button>
     <button type="button" className="practice-share" onClick={fresh}><RotateCcw size={18} aria-hidden="true"/>{run.kind==='daily'?'Play a free roll':'New roll'}</button>

@@ -8,6 +8,8 @@ import {juice} from '@/lib/juice';
 import {playJuice} from '@/lib/juice-sound';
 import {buildPosterIndex,posterMap,posterSourcesUrl,posterUrl,type PosterSources} from '@/lib/poster-peek';
 import {shuffle} from '@/lib/practice';
+import {DailyFourNext} from '@/components/daily-four';
+import {noteDaily} from '@/lib/daily-four-store';
 import {awardProgress} from '@/lib/progression-store';
 import {buildRsBoard,buyRsClue,groupOf,judge,linkLine,nextClue,parseRsChallenge,parseRsSave,pullString,replayRs,rsBank,rsCardData,rsClueCost,rsDailySeed,rsDay,rsGroupSize,rsGroups,rsHearts,rsLevels,rsMaxPoints,rsMistakes,rsNumber,rsPoints,rsShareText,rsStorageKey,rsWon,saveRsBest,saveRsDaily,startRs,type RsBoard,type RsGroup,type RsLevel,type RsRun,type RsSave} from '@/lib/redstring';
 import {liveStreak,newSeed,untilNextReel} from '@/lib/rewind';
@@ -97,7 +99,7 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
  function startDaily(){
   const d=rsDay(Date.now()),seed=rsDailySeed(d),b=lay(seed,'daily');if(!b){setFailed(true);return;}
   const r=replayRs(seed,b,save.daily?.day===d?save.daily:undefined);
-  setDay(d);begin(r,r.over);
+  setDay(d);begin(r,r.over);if(r.over)noteDaily('string',d,rsPoints(r));
  }
  function startFree(l:RsLevel,seed:string){const b=lay(seed,l);if(!b){setFailed(true);return;}setDay(rsDay(Date.now()));begin(startRs('free',l,seed,b));}
  function fresh(){setChallenge(null);window.history.replaceState(null,'','?string=1');startFree(run?.kind==='free'?run.level:level,newSeed());}
@@ -141,6 +143,7 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
   else{const b=saveRsBest(save,r.level,score);next=b.save;best=b.isBest;}
   keep(next);setIsBest(best);
   awardProgress({kind:'string',id:r.kind==='daily'?`rs:${day}`:`rs:${runId.current}`,at:Date.now(),groups:r.solved.length,points:score,daily:r.kind==='daily'});
+  if(r.kind==='daily')noteDaily('string',day,score);
   if(won)juice('win');else playJuice('finish');
  }
  function pullIt(){
@@ -254,6 +257,7 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
    {target>0&&<p className="cap-versus rs-versus" data-won={points>target}>{points>target?`Challenge beaten by ${num(points-target)} points.`:points===target?'Dead heat. Exactly the same score.':`${num(target-points)} points short of ${num(target)}.`}</p>}
    <div className="practice-stats"><div><b>{run.solved.length}/{rsGroups}</b><span>Groups</span></div><div><b>{rsMistakes(run)}</b><span>Mistakes</span></div><div><b>{run.kind==='daily'?liveStreak(save.streak,day):num(save.bests[run.level]??0)}</b><span>{run.kind==='daily'?'Day streak':'Personal best'}</span></div></div>
    {run.kind==='daily'&&<p className="practice-lede">{review?'You’ve already cracked today’s board open. ':''}Next board in {untilNextReel(now)}.</p>}
+   {run.kind==='daily'&&<DailyFourNext/>}
    <div className="practice-actions">
     <button type="button" className="practice-primary" onClick={()=>void send(rsShareText(run,day))}>{run.kind==='daily'?<><Share2 size={18} aria-hidden="true"/>Share result</>:<><Link2 size={18} aria-hidden="true"/>Challenge a friend</>}</button>
     <button type="button" className="practice-share" onClick={fresh}><RotateCcw size={18} aria-hidden="true"/>{run.kind==='daily'?'Play a free board':'New board'}</button>
@@ -273,6 +277,6 @@ export function RedStringHomeLink({onOpen}:{onOpen:()=>void}){
  const at:Pt[]=[{x:24,y:14},{x:72,y:24},{x:120,y:12}];
  return <a href="?string=1" className="rw-tile rs-home" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
   <span className="rs-home-art" aria-hidden="true">{['the-departed','django-unchained','the-revenant'].map((s,i)=><i key={s} style={{backgroundImage:`url(${posterUrl(s)})`}} data-i={i}/>)}<svg viewBox="0 0 144 84">{at.slice(1).map((p,i)=><path key={i} d={strand(at[i],p,false)}/>)}{at.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5"/>)}</svg></span>
-  <span className="rw-tile-copy"><small>New · Daily board</small><strong>Red String</strong><span>16 posters, 4 secret links. Pin the four that share a star.</span></span>
+  <span className="rw-tile-copy"><small>Daily board</small><strong>Red String</strong><span>16 posters, 4 secret links. Pin the four that share a star.</span></span>
  </a>;
 }

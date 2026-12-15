@@ -8,6 +8,7 @@ import {CapGame,CapHomeLink} from '@/components/cap-game';
 import {FaceoffGame,FaceoffHomeLink} from '@/components/faceoff-game';
 import {ScratchGame,ScratchHomeLink} from '@/components/scratch-game';
 import {RedStringGame,RedStringHomeLink} from '@/components/redstring-game';
+import {DailyFour,dfOpenEvent,type DfScreen} from '@/components/daily-four';
 import {DailyHomeLaunch} from '@/components/daily-home-launch';
 import {LeaderboardHomeLink} from '@/components/leaderboard';
 import {MultiplayerResultCard} from '@/components/multiplayer-result-card';
@@ -69,6 +70,16 @@ export default function Home(){
  const offset=useRef(0),current=useRef<Session|null>(null),latest=useRef({version:-1,serverNow:0}),input=useRef<HTMLInputElement>(null),recovering=useRef(false),actionLock=useRef(false),joinToken=useRef(crypto.randomUUID());
  function accept(data:Game){if(!acceptsSnapshot(data,latest.current))return;latest.current={version:data.version,serverNow:data.serverNow};setFatalError('');setError(errorAfterRecovery(recovering.current));recovering.current=false;offset.current=data.serverNow-Date.now();setGame(withPlayedRounds(data));if(data.status==='playing')setRoomTab('game');setNow(Date.now()+offset.current);setOnline(true);}
  useEffect(()=>{const invite=normalizeRoomCode(new URLSearchParams(window.location.search).get('room')||'');if(!invite&&new URLSearchParams(window.location.search).has('daily'))setEntryStep('daily');else if(!invite&&new URLSearchParams(window.location.search).has('practice'))setEntryStep('practice');else if(!invite&&new URLSearchParams(window.location.search).has('rewind'))setEntryStep('rewind');else if(!invite&&new URLSearchParams(window.location.search).has('cap'))setEntryStep('cap');else if(!invite&&new URLSearchParams(window.location.search).has('faceoff'))setEntryStep('faceoff');else if(!invite&&new URLSearchParams(window.location.search).has('scratch'))setEntryStep('scratch');else if(!invite&&new URLSearchParams(window.location.search).has('string'))setEntryStep('string');else if(!invite&&new URLSearchParams(window.location.search).has('play'))setEntryStep('rooms');if(invite){setCode(invite);setMode('join');setEntryStep('rooms');}try{const value=JSON.parse(sessionStorage.getItem('movie-clues-session')||'null');if(value?.code&&value?.token&&(!invite||value.code===invite)){current.current=value;setSession(value);return;}const recent=parseRecoverableSession(localStorage.getItem(recentRoomKey));if(recent&&(!invite||recent.session.code===invite))setResumeSession(recent.session);else if(localStorage.getItem(recentRoomKey))clearRecoverableSession(localStorage);}catch{}},[]);
+ // Tickets on the Daily Four strip, and the "next puzzle" link on every daily result, jump straight between games.
+ useEffect(()=>{
+  const steps:Record<DfScreen,[string,string]>={home:['landing',''],premiere:['daily','?daily=1'],string:['string','?string=1'],scratch:['scratch','?scratch=1'],reel:['rewind','?rewind=1']};
+  const onOpen=(e:Event)=>{
+   const to=(e as CustomEvent<DfScreen>).detail,step=steps[to];if(!step)return;
+   window.history.replaceState(null,'',step[1]||window.location.pathname);setEntryStep(step[0]);
+   if(to==='home')setTimeout(()=>{document.getElementById('daily-four')?.scrollIntoView({block:'center'});document.getElementById('df-title')?.focus({preventScroll:true});},60);else window.scrollTo({top:0});
+  };
+  window.addEventListener(dfOpenEvent,onOpen);return()=>window.removeEventListener(dfOpenEvent,onOpen);
+ },[]);
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()+offset.current),200);return()=>clearInterval(id);},[]);
  useEffect(()=>{if(!session)return;let alive=true;let terminal=false;const controller=new AbortController();
  async function poll(){try{const response=await gameRequest<Game & {error?:string}>({...session,action:'state'},{signal:controller.signal});const data=response.data;
@@ -116,20 +127,13 @@ export default function Home(){
  {!session?(entryStep==='practice'?<SoloPractice onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='daily'?<DailyPremiere onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='rewind'?<RewindGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='cap'?<CapGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='faceoff'?<FaceoffGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='scratch'?<ScratchGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='string'?<RedStringGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='landing'?<section className="gz-landing" aria-labelledby="tc-title">
 <div className="gz-hero">
  <div className="gz-copy">
-  <p className="gz-chip"><span className="gz-chip-dot" aria-hidden="true"/>New: Red String</p>
+  <p className="gz-chip"><span className="gz-chip-dot" aria-hidden="true"/>New: Daily Four</p>
   <h1 id="tc-title" className="gz-title">Guess the movie in <span className="gz-grad">3&nbsp;clues.</span></h1>
-  <p className="gz-sub">Faster guess, bigger score. Run it with the squad or take on today’s Daily.</p>
+  <p className="gz-sub">Faster guess, bigger score. Run it with the squad or sweep today’s four puzzles.</p>
   {resumePrompt}
   <div className="gz-actions">
    <a href="?play=1" className="gz-btn gz-btn-primary landing-play" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setEntryStep('rooms');setError('');window.history.replaceState(null,'','?play=1');}}><Users size={20} aria-hidden="true"/>Play with friends</a>
    <DailyHomeLaunch className="gz-btn gz-btn-ghost" href="?daily=1" onOpen={()=>{setEntryStep('daily');window.history.replaceState(null,'','?daily=1');}}/>
-  </div>
-  <div className="gz-quick">
-   <RedStringHomeLink onOpen={()=>{setEntryStep('string');window.history.replaceState(null,'','?string=1');}}/>
-   <ScratchHomeLink onOpen={()=>{setEntryStep('scratch');window.history.replaceState(null,'','?scratch=1');}}/>
-   <FaceoffHomeLink onOpen={()=>{setEntryStep('faceoff');window.history.replaceState(null,'','?faceoff=1');}}/>
-   <CapHomeLink onOpen={()=>{setEntryStep('cap');window.history.replaceState(null,'','?cap=1');}}/>
-   <RewindHomeLink onOpen={()=>{setEntryStep('rewind');window.history.replaceState(null,'','?rewind=1');}}/>
   </div>
   <a href="?practice=1" className="gz-solo" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setEntryStep('practice');window.history.replaceState(null,'','?practice=1');}}><Timer size={17} aria-hidden="true"/>Practice solo<span className="gz-solo-tag">Blitz mode</span></a>
   <LeaderboardHomeLink/>
@@ -147,6 +151,17 @@ export default function Home(){
    <div className="gz-pop">+300</div>
   </div>
  </div>
+ <DailyFour/>
+ <section className="gz-modes" aria-labelledby="gz-modes-title">
+  <h2 id="gz-modes-title">Pick a mode</h2>
+  <div className="gz-quick">
+   <RedStringHomeLink onOpen={()=>{setEntryStep('string');window.history.replaceState(null,'','?string=1');}}/>
+   <FaceoffHomeLink onOpen={()=>{setEntryStep('faceoff');window.history.replaceState(null,'','?faceoff=1');}}/>
+   <ScratchHomeLink onOpen={()=>{setEntryStep('scratch');window.history.replaceState(null,'','?scratch=1');}}/>
+   <CapHomeLink onOpen={()=>{setEntryStep('cap');window.history.replaceState(null,'','?cap=1');}}/>
+   <RewindHomeLink onOpen={()=>{setEntryStep('rewind');window.history.replaceState(null,'','?rewind=1');}}/>
+  </div>
+ </section>
 </div>
 <section className="gz-how" aria-labelledby="tc-how-title">
  <h2 id="tc-how-title">How it plays</h2>
