@@ -5,6 +5,7 @@ import {DailyPremiere} from '@/components/daily-premiere';
 import {SoloPractice} from '@/components/solo-practice';
 import {RewindGame,RewindHomeLink} from '@/components/rewind-game';
 import {CapGame,CapHomeLink} from '@/components/cap-game';
+import {FaceoffGame,FaceoffHomeLink} from '@/components/faceoff-game';
 import {DailyHomeLaunch} from '@/components/daily-home-launch';
 import {LeaderboardHomeLink} from '@/components/leaderboard';
 import {MultiplayerResultCard} from '@/components/multiplayer-result-card';
@@ -65,7 +66,7 @@ export default function Home(){
  const [doubleDown,setDoubleDown]=useState(false);
  const offset=useRef(0),current=useRef<Session|null>(null),latest=useRef({version:-1,serverNow:0}),input=useRef<HTMLInputElement>(null),recovering=useRef(false),actionLock=useRef(false),joinToken=useRef(crypto.randomUUID());
  function accept(data:Game){if(!acceptsSnapshot(data,latest.current))return;latest.current={version:data.version,serverNow:data.serverNow};setFatalError('');setError(errorAfterRecovery(recovering.current));recovering.current=false;offset.current=data.serverNow-Date.now();setGame(data);if(data.status==='playing')setRoomTab('game');setNow(Date.now()+offset.current);setOnline(true);}
- useEffect(()=>{const invite=normalizeRoomCode(new URLSearchParams(window.location.search).get('room')||'');if(!invite&&new URLSearchParams(window.location.search).has('daily'))setEntryStep('daily');else if(!invite&&new URLSearchParams(window.location.search).has('practice'))setEntryStep('practice');else if(!invite&&new URLSearchParams(window.location.search).has('rewind'))setEntryStep('rewind');else if(!invite&&new URLSearchParams(window.location.search).has('cap'))setEntryStep('cap');else if(!invite&&new URLSearchParams(window.location.search).has('play'))setEntryStep('rooms');if(invite){setCode(invite);setMode('join');setEntryStep('rooms');}try{const value=JSON.parse(sessionStorage.getItem('movie-clues-session')||'null');if(value?.code&&value?.token&&(!invite||value.code===invite)){current.current=value;setSession(value);return;}const recent=parseRecoverableSession(localStorage.getItem(recentRoomKey));if(recent&&(!invite||recent.session.code===invite))setResumeSession(recent.session);else if(localStorage.getItem(recentRoomKey))clearRecoverableSession(localStorage);}catch{}},[]);
+ useEffect(()=>{const invite=normalizeRoomCode(new URLSearchParams(window.location.search).get('room')||'');if(!invite&&new URLSearchParams(window.location.search).has('daily'))setEntryStep('daily');else if(!invite&&new URLSearchParams(window.location.search).has('practice'))setEntryStep('practice');else if(!invite&&new URLSearchParams(window.location.search).has('rewind'))setEntryStep('rewind');else if(!invite&&new URLSearchParams(window.location.search).has('cap'))setEntryStep('cap');else if(!invite&&new URLSearchParams(window.location.search).has('faceoff'))setEntryStep('faceoff');else if(!invite&&new URLSearchParams(window.location.search).has('play'))setEntryStep('rooms');if(invite){setCode(invite);setMode('join');setEntryStep('rooms');}try{const value=JSON.parse(sessionStorage.getItem('movie-clues-session')||'null');if(value?.code&&value?.token&&(!invite||value.code===invite)){current.current=value;setSession(value);return;}const recent=parseRecoverableSession(localStorage.getItem(recentRoomKey));if(recent&&(!invite||recent.session.code===invite))setResumeSession(recent.session);else if(localStorage.getItem(recentRoomKey))clearRecoverableSession(localStorage);}catch{}},[]);
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()+offset.current),200);return()=>clearInterval(id);},[]);
  useEffect(()=>{if(!session)return;let alive=true;let terminal=false;const controller=new AbortController();
  async function poll(){try{const response=await gameRequest<Game & {error?:string}>({...session,action:'state'},{signal:controller.signal});const data=response.data;
@@ -110,10 +111,10 @@ export default function Home(){
  return <><header className="tc-header"><div className="tc-header-inner">{/* A full page load is intended: the game lives at "/", so a client-side Link would not reset it. */}
  {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
  <a className="tc-home" href="/" aria-label="Three Clues home"><BrandMark/></a><nav className="tc-nav" aria-label="Site"><CinemaSound snapshot={game}/><ProgressionHud/>{(session||entryStep!=='landing')&&<ThemePicker/>}<HowToPlay/></nav></div></header><main><CinemaBackdrop subdued={!!session}/><ThemeFx/><ThemeTransition/><p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{roundAnnouncement(game)}</p><p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{game?.status==='playing'&&!waiting&&!game.me.spectator?timeWarning(seconds,game.stage):''}</p>
- {!session?(entryStep==='practice'?<SoloPractice onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='daily'?<DailyPremiere onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='rewind'?<RewindGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='cap'?<CapGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='landing'?<section className="gz-landing" aria-labelledby="tc-title">
+ {!session?(entryStep==='practice'?<SoloPractice onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='daily'?<DailyPremiere onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='rewind'?<RewindGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='cap'?<CapGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='faceoff'?<FaceoffGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='landing'?<section className="gz-landing" aria-labelledby="tc-title">
 <div className="gz-hero">
  <div className="gz-copy">
-  <p className="gz-chip"><span className="gz-chip-dot" aria-hidden="true"/>New: Cap or No Cap</p>
+  <p className="gz-chip"><span className="gz-chip-dot" aria-hidden="true"/>New: Face-Off for two</p>
   <h1 id="tc-title" className="gz-title">Guess the movie in <span className="gz-grad">3&nbsp;clues.</span></h1>
   <p className="gz-sub">Faster guess, bigger score. Run it with the squad or take on today’s Daily.</p>
   {resumePrompt}
@@ -122,6 +123,7 @@ export default function Home(){
    <DailyHomeLaunch className="gz-btn gz-btn-ghost" href="?daily=1" onOpen={()=>{setEntryStep('daily');window.history.replaceState(null,'','?daily=1');}}/>
   </div>
   <div className="gz-quick">
+   <FaceoffHomeLink onOpen={()=>{setEntryStep('faceoff');window.history.replaceState(null,'','?faceoff=1');}}/>
    <CapHomeLink onOpen={()=>{setEntryStep('cap');window.history.replaceState(null,'','?cap=1');}}/>
    <RewindHomeLink onOpen={()=>{setEntryStep('rewind');window.history.replaceState(null,'','?rewind=1');}}/>
   </div>

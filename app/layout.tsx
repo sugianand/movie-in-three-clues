@@ -16,6 +16,7 @@ import "./elimination.css";
 import "./peek.css";
 import "./rewind.css";
 import "./cap.css";
+import "./faceoff.css";
 import "./how-to-play.css";
 import "./themes-fx.css";
 import "./theme-modal.css";
