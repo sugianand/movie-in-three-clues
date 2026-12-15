@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Left on Read: a chat that texts you titles in emojis, over 150 hand-written plots, free tries for near misses, challenge links, and a Text your own plot maker that puts a whole emoji puzzle in a link (2026-12-15)
 - [x] Main Character: the phone-on-your-forehead party game. Tilt to answer, a new rule on every card in Chaos, names nobody may say, 1 to 8 players, fixable calls, a podium and a score card (2026-12-15)
 - [x] Quick Five: the static hero demo is now a playable five-round run, with a poster that sharpens behind the clues, challenge links and a saved best. On phones it sits right under the buttons (2026-12-15)
 - [x] Daily Four: the four dailies on one ticket strip with stars, stamps, a next-puzzle link on every daily result, clean sweep streak, share text and card, and three achievements. The landing's mode tiles moved into their own full-width grid (2026-12-15)
@@ -21,7 +22,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Main Character decks: one star, one decade or one director per night
 - [ ] Rewind pass-and-play: two players on one phone, taking turns on the same timeline
 - [ ] Practice challenge links: the same seeded deck and a score to beat, like Rewind's
-- [ ] Emoji clues: hand-written emoji strings as an optional clue type (original content, reviewed for fairness)
+- [ ] Left on Read daily: one shared chat a day with a streak (it would be a fifth daily, so decide how it sits beside the Daily Four strip)
+- [ ] Left on Read group chat: two or more players on one phone, first to reply wins the text
+- [ ] Reply-back results for texted plots: a link that tells your friend how many texts you needed
+- [ ] Emoji clues in Practice, reusing the Left on Read plots as an optional clue type
 - [ ] Round replay on the Practice results screen: step through each title's clues and your guesses
 - [ ] Themed share cards: match the card colours to the player's chosen theme
 - [ ] Cap or No Cap pass-and-play: hand the phone over, same deck, higher score wins

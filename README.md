@@ -63,6 +63,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Daily Scratch: the same roll for everyone, one try per UTC day with a day streak. Foil and clues are saved as you go, so a refresh never prints a fresh ticket. Free rolls have a choice of pool, and challenge links (`?scratch=pool.seed.score`) print a friend the same five tickets.
 - Works with touch, mouse or keyboard (arrow keys move the coin, Space or Shift and an arrow scratches, 1 to 4 picks a title). The foil takes its colours from your theme. No backend needed.
 
+### Left on Read (emoji plots)
+- A friend texts you a title in emojis, inside a chat that types, reacts and sends the poster when you get it. Three texts at most, vague to obvious: 300, 200 or 100 points. Miss all three and you get left on read.
+- Reply by typing (the same title search and typo rules as the rest of the game), ask for the next text with "huh??", or show four options for half points. A title that isn't in the bank, or the wrong film from the right franchise, is a free try.
+- Eight chats a run across four pools, with a personal best, XP, a score card and challenge links (`?read=pool.seed.score`) that open the same eight chats.
+- Text your own plot: pick any title in the bank, write three emoji texts and send the link. The whole puzzle travels in the link (`?read=dm...`), which hides the title and can only carry emoji, so there is nothing to store or moderate. Any finished chat can be forwarded the same way.
+- The emoji plots are hand-written for this game (`lib/emoji-plots.ts`). No backend needed.
+
 ### Main Character (phone on your forehead)
 - A party game for one phone. Hold it to your forehead: everyone sees the title except you, and they have to get you there. Tilt down for "got it", up to skip. The clock starts by itself once the phone is up.
 - Chaos deals a new rule on every card (act it, noises only, one word each, trailer voice, one-star review and more). Say it and Act it keep one rule all game.
