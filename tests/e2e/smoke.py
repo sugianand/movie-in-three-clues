@@ -314,6 +314,28 @@ def main_character(browser):
     ctx.close()
 
 
+def box_office_resume(browser):
+    """A Box Office run survives a refresh, and the numbers still add up after it."""
+    ctx, page = new_page(browser, "box", 390, 844)
+    page.goto(BASE + "/?box=1")
+    page.get_by_role("button", name="Open the doors").click()
+    page.locator(".bo-card").first.click()
+    expect(page.locator(".bo-options")).to_be_visible()
+    for title in range(2):
+        while page.locator(".bo-options").count():
+            page.locator(".bo-options button:not([disabled])").first.click()
+            page.wait_for_timeout(120)
+        expect(page.locator(".bo-sold .practice-primary")).to_contain_text("Next title")
+        page.locator(".bo-sold .practice-primary").click()
+        expect(page.locator(".bo-options")).to_be_visible()
+    sold = page.locator(".bo-goal p span").inner_text()
+    page.reload()
+    page.get_by_role("button", name="Pick it up").click()
+    expect(page.locator(".bo-play h2")).to_have_text("Title 3 of 3")
+    assert page.locator(".bo-goal p span").inner_text() == sold, "the resumed night sold a different number"
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -325,6 +347,7 @@ def main():
 
             check("5. Daily Scratch, left early", lambda: scratch_early_exit(browser))
             check("6. Main Character, pause and resume", lambda: main_character(browser))
+            check("7. Box Office, resumed", lambda: box_office_resume(browser))
 
             def prac():
                 try:

@@ -85,3 +85,11 @@ export function playScratch(speed:number){
   src.connect(band).connect(g).connect(master);src.start(t,Math.random()*.38,.1);
  }catch{}
 }
+
+/** Box Office: each crew card that fires plays the next note up, so a long chain sounds like one. */
+export function playChain(step:number){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ const scale=[0,2,4,7,9],n=Math.min(14,Math.max(0,step)),hz=392*Math.pow(2,(scale[n%5]+12*Math.floor(n/5))/12);
+ try{schedule(audio,[{hz,at:0,length:.12},{hz:hz*1.5,at:.03,length:.1,vol:.35}]);}catch{}
+}
