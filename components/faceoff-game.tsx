@@ -254,6 +254,6 @@ export function FaceoffGame({onBack}:{onBack:()=>void}){
 export function FaceoffHomeLink({onOpen}:{onOpen:()=>void}){
  return <a href="?faceoff=1" className="rw-tile fo-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
   <span className="fo-phone" aria-hidden="true"><span data-side="1"><i/><i/><i/><i/></span><b>VS</b><span data-side="0"><i/><i/><i/><i/></span></span>
-  <span className="rw-tile-copy"><small>New · 2 players</small><strong>Face-Off</strong><span>One screen, two players. First to tap it takes it.</span></span>
+  <span className="rw-tile-copy"><small>2 players</small><strong>Face-Off</strong><span>One screen, two players. First to tap it takes it.</span></span>
  </a>;
 }

@@ -70,3 +70,18 @@ export function playJuice(cue:SoundCue,force=false){
   else void audio.resume().then(()=>schedule(audio,cues[cue])).catch(()=>{});
  }catch{}
 }
+
+let grit:AudioBuffer|null=null,gritAt=0;
+/** Coin on foil: a short burst of filtered noise, brighter the faster the coin moves (speed runs 0 to 1). */
+export function playScratch(speed:number){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const now=performance.now();if(now-gritAt<45)return;gritAt=now;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ try{
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const src=audio.createBufferSource(),band=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime,v=Math.max(0,Math.min(1,speed));
+  src.buffer=grit;band.type='bandpass';band.frequency.value=2400+v*3200;band.Q.value=.8;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05+v*.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+  src.connect(band).connect(g).connect(master);src.start(t,Math.random()*.38,.1);
+ }catch{}
+}
