@@ -217,6 +217,6 @@ export function ScratchGame({onBack}:{onBack:()=>void}){
 export function ScratchHomeLink({onOpen}:{onOpen:()=>void}){
  return <a href="?scratch=1" className="rw-tile so-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
   <span className="so-tile-art" aria-hidden="true"><i style={{backgroundImage:`url(${posterUrl('jaws')})`}}/><svg viewBox="0 0 60 90" preserveAspectRatio="none"><defs><linearGradient id="so-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff2b8"/><stop offset=".35" stopColor="#d1921b"/><stop offset=".6" stopColor="#ffe58a"/><stop offset="1" stopColor="#b0740d"/></linearGradient><mask id="so-hole"><rect width="60" height="90" fill="#fff"/><path d="M14 34 44 22 16 48 48 38 20 62 46 54" fill="none" stroke="#000" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/></mask></defs><rect width="60" height="90" fill="url(#so-metal)" mask="url(#so-hole)"/></svg><u>3C</u></span>
-  <span className="rw-tile-copy"><small>New · Daily roll</small><strong>Scratch Off</strong><span>Name the poster. Scratch less, win more.</span></span>
+  <span className="rw-tile-copy"><small>Daily roll</small><strong>Scratch Off</strong><span>Name the poster. Scratch less, win more.</span></span>
  </a>;
 }

@@ -1,6 +1,6 @@
 'use client';
 import {Dialog} from 'radix-ui';
-import {Coins, Flame, Layers, Rewind, Smartphone, Swords, Timer, Users, X, Zap} from 'lucide-react';
+import {Coins, Flame, Layers, Pin, Rewind, Smartphone, Swords, Timer, Users, X, Zap} from 'lucide-react';
 
 /** Header "How to play" button that opens the rules in a modal instead of scrolling to the footer. */
 export function HowToPlay() {
@@ -40,6 +40,7 @@ export function HowToPlay() {
           <div><Users size={18} aria-hidden="true"/><strong>Classic &amp; Teams</strong><p>Highest total wins. In Teams, everyone guesses on their own and points add to the team.</p></div>
           <div><Swords size={18} aria-hidden="true"/><strong>Elimination</strong><p>3–8 players. Lowest round score is out each round. Last one standing wins.</p></div>
           <div><Smartphone size={18} aria-hidden="true"/><strong>Face-Off</strong><p>Two players, one screen, no room needed. First to tap the right title takes the round. A wrong tap locks you out.</p></div>
+          <div><Pin size={18} aria-hidden="true"/><strong>Red String</strong><p>Solo. Sixteen posters, four groups of four. Pin the ones that share a star or a director and pull the string. A new Daily String every day.</p></div>
           <div><Coins size={18} aria-hidden="true"/><strong>Scratch Off</strong><p>Solo. Scratch the foil off a poster and name it. The less you scratch, the more the ticket pays. A new Daily Scratch every day.</p></div>
           <div><Layers size={18} aria-hidden="true"/><strong>Cap or No Cap</strong><p>Solo, 60 seconds. Swipe left if the clue is a lie, right if it really belongs to the poster.</p></div>
           <div><Rewind size={18} aria-hidden="true"/><strong>Rewind</strong><p>Solo. Drop each poster in the right spot on the timeline. A new Daily Reel every day.</p></div>
