@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Quick Five: the static hero demo is now a playable five-round run, with a poster that sharpens behind the clues, challenge links and a saved best. On phones it sits right under the buttons (2026-12-15)
 - [x] Daily Four: the four dailies on one ticket strip with stars, stamps, a next-puzzle link on every daily result, clean sweep streak, share text and card, and three achievements. The landing's mode tiles moved into their own full-width grid (2026-12-15)
 - [x] Red String: sixteen posters, four hidden groups that share a star or director, pins and a string that snaps, Daily String with a streak, challenge links and a score card (2026-12-15)
 - [x] Scratch Off: scratch the foil off a poster with a coin, less scratched pays more, golden ticket, Daily Scratch with a streak, challenge links and a score card (2026-12-15)
@@ -18,7 +19,6 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Practice challenge links: the same seeded deck and a score to beat, like Rewind's
 - [ ] Emoji clues: hand-written emoji strings as an optional clue type (original content, reviewed for fairness)
 - [ ] Round replay on the Practice results screen: step through each title's clues and your guesses
-- [ ] Landing demo card that rotates through several example rounds instead of one
 - [ ] Themed share cards: match the card colours to the player's chosen theme
 - [ ] Cap or No Cap pass-and-play: hand the phone over, same deck, higher score wins
 - [ ] A Daily Cap deck: the same 20 cards for everyone, with a day streak
@@ -30,6 +30,8 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Achievements for Red String, Scratch Off, Cap, Rewind and Face-Off (only the Daily Four sweeps cover the newer modes so far)
 - [ ] Daily Four week view: the last seven strips as a row of mini tickets
 - [ ] Daily Four versus: a link that puts a friend's stars next to yours
+- [ ] Quick Five pools: a small switch for Hollywood, Indian or TV on the hero card
+- [ ] Bring the Quick Five poster reveal to Practice and room reveals
 
 ## Needs the owner
 

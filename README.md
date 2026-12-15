@@ -37,6 +37,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### Quick Five (play on the home screen)
+- The hero card is a real game: five rounds, three clues each, four titles to choose from, no sign-up and no page change.
+- The title's poster sits blurred behind the clues and sharpens with every one, then the whole card turns into the poster on the reveal.
+- Same rule as a match: one guess per clue. A wrong tap crosses that title out and opens the next clue. 300, 200 or 100 points a round, 1,500 for a flawless run.
+- The last screen shows your five posters, your best and a Challenge button. The link (`?five=seed.score`) puts the same five rounds on a friend's home screen with your score to beat. Share text shows squares only.
+- Works with touch, mouse, keyboard and screen readers. Runs in the browser; no backend needed.
+
 ### Daily Four (one strip, four puzzles)
 - The home screen deals the day's four dailies as a strip of cinema tickets: Premiere, String, Scratch and Reel. A ticket stays dark until you play it, then lights up and gets stamped with your result and up to three stars.
 - Every daily's result screen shows where the strip stands, with one tap to the next puzzle. A half-played one is offered first.
@@ -131,12 +138,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 86 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 87 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- Quick Five: five different titles per seed, one guess per clue, scoring, links, spoiler-free sharing.
 - Daily Four: star cut-offs, first result stands, one sweep per day, streaks, rollover, spoiler-free sharing.
 - Red String: one solution per board (checked by brute force), red herrings, hearts and clues, daily resume and streaks, links, spoiler-free sharing.
 - Scratch Off: fair rolls, foil and pricing, voids and golden tickets, daily saves, links.
