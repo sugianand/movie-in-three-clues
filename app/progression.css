@@ -76,6 +76,12 @@
  .pg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pg-ach-grid{grid-template-columns:minmax(0,1fr)}
  .pg-toasts{bottom:calc(12px + env(safe-area-inset-bottom))}
+ /* Small screen: only the newest one shows, so the result and its buttons stay readable. */
+ .pg-toast:not(:last-child){display:none}
+ .pg-toast:not(.pg-toast-xp){gap:10px;padding:8px 6px 8px 8px}
+ .pg-toast:not(.pg-toast-xp) .pg-toast-icon{width:36px;height:36px}
+ .pg-toast .pg-toast-copy strong{font-size:14px}
+ .pg-toast .pg-toast-copy span{font-size:13px;line-height:1.25}
 }
 @keyframes pg-sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){

@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type 
 import {createPortal} from 'react-dom';
 import {Dialog} from 'radix-ui';
 import {Award,CalendarCheck,Check,Clapperboard,Crosshair,Crown,Flame,Gem,Lock,Medal,Moon,Rocket,Sparkles,Star,Target,Trophy,Tv,Users,X,Zap} from 'lucide-react';
-import {achievements,achievementProgress,levelInfo,rankForLevel,matchEventFromResult,parseProgression,progressionStorageKey,type Achievement,type Award as ProgressAward,type ProgressionState} from '@/lib/progression';
+import {achievements,awardNotice,achievementProgress,levelInfo,matchEventFromResult,parseProgression,progressionStorageKey,type Achievement,type Award as ProgressAward,type AwardNotice,type ProgressionState} from '@/lib/progression';
 import {awardProgress,progressionEventName} from '@/lib/progression-store';
 import type {PassportResult} from '@/lib/movie-night-passport';
 
@@ -13,7 +13,9 @@ const icons:Record<string,Icon>={
  'blitz-10':Rocket,'binge-watcher':Tv,'host-with-the-most':Clapperboard,'first-win':Medal,'champion':Trophy,'squad-regular':Users,'perfect-game':Sparkles,
  'on-fire':Flame,'night-owl':Moon,'century':Award,'rising-star':Star,
 };
-type Toast={id:number;kind:'xp'|'level'|'achievement';title:string;detail:string;icon:'xp'|'level'|string};
+type Toast=AwardNotice&{id:number};
+/** Awards can land back to back (last round, then the match), so keep two at most. */
+const maxToasts=2;
 
 function Ring({progress,level,size=44,stroke=4}:{progress:number;level:number;size?:number;stroke?:number}){
  const r=(size-stroke)/2,c=2*Math.PI*r;
@@ -35,19 +37,15 @@ export function ProgressionHud(){
  const mounted=useSyncExternalStore(noopSubscribe,()=>true,()=>false),raw=useSyncExternalStore(subscribeProgress,readRaw,()=>null),state=useMemo<ProgressionState>(()=>parseProgression(raw),[raw]),[open,setOpen]=useState(false),[toasts,setToasts]=useState<Toast[]>([]);
  const seq=useRef(0),timers=useRef(new Map<number,ReturnType<typeof setTimeout>>());
  const dismiss=useCallback((id:number)=>{clearTimeout(timers.current.get(id));timers.current.delete(id);setToasts(t=>t.filter(x=>x.id!==id));},[]);
- const push=useCallback((list:Omit<Toast,'id'>[])=>{
-  const added=list.map(t=>({...t,id:++seq.current}));
-  setToasts(t=>[...t,...added].slice(-4));
-  for(const t of added)timers.current.set(t.id,setTimeout(()=>dismiss(t.id),t.kind==='xp'?3200:t.kind==='level'?7000:6000));
+ const push=useCallback((notice:AwardNotice)=>{
+  const id=++seq.current;
+  setToasts(t=>[...t.filter(x=>x.kind!=='xp'),{...notice,id}].slice(-maxToasts));
+  timers.current.set(id,setTimeout(()=>dismiss(id),notice.kind==='xp'?3200:notice.kind==='level'?7000:6000));
  },[dismiss]);
  useEffect(()=>{
   function onAward(e:Event){
    const award=(e as CustomEvent<ProgressAward>).detail;if(!award)return;
-   const list:Omit<Toast,'id'>[]=[];
-   if(award.leveledUp){list.push({kind:'level',icon:'level',title:'Level up!',detail:`Level ${award.levelAfter} · ${rankForLevel(award.levelAfter).name}`});}
-   for(const a of award.unlocked)list.push({kind:'achievement',icon:a.id,title:'Achievement unlocked',detail:`${a.title} · +${a.xp} XP`});
-   if(!list.length&&award.xp>0)list.push({kind:'xp',icon:'xp',title:`+${award.xp} XP`,detail:''});
-   if(list.length)push(list);
+   const notice=awardNotice(award);if(notice)push(notice);
   }
   window.addEventListener(progressionEventName,onAward);
   const pending=timers.current;

@@ -158,6 +158,16 @@ export function achievementProgress(a:Achievement,state:ProgressionState){
 /* ---------- Applying an event ---------- */
 export type Award={eventId:string;duplicate:boolean;xp:number;bonusXp:number;levelBefore:number;levelAfter:number;leveledUp:boolean;unlocked:Achievement[]};
 
+export type AwardNotice={kind:'xp'|'level'|'achievement';title:string;detail:string;icon:string};
+/** One pop-up per award, however much it unlocked, so a big finish never stacks cards over the result. */
+export function awardNotice(award:Award):AwardNotice|null{
+ const n=award.unlocked.length;
+ if(award.leveledUp)return {kind:'level',icon:'level',title:'Level up!',detail:`Level ${award.levelAfter} · ${rankForLevel(award.levelAfter).name}${n?` · ${n} ${n===1?'achievement':'achievements'}`:''}`};
+ if(n===1)return {kind:'achievement',icon:award.unlocked[0].id,title:'Achievement unlocked',detail:`${award.unlocked[0].title} · +${award.unlocked[0].xp} XP`};
+ if(n)return {kind:'achievement',icon:award.unlocked[0].id,title:`${n} achievements`,detail:`${award.unlocked[0].title} and ${n-1} more · +${award.unlocked.reduce((sum,a)=>sum+a.xp,0)} XP`};
+ return award.xp>0?{kind:'xp',icon:'xp',title:`+${award.xp} XP`,detail:''}:null;
+}
+
 function isNightOwl(at:number){const d=new Date(at);return Number.isFinite(d.getTime())&&d.getHours()<5;}
 
 function updateStats(prev:ProgressStats,event:ProgressEvent):ProgressStats{

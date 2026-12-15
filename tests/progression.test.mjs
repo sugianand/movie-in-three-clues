@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {xpForLevel,levelForXp,levelInfo,rankForLevel,maxLevel,ranks,xpForEvent,applyEvent,emptyProgression,parseProgression,achievements,achievementProgress,matchEventFromResult,progressionStorageKey} from '../lib/progression.ts';
+import {xpForLevel,levelForXp,levelInfo,rankForLevel,awardNotice,maxLevel,ranks,xpForEvent,applyEvent,emptyProgression,parseProgression,achievements,achievementProgress,matchEventFromResult,progressionStorageKey} from '../lib/progression.ts';
 import {awardProgress,readProgression} from '../lib/progression-store.ts';
 
 // Level curve: monotonic, 25 levels, named ranks.
@@ -121,6 +121,16 @@ const later=applyEvent(s20.state,survive(30,'sr2'));assert.equal(later.award.bon
 assert.equal(applyEvent(emptyProgression(),{...blitz(25),mode:'classic',id:'c25'}).state.stats.bestSurvival,0,'only survival runs count');
 assert.equal(parseProgression(JSON.stringify(s20.state)).stats.bestSurvival,20);assert.equal(parseProgression({stats:{}}).stats.bestSurvival,0);
 const svMem=mem();assert.ok(awardProgress(sround(5),svMem));assert.equal(awardProgress(sround(5),svMem),null);
+// One pop-up per award: a finish that unlocks several things must not stack cards over the result.
+{
+ const won={eventId:'n',duplicate:false,xp:40,bonusXp:0,levelBefore:2,levelAfter:2,leveledUp:false,unlocked:[]},[first,second,third]=achievements;
+ assert.deepEqual(awardNotice(won),{kind:'xp',icon:'xp',title:'+40 XP',detail:''});
+ assert.equal(awardNotice({...won,xp:0}),null);
+ assert.deepEqual(awardNotice({...won,unlocked:[first]}),{kind:'achievement',icon:first.id,title:'Achievement unlocked',detail:`${first.title} · +${first.xp} XP`});
+ assert.deepEqual(awardNotice({...won,unlocked:[first,second,third]}),{kind:'achievement',icon:first.id,title:'3 achievements',detail:`${first.title} and 2 more · +${first.xp+second.xp+third.xp} XP`});
+ assert.equal(awardNotice({...won,levelAfter:4,leveledUp:true}).detail,'Level 4 · Stand-in');
+ assert.equal(awardNotice({...won,levelAfter:4,leveledUp:true,unlocked:[first]}).detail,'Level 4 · Stand-in · 1 achievement');
+}
 console.log('PASS: level curve, ranks, XP weights, idempotent awards, achievements, parsing, match events, storage safety.');
 {
  const base={kind:'match',id:'m:ELIM:1',at:1e12,won:true,solves:2,firstClues:1,rounds:4,host:false,tv:false,elimination:true};
