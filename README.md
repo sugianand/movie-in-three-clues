@@ -44,6 +44,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - The last screen shows your five posters, your best and a Challenge button. The link (`?five=seed.score`) puts the same five rounds on a friend's home screen with your score to beat. Share text shows squares only.
 - Works with touch, mouse, keyboard and screen readers. Runs in the browser; no backend needed.
 
+### Box Office (build a run)
+- Every title you name sells tickets: seats times hype. A solve starts at 100 seats and 3, 2 or 1 hype by clue, and your crew cards stack on top one at a time while the sum climbs.
+- Six nights of three titles, each with a target to sell. Miss it and the show closes. Make all six and you can cash out or go on tour with rising targets.
+- Before each night you sign one of three crew cards (22 in all, three tiers, two shuffles a run). Some add seats or hype, some multiply, and some bend the rules: a free wrong guess, a title crossed out, one missed target forgiven.
+- Every third night a critic changes a rule (no clue 1, no clue 3, hype starts at 1, or 40 seats). You see who is coming, so you can build for it.
+- Cards that depend on the hidden title (its year, language or length) stay out of the live number, so the sum never gives the answer away.
+- A run is stored as its seed and your moves, so a refresh picks up exactly where you left off. Challenge links (`?box=pool.seed.score`) give a friend the same titles, critics and offers. Personal bests, XP and a score card. No backend needed.
+
 ### Daily Four (one strip, four puzzles)
 - The home screen deals the day's four dailies as a strip of cinema tickets: Premiere, String, Scratch and Reel. A ticket stays dark until you play it, then lights up and gets stamped with your result and up to three stars.
 - Every daily's result screen shows where the strip stands, with one tap to the next puzzle. A half-played one is offered first.

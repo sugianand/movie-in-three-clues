@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Box Office: a build-your-own-combo run. Seats times hype, 22 crew cards, critics every third night, rising targets, a tour after night six, saves that survive a refresh, challenge links and a score card (2026-12-15)
 - [x] Left on Read: a chat that texts you titles in emojis, over 150 hand-written plots, free tries for near misses, challenge links, and a Text your own plot maker that puts a whole emoji puzzle in a link (2026-12-15)
 - [x] Main Character: the phone-on-your-forehead party game. Tilt to answer, a new rule on every card in Chaos, names nobody may say, 1 to 8 players, fixable calls, a podium and a score card (2026-12-15)
 - [x] Quick Five: the static hero demo is now a playable five-round run, with a poster that sharpens behind the clues, challenge links and a saved best. On phones it sits right under the buttons (2026-12-15)
@@ -17,6 +18,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Box Office unlocks: new crew cards that open up at XP levels, with a collection screen
+- [ ] Box Office daily run: one shared seed a day (a fifth daily, so decide how it sits beside the Daily Four strip)
+- [ ] Box Office crew lab: sell or swap a card between nights, so long tours stay a choice
+- [ ] Box Office achievements: first sell-out, a 10,000 ticket sale, a sell-out with no star cards
 - [ ] Main Character clips: opt-in front camera recording of the friends acting it out, saved on the phone with the titles on top
 - [ ] Main Character teams: two sides, the other team picks your rule
 - [ ] Main Character decks: one star, one decade or one director per night
