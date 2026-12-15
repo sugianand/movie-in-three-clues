@@ -46,7 +46,7 @@ export function posterSlugFor(index:PosterIndex,movie:Pick<Movie,'title'|'year'|
  return bestScore>0?best:undefined;
 }
 /** Map every bank index that has a poster to its slug. */
-export function posterMap(index:PosterIndex,bank:readonly Movie[],ids:Iterable<number>):Map<number,string>{
+export function posterMap(index:PosterIndex,bank:readonly Pick<Movie,'title'|'year'|'region'>[],ids:Iterable<number>):Map<number,string>{
  const out=new Map<number,string>();
  for(const i of ids){const m=bank[i];if(!m)continue;const slug=posterSlugFor(index,m);if(slug)out.set(i,slug);}
  return out;
