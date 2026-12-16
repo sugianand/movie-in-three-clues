@@ -59,6 +59,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - 908 cards to collect, and 28 sets by star or director. Chase a set and every pack holds a card you are missing from it; finishing one pays two packs. Doubles turn into stubs (ten buy a pack) and a better finish upgrades your card.
 - The binder filters by finish, and any card opens up close and turns over to its credits and first clue. A pull can be shared as an image. Cards are saved the moment the foil tears, in this browser only. No backend needed.
 
+### End Credits (your play, as a film)
+- A one-minute, full-screen film made from your own history: games finished, the share you solved on clue one, the hour you play most, your records, and rolling credits with your games in the jobs. Tap to skip, hold to pause, or use the arrow keys.
+- A pop quiz in the middle asks which game you played the most, and the film ends by casting you in one of ten roles, each with its own mascot and the number that earned it.
+- Share a 1080x1920 poster, with your name on it if you like, or a link that plays your film on a friend's phone. The link holds totals and the rough shape of your day, never titles. A friend with their own history also sees how well you two go together.
+- A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
+- Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
+
 ### Claw Machine (grab the movie)
 - Nine poster capsules sit in a pit and three clues describe one of them. Steer the claw over it and drop. The screen under the window names whatever the claw would grab: green holds, amber slips.
 - The pile is real physics: capsules roll, stack and bury each other. Shake the machine to dig one out, but shake it four times in five seconds and it tilts. If nobody could reach the right capsule, the fans stir the pile for you.
@@ -200,12 +207,13 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 92 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 96 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
+- End Credits: one diary entry per award, rebuilding from the log, broken saves and links, every role reachable, readable role colours, one quiz answer, mutual chemistry.
 - Quick Five: five different titles per seed, one guess per clue, scoring, links, spoiler-free sharing.
 - Poster Packs: real credits behind every set, published odds, packs from XP and days, the chased card in every pack, dry-run limit, stubs, broken saves.
 - Director's Cut: every poster checked against its rule in all four pools, one right poster per clue throw, streaks and takes, the blade geometry, links.

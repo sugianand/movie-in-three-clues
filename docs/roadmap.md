@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] End Credits: your own history as a one-minute, tap-through film. Nine scenes, a pop quiz about you, a 24 hour dial, ten roles with their own mascots, a story-sized poster to share, and links friends can watch that end with how well you two go together. A play diary now counts games, hours and days. The "New" chip, a home strip and the profile open it (2026-12-16)
 - [x] Claw Machine: steer a swinging claw into a pit of poster capsules and grab the one the clues describe. Real pile physics, a shake button that can tilt, six machines with their own trick, gold capsules, a no-clock version, challenge links and a score card. It is channel 02 on the TV, and the "New" chip on the home page opens it (2026-12-16)
 - [x] The channel TV: the ten stacked mode banners are now a TV you flip through, with thirteen animated channels, static, a Surprise me surf you can stop, swipes, a one-tap guide with filters, and a different set for each theme. The phone home page is about 900px shorter (2026-12-16)
 - [x] Doomscroll: an endless full-screen feed of five-second puzzles in eight kinds, with a phone battery as your only life, a clock that runs through the night, viral streaks, a screen time report, a no-clock version, challenge links and a score card (2026-12-15)
@@ -23,6 +24,11 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] End Credits scenes about taste: favourite decade, star and director, once games log which titles were solved
+- [ ] End Credits by month or year: the diary already keeps days, so add per-month counts and a "this month" cut
+- [ ] End Credits as a video: record the film to a file, for stories
+- [ ] End Credits duo poster: both mascots on one card after a friend's film
+- [ ] Use the ten mascots as player avatars in rooms and Face-Off
 - [ ] Claw Machine versus: two claws over one pit, first to the capsule keeps it
 - [ ] Claw Machine prizes: a capsule you win has a chance to drop its card into your Poster Packs binder
 - [ ] Claw Machine claws: unlock a magnet, a plunger and a golden claw by level
