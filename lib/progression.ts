@@ -59,6 +59,7 @@ export type ProgressEvent=
  |{kind:'main';id:string;at:number;players:number;titles:number}
  |{kind:'read';id:string;at:number;solves:number;points:number}
  |{kind:'box';id:string;at:number;nights:number;solves:number;won:boolean}
+ |{kind:'cut';id:string;at:number;hits:number;clean:number;won:boolean}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -104,6 +105,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'read':return 5+int(event.solves,8)*8+Math.floor(int(event.points,2400)/60);
   // Box Office: a full run is 18 titles, so nights cleared and solves both pay. A tour pays for its extra nights only.
   case 'box':return 5+int(event.nights,20)*12+int(event.solves,60)*4+(event.won?40:0);
+  // Director's Cut: a full reel is about 50 posters in two minutes, so each one pays little and clean scenes pay the rest.
+  case 'cut':return 5+int(event.hits,60)*2+int(event.clean,10)*6+(event.won?20:0);
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;
