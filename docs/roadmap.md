@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Poster Packs: XP from every mode earns foil packs you tear open, 908 poster cards in four finishes, 28 star and director sets to chase, a binder, a card viewer and a share image (2026-12-15)
 - [x] Box Office: a build-your-own-combo run. Seats times hype, 22 crew cards, critics every third night, rising targets, a tour after night six, saves that survive a refresh, challenge links and a score card (2026-12-15)
 - [x] Left on Read: a chat that texts you titles in emojis, over 150 hand-written plots, free tries for near misses, challenge links, and a Text your own plot maker that puts a whole emoji puzzle in a link (2026-12-15)
 - [x] Main Character: the phone-on-your-forehead party game. Tilt to answer, a new rule on every card in Chaos, names nobody may say, 1 to 8 players, fixable calls, a podium and a score card (2026-12-15)
@@ -18,6 +19,11 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Poster Packs showcase: pin five favourite cards and share them as one link or image
+- [ ] Poster Packs gifts: send a double to a friend with a link
+- [ ] Poster Packs achievements: first Gold, first full set, 100 cards
+- [ ] Poster Packs themed wrappers: a different pack face for each site theme
+- [ ] Decade and language sets for Poster Packs
 - [ ] Box Office unlocks: new crew cards that open up at XP levels, with a collection screen
 - [ ] Box Office daily run: one shared seed a day (a fifth daily, so decide how it sits beside the Daily Four strip)
 - [ ] Box Office crew lab: sell or swap a card between nights, so long tours stay a choice

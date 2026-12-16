@@ -44,6 +44,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - The last screen shows your five posters, your best and a Challenge button. The link (`?five=seed.score`) puts the same five rounds on a friend's home screen with your score to beat. Share text shows squares only.
 - Works with touch, mouse, keyboard and screen readers. Runs in the browser; no backend needed.
 
+### Poster Packs (rip, collect, chase)
+- Every 150 XP earned in any mode is a foil pack, plus a free one each UTC day. A first visit starts with two (and up to ten more for XP earned earlier). Nothing can be bought.
+- Drag across the top to tear the foil, then flip five poster cards, best one last. A Holo or Gold glows before you turn it over. A button, the keyboard and reduced motion all work too.
+- Four finishes: Matte, Neon, Holo and Gold, with foil that follows the pointer. The odds are printed on the page, the last card is always Neon or better, and five packs without a Holo or Gold make the sixth a sure one.
+- 908 cards to collect, and 28 sets by star or director. Chase a set and every pack holds a card you are missing from it; finishing one pays two packs. Doubles turn into stubs (ten buy a pack) and a better finish upgrades your card.
+- The binder filters by finish, and any card opens up close and turns over to its credits and first clue. A pull can be shared as an image. Cards are saved the moment the foil tears, in this browser only. No backend needed.
+
 ### Box Office (build a run)
 - Every title you name sells tickets: seats times hype. A solve starts at 100 seats and 3, 2 or 1 hype by clue, and your crew cards stack on top one at a time while the sum climbs.
 - Six nights of three titles, each with a target to sell. Miss it and the show closes. Make all six and you can cash out or go on tour with rising targets.
@@ -160,13 +167,14 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 88 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 91 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
 - Content: exact era quotas, unique normalized titles, three non-empty clues per movie, no-repeat rotation through pool exhaustion, TV shows, title search.
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
 - Quick Five: five different titles per seed, one guess per clue, scoring, links, spoiler-free sharing.
+- Poster Packs: real credits behind every set, published odds, packs from XP and days, the chased card in every pack, dry-run limit, stubs, broken saves.
 - Daily Four: star cut-offs, first result stands, one sweep per day, streaks, rollover, spoiler-free sharing.
 - Red String: one solution per board (checked by brute force), red herrings, hearts and clues, daily resume and streaks, links, spoiler-free sharing.
 - Scratch Off: fair rolls, foil and pricing, voids and golden tickets, daily saves, links.
