@@ -100,6 +100,9 @@ function ProfileBody({state}:{state:ProgressionState}){
    <p id="pg-profile-desc">{info.max?'Max level reached. You are a Legend.':`${(info.nextLevelAt!-info.xp).toLocaleString()} XP to level ${info.level+1}${info.nextRank&&levelInfo(info.nextLevelAt!).rank!==info.rank?` · new rank ${levelInfo(info.nextLevelAt!).rank}`:''}`}. Earn XP from every round, Daily, Blitz run and match; earlier clues pay more. Saved on this device.</p>
   </div>
   <dl className="pg-stats">{stats.map(([k,v])=><div key={k}><dd>{v.toLocaleString()}</dd><dt>{k}</dt></div>)}</dl>
+  {/* A full page load on purpose: the profile opens from any screen, and the film lives at "/". */}
+  {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+  <a className="pg-film" href="/?credits=1"><Clapperboard size={20} aria-hidden="true"/><span><strong>Roll my End Credits</strong>See which role your play gets you</span></a>
   <div className="pg-ach-head"><h3>Achievements</h3><b>{unlocked}/{achievements.length}</b></div>
   <ul className="pg-ach-grid" aria-label={`${unlocked} of ${achievements.length} achievements unlocked`}>{achievements.map(a=><AchievementCard key={a.id} a={a} state={state}/>)}</ul>
  </>;

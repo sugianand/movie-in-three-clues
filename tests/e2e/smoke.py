@@ -433,6 +433,35 @@ def claw_machine(browser):
     ctx.close()
 
 
+def end_credits(browser):
+    """The sample film plays itself, pauses, quizzes and ends; three finished games make a real film with a link that opens."""
+    ctx, page = new_page(browser, "end credits", 390, 844)
+    page.goto(BASE + "/?credits=1")
+    page.get_by_role("button", name="Watch a sample").click()
+    scene = page.locator(".ec-scene")
+    poll(lambda: scene.get_attribute("data-scene") == "total", timeout=12, every=0.2, what="the film to move on by itself")
+    page.get_by_role("button", name="Pause").click()
+    page.wait_for_timeout(6500)
+    expect(scene).to_have_attribute("data-scene", "total")
+    page.get_by_role("button", name="Next scene").click(position={"x": 200, "y": 780})
+    page.locator(".ec-quiz button", has_text="Doomscroll").click()
+    expect(page.get_by_text("Called it")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator(".ec-play")).to_have_count(0)
+    page.evaluate("""() => localStorage.setItem('three-clues-diary-v1', JSON.stringify({v:1,since:1,games:{claw:2,cap:1},hours:[],days:['2026-12-01'],right:9}))""")
+    page.reload()
+    page.get_by_role("button", name="Roll my film").click()
+    for _ in range(9):
+        page.keyboard.press("ArrowRight")
+    page.get_by_label("Name on the poster").fill("Smoke")
+    expect(page.get_by_role("button", name="Share my poster")).to_be_enabled()
+    expect(page.get_by_role("img", name="Poster: Smoke as")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in End Credits"
+    page.goto(BASE + "/?credits=1.a-5y-c-2o-v-9-5-b-d-2-3.4-6-h-5-3-1-0-2-0-3-8-0-7-6-4.895100001001300101223457&by=Maya")
+    expect(page.get_by_role("heading", name="Maya sent you their film")).to_be_visible()
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -449,6 +478,7 @@ def main():
             check("9. Poster Packs on small and sideways phones", lambda: poster_packs(browser))
             check("10. Channel TV", lambda: channel_tv(browser))
             check("11. Claw Machine", lambda: claw_machine(browser))
+            check("12. End Credits", lambda: end_credits(browser))
 
             def prac():
                 try:
