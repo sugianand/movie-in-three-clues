@@ -13,10 +13,12 @@ import {buildPosterIndex,posterMap,posterSourcesUrl,type PosterSources} from '@/
 import {poolIndices,practicePools,type PracticePool} from '@/lib/practice';
 import {awardProgress} from '@/lib/progression-store';
 import {newSeed,parseChallenge} from '@/lib/rewind';
+import {stagePageTop} from '@/lib/stage-scroll';
 
 const allIds=movies.map((_,i)=>i);
 /** Every title in the bank can be texted to a friend; playable ones win when two share a name. */
 const dmIds=[...activeMovieIds,...allIds.filter(i=>!activeMovieIds.includes(i))];
+const headerSpace=76; // the sticky header
 const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const readBests=()=>{try{return parseLorBests(localStorage.getItem(lorStorageKey));}catch{return {};}};
 const writeBests=(bests:LorBests)=>{try{localStorage.setItem(lorStorageKey,JSON.stringify({bests}));}catch{}};
@@ -77,7 +79,12 @@ export function LeftOnReadGame({onBack}:{onBack:()=>void}){
   fetch(posterSourcesUrl).then(r=>{if(!r.ok)throw new Error('poster list');return r.json();}).then(d=>{if(live)setPosters(posterMap(buildPosterIndex(d as PosterSources),movies,allIds));}).catch(()=>{});
   return()=>{live=false;};
  },[]);
- useEffect(()=>{window.scrollTo({top:0});if(phase!=='chat')heading.current?.focus({preventScroll:true});},[phase]);
+ useEffect(()=>{
+  const el=phone.current;window.scrollTo({top:0});
+  if(phase!=='chat'){heading.current?.focus({preventScroll:true});return;}
+  // On a short screen the chat starts too low, so line it up under the header.
+  if(el){const box=el.getBoundingClientRect(),top=stagePageTop({top:box.top+window.scrollY,bottom:box.bottom+window.scrollY},headerSpace,window.innerHeight);if(top)window.scrollTo({top});}
+ },[phase]);
 
  const round=run?.rounds[run.pos],thread=useMemo(()=>round&&run?lorThread(round,movies,run.pos):[],[round,run]);
  const done=!!round&&roundDone(round),caughtUp=shown>=thread.length,typing=phase==='chat'&&!caughtUp&&thread[shown]?.from==='them';
@@ -117,9 +124,16 @@ export function LeftOnReadGame({onBack}:{onBack:()=>void}){
  function toOwn(){clearLink();setRun(null);setNote('');setFallback('');setPhase('own');}
 
  const typeHere=()=>{if(window.matchMedia?.('(pointer: fine)').matches)setTimeout(()=>input.current?.focus({preventScroll:true}),0);};
+ /** Pays XP and the best score as soon as the last chat is decided, so leaving before the results never loses them. */
+ function file(r:LorRun){
+  if(r.kind!=='run'||r.pos+1<r.rounds.length||!roundDone(r.rounds[r.pos]))return;
+  const points=lorTotal(r),saved=saveLorBest(readBests(),r.pool,points);
+  writeBests(saved.bests);setIsBest(saved.isBest);
+  awardProgress({kind:'read',id:`read:${startedAt.current}`,at:Date.now(),solves:lorSolves(r),points});
+ }
  function play(p:LorPlay){
   if(!run||done||!caughtUp)return;
-  setRun(playLor(run,p));setGuess('');setHint('');
+  const after=playLor(run,p);setRun(after);file(after);setGuess('');setHint('');
   if(p.said===null){playJuice('tick');typeHere();return;}
   if(p.hit)juice('correct',{points:lorWorth(run.rounds[run.pos])});else{juice('wrong',{target:phone.current});typeHere();}
  }
@@ -135,10 +149,8 @@ export function LeftOnReadGame({onBack}:{onBack:()=>void}){
  function goOn(){
   if(!run||!done)return;
   if(run.pos+1<run.rounds.length){setRun(nextLor(run));setShown(0);setHint('');typeHere();return;}
-  const points=lorTotal(run),saved=saveLorBest(readBests(),run.pool,points);
-  writeBests(saved.bests);setBests(saved.bests);setIsBest(saved.isBest);setNote('');setFallback('');setPhase('end');
-  if(saved.isBest||target>0&&points>target)juice('best');else playJuice('finish');
-  awardProgress({kind:'read',id:`read:${startedAt.current}`,at:Date.now(),solves:lorSolves(run),points});
+  setBests(readBests());setNote('');setFallback('');setPhase('end');
+  if(isBest||target>0&&lorTotal(run)>target)juice('best');else playJuice('finish');
  }
  async function send(text:string){
   setFallback('');

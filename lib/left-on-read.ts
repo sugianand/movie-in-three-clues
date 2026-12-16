@@ -83,7 +83,7 @@ export function lorThread(r:LorRound,bank:readonly Movie[],n:number):LorMessage[
  const out:LorMessage[]=[{from:'them',kind:'emoji',text:r.texts[0],n:1}],tv=bank[r.id].region==='tv';
  r.plays.forEach((p,i)=>{
   const hit=p.said!==null&&p.hit,last=!hit&&i+1>=lorTexts;
-  out.push({from:'me',kind:'text',text:p.said??'huh??',loved:hit,read:last});
+  out.push({from:'me',kind:'text',text:p.said??(last?'no clue':'huh??'),loved:hit,read:last});
   if(hit){out.push({from:'them',kind:'text',text:pick(hits[i],n)},{from:'them',kind:'poster',text:bank[r.id].title});return;}
   if(last){out.push({from:'them',kind:'poster',text:bank[r.id].title});return;}
   if(p.said!==null)out.push({from:'them',kind:'text',text:pick(tv?misses.slice(0,4):misses,n+i)});
@@ -103,10 +103,12 @@ export function titleCode(m:Pick<Movie,'title'|'year'>){
  return (h>>>0).toString(36).padStart(7,'0');
 }
 export type LorDm={id:number;texts:LorText};
+/** Room for six of the longest emojis (a couple with two skin tones packs to 46 characters), with some to spare. */
+const dmLink=/^dm\.([a-z0-9]{7})\.([a-z0-9-]{1,400})\.([a-z0-9-]{1,400})\.([a-z0-9-]{1,400})$/;
 const pack=(s:string)=>[...s].map(c=>c.codePointAt(0)!.toString(36)).join('-');
 export const dmUrl=(dm:LorDm,bank:readonly Movie[])=>`${lorUrl}dm.${titleCode(bank[dm.id])}.${dm.texts.map(pack).join('.')}`;
 export function parseDm(value:string|null|undefined,bank:readonly Movie[],ids:readonly number[]):LorDm|null{
- const m=/^dm\.([a-z0-9]{7})\.([a-z0-9-]{1,200})\.([a-z0-9-]{1,200})\.([a-z0-9-]{1,200})$/.exec(value??'');if(!m)return null;
+ const m=dmLink.exec(value??'');if(!m)return null;
  const id=ids.find(i=>titleCode(bank[i])===m[1]);if(id===undefined)return null;
  const texts=m.slice(2).map(t=>{
   try{const raw=t.split('-').map(c=>String.fromCodePoint(parseInt(c,36))).join(''),list=emojisIn(raw);return list.join('')===raw?raw:'';}catch{return '';}

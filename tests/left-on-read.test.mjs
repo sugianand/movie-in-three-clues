@@ -70,6 +70,8 @@ assert.deepEqual(talk.filter(x=>x.kind==='emoji').map(x=>x.text),[...emojiPlots[
 assert.ok(!talk.some(x=>x.text.includes('Titanic')));
 assert.equal(lorThread(lost.rounds[0],movies,3).at(-1).text,'Titanic');
 assert.ok(lorThread(lost.rounds[0],movies,0).some(x=>x.read));
+// Giving up on the last text says what the button says.
+assert.deepEqual(lorThread([huh,huh,huh].reduce(playLor,run).rounds[0],movies,0).filter(x=>x.from==='me').map(x=>x.text),['huh??','huh??','no clue']);
 assert.ok(lorThread(playLor(run,hit).rounds[0],movies,0).some(x=>x.loved));
 
 // Text your own: round trips, survives a URL, and can only ever carry emoji.
@@ -79,6 +81,9 @@ for(const t of Object.keys(emojiPlots)){
  assert.equal(movies[back.id].title,t);assert.deepEqual(back.texts,[...dm.texts]);
  assert.equal(parseChallenge(url.searchParams.get('read')),null);
 }
+// Six of the longest emojis in every text still make a link that opens.
+const couple='👩🏽‍❤️‍💋‍👨🏽'.repeat(lorMaxEmoji),wide={id:idOf('Titanic'),texts:[couple,couple,couple]};
+assert.deepEqual(parseDm(new URL(dmUrl(wide,movies)).searchParams.get('read'),movies,activeMovieIds),wide);
 assert.deepEqual(emojisIn('call me 🚢 now 👨‍👩‍👧‍👦!'),['🚢','👨‍👩‍👧‍👦']);
 assert.equal(emojisIn('🚢'.repeat(20)).length,lorMaxEmoji);
 const code=titleCode(m('Titanic')),pack=s=>[...s].map(c=>c.codePointAt(0).toString(36)).join('-');

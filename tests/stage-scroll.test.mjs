@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {cardFrameDelta,stageMoment,stageScrollDelta} from '../lib/stage-scroll.ts';
+import {cardFrameDelta,stageMoment,stagePageTop,stageScrollDelta} from '../lib/stage-scroll.ts';
 
 assert.equal(stageMoment(null),'');
 assert.equal(stageMoment({status:'lobby',roundStarted:5}),'','the lobby never moves the page');
@@ -23,4 +23,8 @@ assert.equal(cardFrameDelta({top:76,bottom:616},76,568,'bottom'),62,'too tall on
 assert.equal(cardFrameDelta({top:14,bottom:554},76,568,'bottom'),0,'and it stays there');
 assert.equal(cardFrameDelta({top:14,bottom:554},76,568),-62,'the next round goes back to its first clue');
 
+assert.equal(stagePageTop({top:190,bottom:560},76,740),0,'a stage that fits at the top leaves the page at the top');
+const low=stagePageTop({top:190,bottom:620},76,568);
+assert.ok(low>0&&190-low>=76&&620-low<=568,'a stage that runs off the bottom lands between the header and the edge');
+assert.ok(800-stagePageTop({top:190,bottom:800},76,360)<=360,'one taller than the screen still shows its buttons');
 console.log('PASS: new rounds, reveals and results bring the stage into view; clue changes and visible stages do not move the page.');

@@ -16,6 +16,9 @@ export function stageScrollDelta(stage:StageBox,headerBottom:number,viewportHeig
  return Math.abs(delta)<8?0:delta;
 }
 
+/** Where the page should sit for a new stage: at the very top when the stage fits there, else just far enough down to show it. `top` and `bottom` are measured from the top of the page. */
+export const stagePageTop=(stage:StageBox,headerBottom:number,viewportHeight:number)=>Math.max(0,cardFrameDelta(stage,headerBottom,viewportHeight,'bottom',8));
+
 /**
  * The smallest scroll that puts a card between the sticky header and the bottom of the screen, or 0 when it already fits there.
  * A card taller than that space shows its `keep` end: the top while there is something to read, the bottom when that is where the next button is.
