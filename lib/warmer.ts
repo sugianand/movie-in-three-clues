@@ -2,7 +2,7 @@
 // Pure rules only (no DOM, no clock). Heat comes from the stored credits: year, genre, language, billed cast and director.
 import famous from '../data/famous-credits.json' with {type:'json'};
 import {movies} from './game.ts';
-import {shuffle} from './practice.ts';
+import {shuffle} from './pools.ts';
 import {directorsOf,peopleOf,rsBank,type RsTitle} from './redstring.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';

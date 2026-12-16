@@ -4,7 +4,7 @@ import famous from '../data/famous-credits.json' with {type:'json'};
 import {cleanName,fuFaces} from './fuse.ts';
 import {activeMovieIds,movies} from './game.ts';
 import type {Movie} from './movie-bank.ts';
-import {shuffle} from './practice.ts';
+import {shuffle} from './pools.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
 

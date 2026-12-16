@@ -2,24 +2,18 @@
 // Pure rules only (no DOM, no clock), so a seed lays out the same board on every device.
 import records from '../data/movie-expansion.json' with {type:'json'};
 import type {Movie} from './movie-bank.ts';
-import {shuffle} from './practice.ts';
+import {shuffle} from './pools.ts';
+import {rsClueCost,rsGroupPoints,rsGroups,rsGroupSize,rsHeartPoints,rsHearts,rsLevels,rsMaxClues,rsMaxPoints,type RsLevel,type RsSave} from './redstring-save.ts';
 import {liveStreak,rewindDay,rewindNumber,seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
+
+export * from './redstring-save.ts';
 
 export type RsTitle={title:string;year:number;cast:string[];director:string;region:Movie['region']};
 /** The titles with real credits (up to four billed names and a director, from the checked-in TMDB snapshot). */
 export const rsBank:readonly RsTitle[]=records as RsTitle[];
 
-export const rsGroups=4,rsGroupSize=4,rsHearts=4,rsMaxClues=3;
-export const rsGroupPoints=200,rsHeartPoints=50,rsClueCost=75;
-export const rsMaxPoints=rsGroups*rsGroupPoints+rsHearts*rsHeartPoints;
-export const rsStorageKey='three-clues-string-v1';
 export const rsUrl='https://movie-in-three-clues.vercel.app/?string=';
-export const rsLevels=[
- {value:'stars',label:'Big names',hint:'Household names with a long list of hits'},
- {value:'deep',label:'Deep cuts',hint:'Trickier links, for people who read the credits'},
-] as const;
-export type RsLevel=typeof rsLevels[number]['value'];
 /** Someone with this many titles in the bank counts as a big name. */
 export const rsBigName=7;
 
@@ -159,22 +153,6 @@ export const rsMistakes=(run:Pick<RsRun,'hearts'>)=>rsHearts-run.hearts;
 export const linkLine=(g:Pick<RsGroup,'role'>)=>g.role==='star'?'in the cast of all four':'directed all four';
 
 /* ---------- Saved progress (this browser only) ---------- */
-export type RsSave={bests:Partial<Record<RsLevel,number>>;daily?:{day:string;tries:number[][];clues:number[]};streak:{days:number;last:string}};
-const whole=(v:unknown,max=1e6)=>typeof v==='number'&&Number.isFinite(v)&&v>0?Math.min(max,Math.floor(v)):0;
-const isDay=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
-const isId=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=0;
-export function parseRsSave(raw:string|null|undefined):RsSave{
- const out:RsSave={bests:{},streak:{days:0,last:''}};
- try{
-  const d=JSON.parse(raw||'{}');if(!d||typeof d!=='object')return out;
-  for(const {value} of rsLevels){const b=whole(d.bests?.[value],rsMaxPoints);if(b)out.bests[value]=b;}
-  if(isDay(d.daily?.day)&&Array.isArray(d.daily.tries))out.daily={day:d.daily.day,
-   tries:d.daily.tries.filter((t:unknown)=>Array.isArray(t)&&t.length===rsGroupSize&&t.every(isId)).slice(0,rsHearts+rsGroups),
-   clues:(Array.isArray(d.daily.clues)?d.daily.clues:[]).filter((c:unknown)=>isId(c)&&c<rsGroups).slice(0,rsMaxClues)};
-  if(isDay(d.streak?.last))out.streak={days:whole(d.streak.days),last:d.streak.last};
- }catch{}
- return out;
-}
 /** Rebuilds today's board from the saved guesses, so a refresh never hands a heart back. */
 export function replayRs(seed:string,board:RsBoard,saved?:{tries:readonly number[][];clues:readonly number[]}):RsRun{
  const run=(saved?.tries??[]).reduce((r,t)=>pullString(r,t),startRs('daily','stars',seed,board));

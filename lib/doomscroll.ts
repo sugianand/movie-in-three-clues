@@ -3,7 +3,7 @@
 import type {Movie} from './movie-bank.ts';
 import {buildCapDeck,cleanCap,clueLeaks} from './cap.ts';
 import {plotFor,sameWorld} from './left-on-read.ts';
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {peopleOf,rsBank,sameFranchise,type RsTitle} from './redstring.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';

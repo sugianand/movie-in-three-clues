@@ -1,7 +1,7 @@
 // Cap or No Cap: a poster, a clue, and one question. Does the clue belong to this title (no cap) or was it
 // borrowed from another one (cap)? Pure rules only (no DOM, no clock), so a seed deals the same deck everywhere.
 import type {Movie} from './movie-bank.ts';
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
 

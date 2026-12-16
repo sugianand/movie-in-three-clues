@@ -1,6 +1,6 @@
 // Rewind: drop movie posters onto a growing timeline, oldest to newest. Pure rules only (no DOM, no clock),
 // so the same seed always deals the same reel: that is what makes the Daily Reel and challenge links fair.
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import type {ShareCardData} from './share-card.ts';
 
 export type RewindKind='daily'|'endless';

@@ -1,7 +1,7 @@
 // Main Character: one phone on one forehead. Friends get the title and help; the guesser tilts the phone down for
 // "got it" and up for "skip". Pure rules only (no DOM, no clock, no sensors).
 import type {Movie} from './movie-bank.ts';
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
 

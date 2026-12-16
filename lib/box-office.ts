@@ -3,7 +3,7 @@
 // A run is its seed plus the list of moves, so a save, a refresh and a challenge link all replay to the same table.
 import {buildFaceoffDeck,type FoRound} from './faceoff.ts';
 import type {Movie} from './movie-bank.ts';
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
 

@@ -1,20 +1,16 @@
 import {movies,activeMovieIds,matches} from './game.ts';
 import type {Movie} from './movie-bank.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {survivalShareBody} from './survival.ts';
 
-export const practicePools=[
- {value:'mixed',label:'Mixed movies'},
- {value:'indian',label:'Indian'},
- {value:'hollywood',label:'Hollywood'},
- {value:'tv',label:'TV shows'},
-] as const;
+export {practicePools,shuffle,type PracticePool} from './pools.ts';
+
 export const practiceEras=[
  {value:'all',label:'All years'},
  {value:'classic',label:'Before 2010'},
  {value:'modern',label:'2010 onward'},
 ] as const;
 export const practiceLengths=[{value:5,label:'5 rounds'},{value:10,label:'10 rounds'},{value:0,label:'Endless'}] as const;
-export type PracticePool=typeof practicePools[number]['value'];
 export type PracticeEra=typeof practiceEras[number]['value'];
 export type PracticeLength=0|5|10;
 /** `points` is everything the round scored; `bonus` is the Poster Peek part of it (already included in points). */
@@ -33,12 +29,6 @@ export function poolIndices(pool:PracticePool,era:PracticeEra,only?:(i:number)=>
 }
 export function poolCount(pool:PracticePool,era:PracticeEra,only?:(i:number)=>boolean){return poolIndices(pool,era,only).length;}
 
-/** Fisher-Yates; pass a seeded rng in tests. */
-export function shuffle<T>(items:readonly T[],rng:()=>number=Math.random):T[]{
- const out=[...items];
- for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
- return out;
-}
 /** A deck never repeats a title. Endless (0) uses the whole pool; a run is capped by the pool size. */
 export function buildDeck(pool:PracticePool,era:PracticeEra,length:PracticeLength,rng:()=>number=Math.random,only?:(i:number)=>boolean):number[]{
  const unique=new Set<string>(),ids:number[]=[];

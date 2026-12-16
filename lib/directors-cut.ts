@@ -2,7 +2,7 @@
 // Pure rules only (no DOM, no clock): a seed deals the same scenes, flights and spins on every device.
 import type {Movie} from './movie-bank.ts';
 import {cleanCap,clueLeaks} from './cap.ts';
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {directorsOf,peopleOf,rsBank,sameFranchise,type RsTitle} from './redstring.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';

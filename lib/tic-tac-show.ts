@@ -1,7 +1,7 @@
 // Tic Tac Show: noughts and crosses on a grid of stars and rules. Name a title that fits both sides of a square to take it.
 // Pure rules only (no DOM, no clock). A seed always draws the same board, and a whole game fits in a link.
 import {cleanName,type Side} from './faceoff.ts';
-import {shuffle} from './practice.ts';
+import {shuffle} from './pools.ts';
 import {directorsOf,peopleOf,rsBank,sameFranchise,type RsTitle} from './redstring.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';

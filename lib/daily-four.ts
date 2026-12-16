@@ -2,7 +2,7 @@
 // (no DOM, no clock). The games keep their own saves; this record only remembers how today went.
 import {liveStreak,parseRewindSave,placedCount,rewindDailyCards,rewindNumber} from './rewind.ts';
 import {parseScratchSave,rollTotal,scratchTickets} from './scratch.ts';
-import {parseRsSave} from './redstring.ts';
+import {parseRsSave} from './redstring-save.ts';
 import type {ShareCardData} from './share-card.ts';
 
 export type DfGame='premiere'|'string'|'scratch'|'reel';

@@ -4,7 +4,7 @@ import type {Movie} from './movie-bank.ts';
 import {cleanCap,clueLeaks} from './cap.ts';
 import {ruleBook,type Rule} from './directors-cut.ts';
 import type {RoleId} from './end-credits.ts';
-import {practicePools,shuffle,type PracticePool} from './practice.ts';
+import {practicePools,shuffle,type PracticePool} from './pools.ts';
 import {seededRng} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
 

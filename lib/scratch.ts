@@ -2,7 +2,7 @@
 // Pure rules only (no DOM, no clock), so a seed prints the same roll of tickets on every device.
 import type {Movie} from './movie-bank.ts';
 import {buildFaceoffDeck,type FoRound} from './faceoff.ts';
-import {practicePools,type PracticePool} from './practice.ts';
+import {practicePools,type PracticePool} from './pools.ts';
 import {liveStreak,rewindDay,rewindNumber} from './rewind.ts';
 import type {ShareCardData} from './share-card.ts';
 

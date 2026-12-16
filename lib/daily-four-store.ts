@@ -2,7 +2,7 @@ import {dfStorageKey,dfTotal,parseDfSave,dfFor,recordDf,type DfGame,type DfRaw,t
 import {awardProgress} from './progression-store.ts';
 import {rewindStorageKey} from './rewind.ts';
 import {scratchStorageKey} from './scratch.ts';
-import {rsStorageKey} from './redstring.ts';
+import {rsStorageKey} from './redstring-save.ts';
 
 export const dfEventName='three-clues-daily-four';
 export const dfKeys=[dfStorageKey,rewindStorageKey,scratchStorageKey,rsStorageKey] as const;
