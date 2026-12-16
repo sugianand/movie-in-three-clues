@@ -1,0 +1,240 @@
+/* Never Seen It: one phone, one faker. It borrows Short Fuse's setup, arena and results, and adds the cards, the ring,
+   the pointing and the verdict. --me is the colour of whoever the screen is about; every one of them takes dark ink. */
+:root{--ns-ticket:#ffd23f;--ns-beam:#fff3bf}
+html[data-cinema-theme=premiere]{--ns-ticket:#ffcf6b}
+html[data-cinema-theme=midnight]{--ns-ticket:#ff8a4d;--ns-beam:#ffd9c2}
+html[data-cinema-theme=arena]{--ns-ticket:#ff7fb6;--ns-beam:#c9ffe9}
+
+/* ---------- The ticket in disguise ---------- */
+.ns-ticket{position:relative;display:block}
+.ns-ticket>svg:first-child{display:block;width:100%;height:auto;overflow:visible}
+.ns-disguise{position:absolute;overflow:visible}
+.ns-ticket .ns-disguise{left:7%;top:38%;width:86%;animation:ns-wiggle 3.6s ease-in-out infinite}
+@keyframes ns-wiggle{0%,62%,100%{transform:none}68%{transform:translateY(-5%) rotate(-4deg)}74%{transform:translateY(-5%) rotate(4deg)}80%{transform:translateY(2%)}}
+.ns-hero{width:186px;rotate:6deg}
+
+/* ---------- Setup ---------- */
+.ns-resume{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px 14px 20px;border-radius:20px;background:color-mix(in srgb,var(--gz-lime) 14%,transparent);border:2px solid var(--gz-lime)}
+.ns-resume p{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0;font:600 15px/1.3 var(--gz-body)}
+.ns-resume b{font-weight:800;font-size:18px}.ns-resume span{overflow-wrap:anywhere}
+.ns-area .ns-resume button{flex:none;display:inline-flex;align-items:center;gap:8px}
+.ns-fine{margin:0;font:500 15px/1.4 var(--gz-body);color:rgba(255,255,255,.86)}
+
+/* ---------- Table ---------- */
+.ns-arena h2{font-family:var(--gz-display);font-weight:900;letter-spacing:-.055em;text-transform:none;color:#fff}
+.ns-hud{flex:none;display:flex;align-items:center;gap:14px;width:min(100%,1120px);margin:0 auto;min-height:46px}
+.ns-hud p{font:800 17px/1 var(--gz-body)}.ns-hud p span{font-weight:600;opacity:.8}
+.ns-hud .ns-lap{padding:8px 12px;border-radius:999px;background:rgba(5,6,11,.5);font-size:15px}
+.ns-hud .fz-pause{margin-left:auto}
+.ns-face{flex:none;display:block;width:42px;height:42px;padding:5px;box-sizing:border-box;border-radius:13px;background:var(--c)}
+.ns-face .ec-mascot{display:block;width:100%;height:100%}
+.ns-big{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:min(100%,320px);min-height:66px;padding:10px 26px;border:0;border-radius:22px;background:var(--me);color:#0b0c14;font:900 clamp(17px,2.6vh,21px)/1.1 var(--gz-display);letter-spacing:-.045em;text-shadow:none;box-shadow:0 6px 0 color-mix(in srgb,var(--me) 50%,#000);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.ns-big:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--me) 50%,#000)}
+.ns-big:disabled{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;cursor:default}
+.ns-ghost{visibility:hidden}
+.ns-swap{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:none;color:#fff;font:700 16px/1.2 var(--gz-body);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5);cursor:pointer;transition:opacity .2s}
+.ns-swap[data-on=false]{opacity:0}.ns-swap svg{flex:none}
+.ns-hand .ns-away{font-size:clamp(17px,2.4vh,21px);font-weight:600}
+
+/* Your card */
+.ns-deal{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,84px)}
+.ns-card{--h:min(66dvh,600px);flex:none;height:var(--h);width:calc(var(--h)*.68);padding:0;border:0;background:none;color:#fff;perspective:1300px;cursor:grab;touch-action:none;animation:fz-rise .34s cubic-bezier(.2,1.1,.3,1)}
+.ns-card:active{cursor:grabbing}
+.ns-flip{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .34s cubic-bezier(.3,1.3,.5,1)}
+/* It opens with a flourish and shuts at once, so nobody catches the title on its way back down. */
+.ns-card[data-open=true] .ns-flip{transform:rotateY(180deg) scale(1.03)}
+.ns-card[data-open=false] .ns-flip{transition-duration:.12s}
+.ns-back,.ns-front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:30px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.ns-back{background:repeating-linear-gradient(45deg,rgba(0,0,0,.09) 0 14px,transparent 14px 28px),var(--me);color:#0b0c14;border:7px solid #fff;box-sizing:border-box;text-shadow:none}
+.ns-back .ns-ticket{width:46%;margin-bottom:10px;rotate:-5deg}
+.ns-back b{font:900 clamp(21px,3.6vh,30px)/1 var(--gz-display);letter-spacing:-.05em}
+.ns-back small{font:700 17px/1.2 var(--gz-body)}
+.ns-front{transform:rotateY(180deg);background:#14152a;border:7px solid #fff;box-sizing:border-box}
+.ns-art{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#20223a}
+.ns-art.cap-noart{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px;color:#fff;font:800 15px/1.15 var(--gz-body);text-align:center;overflow:hidden}
+.ns-front .ns-art{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+.ns-fog{filter:blur(26px) saturate(1.2);scale:1.25}
+.ns-secret{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:7px;padding:84px 20px 20px;background:linear-gradient(transparent,rgba(6,7,15,.82) 34%,rgba(6,7,15,.97));text-align:left;text-shadow:none}
+.ns-secret small{font:700 16px/1.25 var(--gz-body);color:#fff}
+.ns-secret b{font:900 clamp(24px,4.1vh,36px)/1.02 var(--gz-display);letter-spacing:-.055em;overflow-wrap:anywhere;text-wrap:balance}
+.ns-secret[data-long=true] b{font-size:clamp(19px,2.9vh,25px)}
+.ns-secret em{font:700 18px/1 var(--gz-body);font-style:normal;color:var(--me)}
+.ns-deal-side{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:430px}
+.ns-arena .ns-deal-side h2{font-size:clamp(30px,4.4vw,56px);line-height:1.02;overflow-wrap:anywhere}
+.ns-deal-side h2 em{font-style:normal;color:var(--me)}
+.ns-deal-side p{font:500 19px/1.4 var(--gz-body)}
+
+/* The ring: a spotlight goes round the table with the turn. */
+.ns-talk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:10px clamp(20px,5vw,80px);width:min(100%,1160px);margin:0 auto}
+.ns-arena .ns-ask{align-self:end;font-size:clamp(32px,5.2vw,76px);line-height:1.02;text-wrap:balance;animation:fz-slap .4s cubic-bezier(.2,1.5,.4,1)}
+.ns-foot{align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:22px}
+.ns-foot .ns-big{min-width:340px}
+.ns-ring{--d:min(44vw,76dvh,640px);grid-column:2;grid-row:1/3;position:relative;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.1),rgba(255,255,255,.03) 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.ns-beam{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -28deg,transparent,color-mix(in srgb,var(--ns-beam) 85%,transparent) 12deg 44deg,transparent 56deg);-webkit-mask:radial-gradient(circle,transparent 20%,#000 60%);mask:radial-gradient(circle,transparent 20%,#000 60%);transform:rotate(var(--turn));transition:transform .55s cubic-bezier(.3,1.25,.5,1)}
+.ns-ring ol{position:absolute;inset:0}
+.ns-ring li{position:absolute;left:calc(50% + var(--x)*37.5%);top:calc(50% + var(--y)*37.5%);width:24%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:5px;transition:scale .35s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.ns-ring .ns-face{width:calc(var(--d)*.135);height:calc(var(--d)*.135);padding:calc(var(--d)*.014);border-radius:30%}
+.ns-ring li b{max-width:100%;padding:3px 8px;box-sizing:border-box;border-radius:999px;background:rgba(5,6,11,.72);font:700 15px/1.2 var(--gz-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-ring li[data-on=true]{scale:1.28;z-index:1}.ns-ring li[data-on=true] .ns-face{box-shadow:0 0 0 4px #fff,0 10px 30px rgba(0,0,0,.5);animation:ns-chat .5s ease-in-out infinite alternate}
+.ns-ring li[data-done=true]{opacity:.62}
+@keyframes ns-chat{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4%)}}
+.ns-now{position:absolute;inset:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+.ns-now strong{max-width:100%;font:900 calc(var(--d)*.064)/1.05 var(--gz-display);letter-spacing:-.06em;color:var(--me);white-space:nowrap;animation:fz-slap .28s cubic-bezier(.2,1.4,.4,1)}
+.ns-now strong[data-long=true]{font-size:calc(var(--d)*.043)}
+.ns-now span{font:700 16px/1.2 var(--gz-body)}
+.ns-now s,.ns-bar{display:block;width:min(100%,150px);height:9px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden;text-decoration:none}
+:is(.ns-now s,.ns-bar) i{display:block;height:100%;border-radius:9px;background:var(--me);transform-origin:0 50%}
+.ns-now[data-late=true] span{color:#ffb3bd}
+
+/* Three, two, one */
+.ns-count{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;margin:12px -14px -14px;border-radius:34px 34px 0 0;text-align:center;background:#ffd23f;color:#0b0c14;text-shadow:none}
+.ns-count[data-n="2"]{background:#ff9a4d}.ns-count[data-n="1"]{background:#ff6f8f}.ns-count[data-n="0"]{background:#c6ff3d}
+.ns-count *{text-shadow:none!important}
+.ns-count p{padding:0 24px;font:700 clamp(20px,3.2vh,30px)/1.25 var(--gz-body)}
+.ns-arena .ns-count h2{font-size:min(52vh,58vw);line-height:.86;color:#0b0c14;animation:ns-slam .5s cubic-bezier(.15,1.5,.35,1)}
+.ns-arena .ns-count[data-n="0"] h2{font-size:min(24vh,21vw)}
+@keyframes ns-slam{from{transform:scale(2.3);opacity:0}}
+
+/* Who was it? */
+.ns-accuse{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,26px);width:min(100%,1000px);margin:0 auto}
+.ns-arena .ns-accuse h2{font-size:clamp(28px,5vw,60px);line-height:1.02;text-align:center;text-wrap:balance}
+.ns-accuse ul{flex:0 1 560px;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px}
+.ns-accuse ul[data-n="3"],.ns-accuse ul:is([data-n="5"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+.ns-accuse li{display:flex;min-height:0}
+.ns-accuse li button{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;border:0;border-radius:26px;background:var(--c);color:#0b0c14;text-shadow:none;cursor:pointer;transition:transform .12s}
+.ns-accuse li button:active{transform:scale(.95)}
+.ns-accuse .ec-mascot{flex:0 1 190px;min-height:0;width:100%;height:auto}
+.ns-accuse li b{flex:none;max-width:100%;font:900 clamp(16px,2.6vh,23px)/1.15 var(--gz-display);letter-spacing:-.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:none}
+@media (hover:hover) and (pointer:fine){.ns-accuse li button:hover{transform:translateY(-6px) rotate(-1deg)}}
+.ns-others{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ns-others button{min-height:54px;padding:0 20px;border:2px solid rgba(255,255,255,.5);border-radius:18px;background:rgba(5,6,11,.5);color:#fff;font:700 17px/1.2 var(--gz-body);cursor:pointer}
+
+/* Have you seen it? */
+.ns-reveal{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,18px);text-align:center}
+.ns-suspect{position:relative;flex:0 1 auto;min-height:0;height:min(44dvh,400px);aspect-ratio:1}
+.ns-suspect>i{position:absolute;left:50%;bottom:-6%;width:150%;height:100vh;translate:-50% 0;background:linear-gradient(color-mix(in srgb,var(--ns-beam) 70%,transparent),color-mix(in srgb,var(--ns-beam) 30%,transparent));clip-path:polygon(44% 0,56% 0,92% 100%,8% 100%);pointer-events:none}
+.ns-suspect .ec-mascot{position:relative;width:100%;height:100%;display:block}
+.ns-reveal[data-stamped=false] .ec-mascot{animation:ns-sweat .12s linear infinite alternate}
+@keyframes ns-sweat{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+.ns-suspect .ns-disguise,.ns-culprit .ns-disguise,.ns-champ .ns-disguise{left:14%;top:26%;width:72%;animation:ns-drop .5s .1s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ns-drop{from{transform:translateY(-190%) rotate(-30deg);opacity:0}}
+.ns-reveal p{position:relative;font:800 clamp(22px,3.6vh,32px)/1.1 var(--gz-body)}
+.ns-arena .ns-reveal h2{position:relative;display:grid;place-items:center;min-height:2.1em;font-size:clamp(38px,min(12vw,9.5vh),92px);line-height:.95}
+.ns-arena .ns-reveal .ns-wait{font-size:clamp(26px,min(8vw,6vh),56px);min-height:3.2em}
+.ns-arena .ns-reveal .ns-stamp{padding:.16em .3em .2em;border-radius:.22em;background:#c6ff3d;color:#0b0c14;text-shadow:none;rotate:-5deg;animation:ns-stamp .34s cubic-bezier(.2,1.5,.4,1)}
+.ns-reveal[data-guilty=true] .ns-stamp{background:#ff5a6e}
+.ns-reveal[data-stamped=true]{animation:fz-quake .4s linear}
+@keyframes ns-stamp{from{transform:scale(3.2) rotate(14deg);opacity:0}}
+
+/* Last chance */
+.ns-steal{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,20px);width:min(100%,1200px);margin:0 auto}
+.ns-steal-top{flex:none;display:flex;align-items:center;gap:16px}.ns-steal-top .ns-face{width:74px;height:74px;padding:8px;border-radius:22px}
+.ns-steal-top>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ns-arena .ns-steal h2{font-size:clamp(25px,4.4vw,52px);line-height:1.02;overflow-wrap:anywhere}
+.ns-steal p{font:600 17px/1.3 var(--gz-body)}
+.ns-steal .ns-bar{flex:none;width:100%;height:14px}
+.ns-steal ol{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ns-steal li{display:flex;min-width:0;min-height:0}
+.ns-steal li button{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;padding:5px 5px 7px;border:0;border-radius:16px;background:#fff;color:#0b0c14;cursor:pointer}
+.ns-steal .ns-art{border-radius:12px}
+.ns-steal li b{flex:none;height:2.3em;font:700 15px/1.15 var(--gz-body);text-align:center;text-shadow:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.ns-steal button:disabled{opacity:1;color:#0b0c14;cursor:default}
+.ns-steal button[data-state=right]{background:#c6ff3d;animation:ns-slam .3s}.ns-steal button[data-state=wrong]{background:#ff5a6e}.ns-steal button[data-state=rest]{opacity:.4}
+
+/* The verdict */
+.ns-verdict{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(28px,6vw,84px);width:min(100%,1080px);margin:0 auto}
+.ns-what{position:relative;flex:none;width:min(30vw,44dvh,330px);rotate:-3deg;animation:fz-slap .4s cubic-bezier(.2,1.5,.4,1)}
+.ns-what .ns-art{border-radius:24px;border:7px solid #fff;box-sizing:border-box;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.ns-culprit{position:absolute;right:-19%;bottom:-9%;width:52%;padding:5%;box-sizing:border-box;border-radius:30%;background:var(--me);rotate:9deg;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.ns-culprit .ec-mascot{display:block;width:100%;height:auto}
+.ns-story{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,1.5vh,14px);min-width:0;flex:0 1 520px}
+.ns-arena .ns-story h2{font-size:clamp(38px,6vw,78px);line-height:.98;color:var(--me);overflow-wrap:anywhere}
+.ns-arena .ns-story h2[data-long=true]{font-size:clamp(27px,3.9vw,50px)}
+.ns-story p{font:500 18px/1.35 var(--gz-body)}.ns-story .ns-film b{font-weight:800}
+.ns-scores{list-style:none;margin:0;padding:0;align-self:stretch;display:grid;gap:6px}
+.ns-scores[data-many=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ns-scores li{display:flex;align-items:center;gap:11px;min-width:0;padding:5px 14px 5px 6px;border-radius:15px;background:rgba(5,6,11,.5)}
+.ns-scores .ns-face{width:36px;height:36px;padding:4px;border-radius:11px}
+.ns-scores b{flex:1;min-width:0;font:700 17px/1.2 var(--gz-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-scores em{font:800 16px/1 var(--gz-body);font-style:normal;color:#c6ff3d;animation:fz-slap .4s .3s cubic-bezier(.2,1.5,.4,1) both}
+.ns-scores strong{font:900 18px/1 var(--gz-display);letter-spacing:-.04em}
+.ns-story .ns-big{margin-top:6px}
+
+/* ---------- Results ---------- */
+.fz-champ>.ns-champ{position:relative}
+.ns-champ .ns-disguise{left:20%;top:31%;width:60%}
+.ns-final li{padding:8px 18px 8px 14px;border:1px solid rgba(255,255,255,.14)}
+.ns-final i{width:18px;font:900 17px/1 var(--gz-display);font-style:normal}
+.ns-final .ns-face{width:42px;height:42px}.ns-final strong{font-size:22px}
+
+.fz-area .ns-win[data-long=true] h1{font-size:clamp(30px,5vw,54px);line-height:1.04}
+
+/* Phones upright */
+@media (max-width:700px) and (orientation:portrait),(max-width:520px){
+ .fz-intro .ns-hero{width:88px;right:2px;top:-8px}
+ .ns-area.fz-area .fz-setup h1{font-size:clamp(36px,11vw,44px);padding-right:84px}
+}
+@media (max-width:900px) and (orientation:portrait),(max-width:560px){
+ .ns-resume{flex-direction:column;align-items:stretch}.ns-area .ns-resume button{justify-content:center}
+ .ns-deal{flex-direction:column;gap:22px}
+ .ns-card{--h:min(56dvh,118vw)}
+ .ns-deal-side{align-items:center;gap:8px;text-align:center;width:100%}
+ .ns-arena .ns-deal-side h2{font-size:22px}.ns-deal-side p{font-size:16px;line-height:1.3;text-wrap:balance}
+ .ns-big,.ns-foot .ns-big{width:100%;min-width:0;min-height:62px}
+ .ns-talk{display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
+ .ns-arena .ns-ask{align-self:auto;display:grid;place-items:center;min-height:2.1em;font-size:clamp(25px,min(8vw,5vh),44px);text-align:center}
+ .ns-ring{--d:min(100vw - 24px,54dvh)}
+ .ns-ring li{width:27%}
+ .ns-ring li b{font-size:14px;padding:3px 6px}.ns-ring li[data-on=true]{scale:1.18}
+ .ns-foot{align-self:stretch;align-items:center;padding:0;gap:2px}
+ .ns-accuse ul,.ns-accuse ul[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ns-accuse ul[data-n="3"]{grid-template-columns:minmax(0,1fr)}.ns-accuse ul[data-n="3"] li button{flex-direction:row;justify-content:flex-start;gap:18px;padding:10px 22px}.ns-accuse ul[data-n="3"] .ec-mascot{flex:0 1 auto;width:auto;height:100%;max-height:130px;aspect-ratio:1}
+ .ns-accuse ul{flex:1 1 auto;max-height:620px}.ns-accuse ul:not([data-n="3"]) li:last-child:nth-child(odd){grid-column:1/-1}
+ .ns-win[data-long=true]{flex-direction:column;align-items:flex-start}.fz-area .ns-win[data-long=true] h1{font-size:29px}
+ .ns-others{align-self:stretch}.ns-others button{flex:1 1 auto;padding:0 12px;font-size:16px}
+ .ns-steal ol{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;max-height:640px}
+ .ns-steal .ns-art{flex:1 1 0;min-height:0;aspect-ratio:auto}.ns-steal li b{font-size:14px;height:auto;min-height:2.3em}
+ .ns-steal-top .ns-face{width:60px;height:60px}
+ .ns-verdict{flex-direction:column;gap:clamp(22px,4vw,36px)}.ns-culprit{bottom:-1%}
+ .ns-what{width:min(38vw,25dvh)}.ns-what .ns-art{border-width:5px;border-radius:18px}
+ .ns-story{flex:none;align-self:stretch;align-items:center;text-align:center;gap:8px}
+ .ns-arena .ns-story h2{font-size:clamp(36px,11vw,52px)}.ns-arena .ns-story h2[data-long=true]{font-size:clamp(24px,7.2vw,34px)}
+ .ns-story p{font-size:16px;line-height:1.3}
+ .ns-scores{text-align:left;gap:5px}.ns-scores li{padding-block:3px}
+ .ns-scores[data-many=true] li{gap:7px;padding-right:9px}.ns-scores[data-many=true] .ns-face{width:30px;height:30px}.ns-scores[data-many=true] b{font-size:15px}.ns-scores[data-many=true] em{display:none}.ns-scores[data-many=true] em+strong{color:#c6ff3d}.ns-scores[data-many=true] strong{font-size:15px}
+}
+/* Short phones */
+@media (max-height:700px) and (orientation:portrait){
+ .ns-card{--h:48dvh}.ns-deal{gap:14px}.ns-deal-side{gap:6px}
+ .ns-secret{padding:60px 16px 14px;gap:5px}.ns-secret b{font-size:23px}
+ .ns-verdict{gap:14px}.ns-what{width:19dvh}.ns-story{gap:6px}.ns-arena .ns-story h2{font-size:34px}.ns-arena .ns-story h2[data-long=true]{font-size:24px}
+ .ns-scores{gap:3px}.ns-scores li{padding-block:2px}.ns-scores .ns-face{width:28px;height:28px}
+ .ns-big,.ns-foot .ns-big{min-height:56px}
+}
+/* Phones on their side */
+@media (max-height:520px) and (orientation:landscape){
+ .ns-hud{min-height:38px}
+ .ns-card{--h:calc(100dvh - 92px)}.ns-back,.ns-front{border-width:5px;border-radius:22px}
+ .ns-secret{padding:50px 14px 14px;gap:4px}.ns-secret b{font-size:20px}.ns-secret[data-long=true] b{font-size:16px}.ns-secret small,.ns-secret em{font-size:14px}
+ .ns-deal-side{gap:8px}.ns-arena .ns-deal-side h2{font-size:27px}.ns-deal-side p{font-size:16px}
+ .ns-big{min-height:54px}.ns-foot .ns-big{min-width:280px}
+ .ns-arena .ns-ask{font-size:30px}.ns-foot{padding-top:6px;gap:0}
+ .ns-ring{--d:calc(100dvh - 68px)}.ns-ring li b{font-size:14px;padding:1px 6px}.ns-ring li{width:30%;gap:2px}.ns-now span{font-size:14px}
+ .ns-arena .ns-accuse h2{font-size:24px}.ns-accuse{gap:8px}
+ .ns-accuse ul,.ns-accuse ul[data-n]{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:8px}
+ .ns-accuse li button{flex-direction:row;padding:6px 10px;border-radius:18px}.ns-accuse .ec-mascot{flex:0 1 64px;width:64px;max-height:100%}
+ .ns-others button{min-height:46px;font-size:16px}
+ .ns-reveal{display:grid;grid-template-columns:auto minmax(0,340px);align-content:center;justify-content:center;gap:4px 36px}
+ .ns-suspect{grid-row:1/4;height:min(66dvh,260px)}
+ .ns-arena .ns-reveal h2{font-size:44px}.ns-arena .ns-reveal .ns-wait{font-size:27px;min-height:3.4em}
+ .ns-steal{gap:6px}.ns-steal-top .ns-face{width:44px;height:44px;padding:5px;border-radius:13px}.ns-arena .ns-steal h2{font-size:23px}.ns-steal p{font-size:15px}.ns-steal-top>div{gap:2px}
+ .ns-steal .ns-bar{height:8px}.ns-steal ol{flex:1;grid-template-rows:minmax(0,1fr)}.ns-steal .ns-art{flex:1 1 0;min-height:0;aspect-ratio:auto}.ns-steal li b{font-size:14px}
+ .ns-what{width:min(24vw,40dvh)}
+ .ns-story{gap:5px}.ns-arena .ns-story h2,.ns-arena .ns-story h2[data-long=true]{font-size:26px}.ns-story p{font-size:15px;line-height:1.25}
+ .ns-scores{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.ns-scores li{padding-block:2px}.ns-scores .ns-face{width:27px;height:27px;padding:3px;border-radius:8px}.ns-scores b{font-size:15px}.ns-scores em,.ns-scores strong{font-size:14px}
+ .ns-story .ns-big{margin-top:2px;min-height:46px}
+}
+@media (prefers-reduced-motion:reduce){
+ .ns-flip,.ns-beam{transition:none}
+ .ns-arena *,.ns-ticket *{animation:none!important}
+}

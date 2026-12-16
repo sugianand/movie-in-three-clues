@@ -393,7 +393,7 @@ def channel_tv(browser):
     page.get_by_role("button", name="Next channel").click()
     expect(name).not_to_have_text(first)
     page.get_by_role("button", name="With friends").click()
-    expect(page.locator(".ch-guide li")).to_have_count(5)
+    expect(page.locator(".ch-guide li")).to_have_count(6)
     before = name.inner_text()
     page.get_by_role("button", name="Surprise me").click()
     expect(page.get_by_role("button", name="Stop here")).to_be_visible()
@@ -568,6 +568,57 @@ def short_fuse(browser):
     ctx.close()
 
 
+def never_seen(browser):
+    """One card differs, letting go hides it, a caught faker gets a last chance, and a refresh keeps the table."""
+    ctx, page = new_page(browser, "never seen it", 360, 740)
+    page.goto(BASE + "/?seen=1")
+    page.get_by_role("button", name="Remove player 4").click()
+    for i, name in enumerate(("Maya", "Leo", "Zed")):
+        page.get_by_label(f"Player {i + 1} name").fill(name)
+    page.get_by_role("button", name="Deal the cards").click()
+    faker, titles = None, set()
+    for name in ("Maya", "Leo", "Zed"):
+        expect(page.locator(".ns-hand h2")).to_have_text(name)
+        page.wait_for_timeout(500)
+        page.get_by_role("button", name=f"I’m {name}").click()
+        card = page.locator(".ns-card")
+        expect(card).to_have_attribute("aria-pressed", "false")
+        card.focus()
+        page.keyboard.press("Enter")
+        label = card.get_attribute("aria-label")
+        if "never seen it" in label:
+            assert faker is None, "two fakers in round one"
+            faker = name
+        else:
+            titles.add(label)
+        page.keyboard.press("Enter")
+        expect(card).to_have_attribute("aria-pressed", "false")
+        page.wait_for_timeout(400)
+        page.locator(".ns-deal .ns-big").click()
+    assert faker and len(titles) == 1, (faker, titles)
+    expect(page.locator(".ns-ring li")).to_have_count(3)
+    assert no_hscroll(page), "horizontal scroll in Never Seen It"
+    page.wait_for_timeout(500)
+    page.get_by_role("button", name="We know already").click()
+    expect(page.locator(".ns-accuse")).to_be_visible(timeout=T)
+    page.wait_for_timeout(500)
+    page.locator(".ns-accuse li button", has_text=faker).click()
+    expect(page.locator(".ns-stamp")).to_contain_text("Never", timeout=T)
+    page.wait_for_timeout(500)
+    page.get_by_role("button", name="One last chance").click()
+    page.wait_for_timeout(500)
+    film = next(iter(titles)).split(", ")[0]
+    expect(page.locator(".ns-steal li")).to_have_count(6)
+    assert any(t in film or film in t for t in page.locator(".ns-steal li b").all_inner_texts()), film
+    page.locator(".ns-steal li button").first.click()
+    expect(page.locator(".ns-verdict")).to_be_visible(timeout=T)
+    page.reload()
+    expect(page.get_by_text("Round 2 of 5 is waiting")).to_be_visible(timeout=T)
+    page.get_by_role("button", name="Carry on").click()
+    expect(page.locator(".ns-hud")).to_contain_text("Round 2")
+    ctx.close()
+
+
 def getting_warmer(browser):
     """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
     ctx, page = new_page(browser, "getting warmer", 360, 740)
@@ -621,6 +672,7 @@ def main():
             check("14. Getting Warmer", lambda: getting_warmer(browser))
             check("15. Beat Drop", lambda: beat_drop(browser))
             check("16. Short Fuse", lambda: short_fuse(browser))
+            check("17. Never Seen It", lambda: never_seen(browser))
 
             def prac():
                 try:
