@@ -2,13 +2,14 @@
 // Pure rules only (no DOM, no clock). What you have played comes from the progression log, so nothing new is stored.
 import type {ProgressionState} from './progression.ts';
 
-export type ChannelId='rooms'|'warm'|'tic'|'claw'|'scroll'|'cut'|'box'|'main'|'read'|'string'|'faceoff'|'scratch'|'cap'|'rewind'|'daily'|'practice';
+export type ChannelId='rooms'|'beat'|'warm'|'tic'|'claw'|'scroll'|'cut'|'box'|'main'|'read'|'string'|'faceoff'|'scratch'|'cap'|'rewind'|'daily'|'practice';
 export type ChannelGroup='all'|'solo'|'friends'|'daily';
 export type Channel={id:ChannelId;name:string;tag:string;line:string;query:string;groups:readonly Exclude<ChannelGroup,'all'>[]};
 
 /** In channel order. `id` is also the screen the home page opens, and `query` is its link. */
 export const channels:readonly Channel[]=[
  {id:'rooms',name:'Movie Night',tag:'2 to 8 players',line:'Share a room code. Everyone races the same three clues.',query:'?play=1',groups:['friends']},
+ {id:'beat',name:'Beat Drop',tag:'Play the music',line:'Tap the beat with four posters. Call the right one on the drop.',query:'?beat=1',groups:['solo']},
  {id:'warm',name:'Getting Warmer',tag:'Hot or cold',line:'A hidden movie on a heat camera. Guess anything, follow the temperature.',query:'?warm=1',groups:['solo']},
  {id:'tic',name:'Tic Tac Show',tag:'3 in a row',line:'Name a movie that fits the square to claim it. Play a bot, or text a friend your move.',query:'?tic=1',groups:['solo','friends']},
  {id:'claw',name:'Claw Machine',tag:'Grab the movie',line:'Three clues, nine capsules, one wobbly claw. Grab the right one.',query:'?claw=1',groups:['solo']},
@@ -27,7 +28,7 @@ export const channels:readonly Channel[]=[
 ];
 export const channelGroups:readonly {id:ChannelGroup;label:string}[]=[{id:'all',label:'All'},{id:'solo',label:'Solo'},{id:'friends',label:'With friends'},{id:'daily',label:'Daily'}];
 /** The TV starts on the newest game. */
-export const firstChannel:ChannelId='warm';
+export const firstChannel:ChannelId='beat';
 
 export const channelById=(id:ChannelId)=>channels.find(c=>c.id===id)!;
 export const channelNumber=(id:ChannelId)=>String(channels.findIndex(c=>c.id===id)+1).padStart(2,'0');
@@ -40,7 +41,7 @@ export function stepChannel(list:readonly Channel[],from:ChannelId,by:1|-1):Chan
 }
 
 /** Progression ids start with a short code for the game that earned them. */
-const prefixes:Record<string,ChannelId>={m:'rooms',warm:'warm',tic:'tic',claw:'claw',scroll:'scroll',cut:'cut',bo:'box',main:'main',read:'read',rs:'string',faceoff:'faceoff',so:'scratch',cap:'cap',rw:'rewind',d:'daily'};
+const prefixes:Record<string,ChannelId>={m:'rooms',beat:'beat',warm:'warm',tic:'tic',claw:'claw',scroll:'scroll',cut:'cut',bo:'box',main:'main',read:'read',rs:'string',faceoff:'faceoff',so:'scratch',cap:'cap',rw:'rewind',d:'daily'};
 export function channelOfEvent(id:string):ChannelId|null{
  const head=id.split(':')[0];
  if(Object.hasOwn(prefixes,head))return prefixes[head];

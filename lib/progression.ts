@@ -62,6 +62,7 @@ export type ProgressEvent=
  |{kind:'cut';id:string;at:number;hits:number;clean:number;won:boolean}
  |{kind:'scroll';id:string;at:number;hits:number;streak:number}
  |{kind:'claw';id:string;at:number;hits:number;won:boolean}
+ |{kind:'beat';id:string;at:number;solves:number;accuracy:number}
  |{kind:'warm';id:string;at:number;found:boolean;points:number;friend:boolean}
  |{kind:'tic';id:string;at:number;hits:number;won:boolean}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
@@ -117,6 +118,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'claw':return 5+int(event.hits,24)*5+(event.won?30:0);
   // Tic Tac Show: pays for the squares this player ends up with. `won` is only set against the bot, same as Face-Off.
   case 'tic':return 8+int(event.hits,9)*7+(event.won?30:0);
+  // Beat Drop: a track is eight titles in two or three minutes. Titles pay most, and playing in time pays the rest.
+  case 'beat':return 5+int(event.solves,8)*8+Math.floor(int(event.accuracy,100)/4);
   // Getting Warmer: a hunt takes two or three minutes. A movie a friend picked pays a flat rate, so links to yourself are not worth making.
   case 'warm':return event.found?event.friend?15:20+Math.floor(int(event.points,1000)/20):8;
   case 'daily':{
