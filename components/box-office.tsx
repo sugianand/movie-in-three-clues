@@ -12,11 +12,13 @@ import {buildPosterIndex,posterMap,posterSourcesUrl,posterUrl,type PosterSources
 import {poolIndices,practicePools,type PracticePool} from '@/lib/practice';
 import {awardProgress} from '@/lib/progression-store';
 import {newSeed,parseChallenge} from '@/lib/rewind';
+import {stagePageTop} from '@/lib/stage-scroll';
 
 const icons:Record<string,LucideIcon>={popcorn:Popcorn,hypeman:Megaphone,coldopen:Zap,slowburn:Hourglass,throwback:History,freshprint:Sparkles,oneword:Type,longtitle:RectangleHorizontal,subtitles:Captions,merch:Shirt,understudy:UserPlus,screening:Eraser,wordofmouth:MessagesSquare,sleeper:Moon,matinee:Sunrise,finale:Flag,redemption:Undo2,messy:PencilLine,fullhouse:Armchair,onetake:Clapperboard,director:Crown,raincheck:Umbrella,
  latecomer:Clock,walkout:DoorOpen,skeptic:Meh,smallroom:Minimize2};
 const tierNames={common:'Crew',rare:'Rare',star:'Star'} as const;
 const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const headerSpace=76; // the sticky header
 const readSave=():BoSave=>{try{return parseBoxSave(localStorage.getItem(boStorageKey));}catch{return parseBoxSave(null);}};
 const writeSave=(s:BoSave)=>{try{localStorage.setItem(boStorageKey,JSON.stringify(s));}catch{}};
 const firstDare=()=>parseChallenge(new URLSearchParams(window.location.search).get('box'));
@@ -71,7 +73,13 @@ export function BoxOfficeGame({onBack}:{onBack:()=>void}){
  const shownTotal=phase==='sold'&&!counted?total-(last?.sold??0):total;
  const critic=run?criticFor(run,run.night):null;
 
- useEffect(()=>{window.scrollTo({top:0});if(phase==='setup'||phase==='draft'||phase==='won'||phase==='end')heading.current?.focus({preventScroll:true});},[phase]);
+ useEffect(()=>{if(phase!=='play'&&phase!=='sold')window.scrollTo({top:0});if(phase==='setup'||phase==='draft'||phase==='won'||phase==='end')heading.current?.focus({preventScroll:true});},[phase]);
+ // Keep the answers, or the next button, on screen: short phones would otherwise need a scroll for every title.
+ useEffect(()=>{
+  const el=stage.current,table=el?.parentElement;if(!el||!table||phase!=='play'&&phase!=='sold')return;
+  const top=table.getBoundingClientRect().top+window.scrollY+el.offsetTop-table.offsetTop; // the stage itself is still sliding in
+  window.scrollTo({top:stagePageTop({top,bottom:top+el.offsetHeight},headerSpace,window.innerHeight),behavior:reduced()?'auto':'smooth'});
+ },[phase,run?.slot,run?.night,run?.clue]);
  useEffect(()=>{if(phase==='play')ask.current?.focus({preventScroll:true});},[phase,run?.slot,run?.night]);
  useEffect(()=>{if(phase==='sold')next.current?.focus({preventScroll:true});},[phase]);
  // Warm the next poster, so it is ready behind the glass when its title opens.
@@ -128,7 +136,7 @@ export function BoxOfficeGame({onBack}:{onBack:()=>void}){
   setSigned(id);playJuice('streak');
   if(reduced())go();else signing.current=window.setTimeout(go,420);
  }
- function announceTitle(r:BoRun,lead=''){const d=boRound(r);setStep(0);window.scrollTo({top:0});if(d)setSay(`${lead}Night ${r.night+1}, title ${r.slot+1} of ${boTitles}. Clue ${r.clue+1}: ${d.clues[r.clue]}`);}
+ function announceTitle(r:BoRun,lead=''){const d=boRound(r);setStep(0);if(d)setSay(`${lead}Night ${r.night+1}, title ${r.slot+1} of ${boTitles}. Clue ${r.clue+1}: ${d.clues[r.clue]}`);}
  function guess(i:number){
   if(!run||!round||phase!=='play')return;
   const option=round.options[i],r=play(`g${i}`);if(!r)return;

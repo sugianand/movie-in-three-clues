@@ -336,6 +336,39 @@ def box_office_resume(browser):
     ctx.close()
 
 
+def on_screen(page, selector):
+    """True when the last match sits fully between the sticky header and the bottom edge."""
+    box = page.locator(selector).last.bounding_box()
+    return bool(box) and box["y"] >= 60 and box["y"] + box["height"] <= page.viewport_size["height"]
+
+
+def sideways(browser):
+    """On a sideways phone, answers and next buttons come into view. Left on Read pays XP on the last answer, not on the results screen."""
+    ctx, page = new_page(browser, "sideways", 740, 360)
+    page.goto(BASE + "/?box=1")
+    page.get_by_role("button", name="Open the doors").click()
+    page.locator(".bo-card").first.click()
+    expect(page.locator(".bo-options")).to_be_visible()
+    poll(lambda: on_screen(page, ".bo-options button"), timeout=5, every=0.2, what="Box Office answers on screen")
+    while page.locator(".bo-options").count():
+        page.locator(".bo-options button:not([disabled])").first.click()
+        page.wait_for_timeout(120)
+    poll(lambda: on_screen(page, ".bo-sold .practice-primary"), timeout=5, every=0.2, what="Box Office next button on screen")
+
+    page.goto(BASE + "/?read=1")
+    page.get_by_role("button", name="Open the chat").click()
+    for chat in range(8):
+        for _ in range(3):
+            page.locator(".lr-quick button:not([disabled])").first.click()
+            page.wait_for_timeout(120)
+        if chat < 7:
+            page.locator(".lr-next:not([disabled])").click()
+    assert on_screen(page, ".lr-next"), "the Left on Read button is off screen"
+    xp = page.evaluate("JSON.parse(localStorage.getItem('three-clues-progression-v1') || '{}').xp || 0")
+    assert xp > 0, "leaving before the results would lose the XP"
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -348,6 +381,7 @@ def main():
             check("5. Daily Scratch, left early", lambda: scratch_early_exit(browser))
             check("6. Main Character, pause and resume", lambda: main_character(browser))
             check("7. Box Office, resumed", lambda: box_office_resume(browser))
+            check("8. Sideways phone, Box Office and Left on Read", lambda: sideways(browser))
 
             def prac():
                 try:
