@@ -61,6 +61,7 @@ export type ProgressEvent=
  |{kind:'box';id:string;at:number;nights:number;solves:number;won:boolean}
  |{kind:'cut';id:string;at:number;hits:number;clean:number;won:boolean}
  |{kind:'scroll';id:string;at:number;hits:number;streak:number}
+ |{kind:'claw';id:string;at:number;hits:number;won:boolean}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
 
@@ -110,6 +111,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'cut':return 5+int(event.hits,60)*2+int(event.clean,10)*6+(event.won?20:0);
   // Doomscroll: a typical feed is 25 to 45 right answers in two minutes.
   case 'scroll':return 5+int(event.hits,150)*3+int(event.streak,30)*2;
+  // Claw Machine: a prize takes about ten seconds to work out and grab, and there are 24 of them.
+  case 'claw':return 5+int(event.hits,24)*5+(event.won?30:0);
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;

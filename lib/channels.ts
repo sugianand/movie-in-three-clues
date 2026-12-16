@@ -2,13 +2,14 @@
 // Pure rules only (no DOM, no clock). What you have played comes from the progression log, so nothing new is stored.
 import type {ProgressionState} from './progression.ts';
 
-export type ChannelId='rooms'|'scroll'|'cut'|'box'|'main'|'read'|'string'|'faceoff'|'scratch'|'cap'|'rewind'|'daily'|'practice';
+export type ChannelId='rooms'|'claw'|'scroll'|'cut'|'box'|'main'|'read'|'string'|'faceoff'|'scratch'|'cap'|'rewind'|'daily'|'practice';
 export type ChannelGroup='all'|'solo'|'friends'|'daily';
 export type Channel={id:ChannelId;name:string;tag:string;line:string;query:string;groups:readonly Exclude<ChannelGroup,'all'>[]};
 
 /** In channel order. `id` is also the screen the home page opens, and `query` is its link. */
 export const channels:readonly Channel[]=[
  {id:'rooms',name:'Movie Night',tag:'2 to 8 players',line:'Share a room code. Everyone races the same three clues.',query:'?play=1',groups:['friends']},
+ {id:'claw',name:'Claw Machine',tag:'Grab the movie',line:'Three clues, nine capsules, one wobbly claw. Grab the right one.',query:'?claw=1',groups:['solo']},
  {id:'scroll',name:'Doomscroll',tag:'Endless feed',line:'Five-second puzzles on a dying battery. How late can you stay up?',query:'?scroll=1',groups:['solo']},
  {id:'cut',name:'Director’s Cut',tag:'Swipe to slice',line:'Posters fly. A rule drops. Slice only the ones that fit.',query:'?cut=1',groups:['solo']},
  {id:'box',name:'Box Office',tag:'Build a run',line:'Name titles, stack crew cards, blow past the target.',query:'?box=1',groups:['solo']},
@@ -24,7 +25,7 @@ export const channels:readonly Channel[]=[
 ];
 export const channelGroups:readonly {id:ChannelGroup;label:string}[]=[{id:'all',label:'All'},{id:'solo',label:'Solo'},{id:'friends',label:'With friends'},{id:'daily',label:'Daily'}];
 /** The TV starts on the newest game. */
-export const firstChannel:ChannelId='scroll';
+export const firstChannel:ChannelId='claw';
 
 export const channelById=(id:ChannelId)=>channels.find(c=>c.id===id)!;
 export const channelNumber=(id:ChannelId)=>String(channels.findIndex(c=>c.id===id)+1).padStart(2,'0');
@@ -37,7 +38,7 @@ export function stepChannel(list:readonly Channel[],from:ChannelId,by:1|-1):Chan
 }
 
 /** Progression ids start with a short code for the game that earned them. */
-const prefixes:Record<string,ChannelId>={m:'rooms',scroll:'scroll',cut:'cut',bo:'box',main:'main',read:'read',rs:'string',faceoff:'faceoff',so:'scratch',cap:'cap',rw:'rewind',d:'daily'};
+const prefixes:Record<string,ChannelId>={m:'rooms',claw:'claw',scroll:'scroll',cut:'cut',bo:'box',main:'main',read:'read',rs:'string',faceoff:'faceoff',so:'scratch',cap:'cap',rw:'rewind',d:'daily'};
 export function channelOfEvent(id:string):ChannelId|null{
  const head=id.split(':')[0];
  if(Object.hasOwn(prefixes,head))return prefixes[head];
