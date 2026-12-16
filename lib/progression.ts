@@ -64,6 +64,7 @@ export type ProgressEvent=
  |{kind:'claw';id:string;at:number;hits:number;won:boolean}
  |{kind:'beat';id:string;at:number;solves:number;accuracy:number}
  |{kind:'fuse';id:string;at:number;solves:number;won:boolean}
+ |{kind:'seen';id:string;at:number;rounds:number;solves:number}
  |{kind:'warm';id:string;at:number;found:boolean;points:number;friend:boolean}
  |{kind:'tic';id:string;at:number;hits:number;won:boolean}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
@@ -123,6 +124,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'beat':return 5+int(event.solves,8)*8+Math.floor(int(event.accuracy,100)/4);
   // Short Fuse: pays per bomb passed on. On a shared phone that is an average player's share, and `won` is only set against the bots.
   case 'fuse':return 8+int(event.solves,16)*3+(event.won?30:0);
+  // Never Seen It: a round takes a few minutes and the whole table shares one phone, so it pays for rounds played, plus a little for every faker caught.
+  case 'seen':return 8+int(event.rounds,8)*8+int(event.solves,8)*4;
   // Getting Warmer: a hunt takes two or three minutes. A movie a friend picked pays a flat rate, so links to yourself are not worth making.
   case 'warm':return event.found?event.friend?15:20+Math.floor(int(event.points,1000)/20):8;
   case 'daily':{

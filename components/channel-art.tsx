@@ -2,6 +2,8 @@ import type {CSSProperties} from 'react';
 import {Clapperboard,Crown,Heart,Popcorn,Timer} from 'lucide-react';
 import {MainCharacterArt} from '@/components/main-character';
 import {FuseBomb} from '@/components/fuse-bomb';
+import {Disguise} from '@/components/faker-art';
+import {Mascot} from '@/components/end-credits';
 import type {ChannelId} from '@/lib/channels';
 import {posterUrl} from '@/lib/poster-peek';
 
@@ -21,6 +23,7 @@ function scene(id:ChannelId){
  switch(id){
   case 'rooms':return <><span className="ch-code">{['3','C','L','U'].map((c,i)=><b key={i} style={{'--i':i} as CSSProperties}>{c}</b>)}</span><span className="ch-crew">{[0,1,2,3,4,5].map(i=><i key={i} style={{'--i':i} as CSSProperties}><u/><u/></i>)}</span></>;
   case 'scroll':return <><span className="ch-feed">{feed.map((col,i)=><span key={i}>{[...col,...col].map((s,k)=><i key={k} style={pic(s)}/>)}</span>)}</span><span className="ch-hearts">{[0,1,2,3,4].map(i=><Heart key={i} style={{'--i':i} as CSSProperties}/>)}</span></>;
+  case 'seen':return <span className="ch-seen"><s/>{(['detective','breakout','survivor','everyone'] as const).map((r,i)=><i key={r} style={{'--i':i} as CSSProperties}><Mascot id={r}/>{i===1&&<Disguise/>}</i>)}</span>;
   case 'fuse':return <span className="ch-fuse">{['dangal','titanic','shrek','coco'].map((p,i)=><i key={p} style={pic(p,{'--i':i})}/>)}<s><FuseBomb mood={2}/></s></span>;
   case 'beat':return <span className="ch-beat"><s>{[0,1,2,3,1,0,2].map((l,i)=><u key={i} style={{'--l':l,'--i':i} as CSSProperties}/>)}</s>{['jaws','coco','pathaan','inception'].map((p,i)=><i key={p} style={pic(p,{'--i':i})}/>)}</span>;
   case 'warm':return <span className="ch-warm"><i style={pic('jaws')}/><s><u/></s>{['12°','47°','88°'].map((t,i)=><b key={t} style={{'--i':i} as CSSProperties}>{t}</b>)}</span>;
