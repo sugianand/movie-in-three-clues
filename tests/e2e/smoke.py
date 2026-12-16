@@ -393,7 +393,7 @@ def channel_tv(browser):
     page.get_by_role("button", name="Next channel").click()
     expect(name).not_to_have_text(first)
     page.get_by_role("button", name="With friends").click()
-    expect(page.locator(".ch-guide li")).to_have_count(3)
+    expect(page.locator(".ch-guide li")).to_have_count(4)
     before = name.inner_text()
     page.get_by_role("button", name="Surprise me").click()
     expect(page.get_by_role("button", name="Stop here")).to_be_visible()
@@ -462,6 +462,46 @@ def end_credits(browser):
     ctx.close()
 
 
+def tic_tac_show(browser):
+    """The bot answers a move, and a texted game goes there and back by link without giving anyone a second go."""
+    ctx, page = new_page(browser, "tic tac show", 360, 640)
+    page.goto(BASE + "/?tic=1")
+    page.get_by_role("button", name="Deal the board").click()
+    cells, log = page.locator(".tt-cell"), page.locator(".tt-log li")
+    expect(cells).to_have_count(9)
+    cells.nth(4).click()
+    expect(page.locator(".tt-choices button")).to_have_count(4)
+    assert no_hscroll(page), "horizontal scroll in Tic Tac Show"
+    page.locator(".tt-choices button").first.click()
+    expect(log).to_have_count(2)
+    page.get_by_role("button", name="Leave the board").click()
+    page.get_by_role("button", name="Text a friend").click()
+    page.get_by_label("Your name").fill("Maya")
+    page.get_by_role("button", name="Type it").click()
+    page.get_by_role("button", name="Make the first move").click()
+    cells.nth(0).click()
+    page.get_by_label("Name a title that fits both").fill("The Dark Knight Rises")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("button", name="Send my move")).to_be_visible()
+    first = page.url
+    ctx2, friend = new_page(browser, "tic tac show, friend", 390, 844)
+    friend.goto(first)
+    expect(friend.get_by_role("heading", name="Maya wants to play.")).to_be_visible()
+    friend.get_by_role("button", name="Play my move").click()
+    friend.locator(".tt-cell").nth(8).click()
+    friend.get_by_role("button", name="Pass my turn").click()
+    expect(friend.get_by_role("button", name="Send my move")).to_be_visible()
+    reply = friend.url
+    friend.goto(first)
+    expect(friend.locator(".tt-log li")).to_have_count(2)
+    page.goto(reply)
+    expect(page.get_by_role("heading", name="Your move.")).to_be_visible()
+    page.goto(BASE + "/?tic=broken.link")
+    expect(page.get_by_text("That game link is broken")).to_be_visible()
+    ctx.close()
+    ctx2.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -479,6 +519,7 @@ def main():
             check("10. Channel TV", lambda: channel_tv(browser))
             check("11. Claw Machine", lambda: claw_machine(browser))
             check("12. End Credits", lambda: end_credits(browser))
+            check("13. Tic Tac Show", lambda: tic_tac_show(browser))
 
             def prac():
                 try:

@@ -121,6 +121,18 @@ export function playClaw(kind:'down'|'close'|'slip'|'shake'){
  try{schedule(audio,notes[kind]);}catch{}
 }
 
+/** Tic Tac Show: two strokes for an X, one long curl for an O, and a rip when a square is stolen. */
+export function playMark(kind:'x'|'o'|'steal'){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ const notes:Record<typeof kind,Note[]>={
+  x:[{hz:523,at:0,length:.09,vol:.7},{hz:784,at:.13,length:.16,vol:.8}],
+  o:[392,494,587,698].map((hz,i)=>({hz,at:i*.06,length:.1,vol:.6})),
+  steal:[{hz:880,at:0,length:.05,type:'square',vol:.25},{hz:440,at:.06,length:.05,type:'square',vol:.25},{hz:988,at:.16,length:.22,vol:.8}],
+ };
+ try{schedule(audio,notes[kind]);}catch{}
+}
+
 /** The channel TV: a short hiss of static with a click on the front. `level` runs 0 to 1. */
 export function playStatic(level=.5){
  if(typeof window==='undefined'||!soundEnabled())return;

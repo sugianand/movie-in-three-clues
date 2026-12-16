@@ -62,6 +62,7 @@
 /* ---------- What is on ---------- */
 .ch-show[data-ch=rooms]{--bg:radial-gradient(90% 80% at 80% 0,var(--gz-b),transparent 70%),radial-gradient(90% 90% at 0 30%,var(--gz-c),transparent 60%),var(--gz-a)}
 .ch-show[data-ch=scroll]{--bg:#0a0f2c}
+.ch-show[data-ch=tic]{--bg:radial-gradient(70% 80% at 14% 10%,#ff5cc8,transparent 70%),radial-gradient(70% 90% at 90% 70%,#17b4d6,transparent 70%),#2a1264}
 .ch-show[data-ch=cut]{--bg:radial-gradient(70% 70% at 50% 34%,#8f5bff,transparent 75%),#160a2b}
 .ch-show[data-ch=box]{--bg:radial-gradient(70% 90% at 92% 0,#ff7ad9,transparent 70%),radial-gradient(80% 80% at 12% 80%,#ff8a1f,transparent 70%),#5a1470}
 .ch-show[data-ch=main]{--bg:radial-gradient(circle at 50% 42%,#ffd23f 0 24%,#ff9b2f 24.4% 46%,#ff6a3d 46.4% 70%,#e93a63 70.4%)}
@@ -94,6 +95,16 @@
 .ch-feed span:nth-child(2){animation-direction:reverse;animation-duration:17s}
 .ch-feed i{display:block;width:calc(196*var(--u));height:calc(290*var(--u));margin-bottom:calc(16*var(--u));border-radius:calc(20*var(--u));background:#1a2146 var(--p) center/cover}
 .ch-hearts svg{position:absolute;right:calc((64 + var(--i)*23)*var(--u));bottom:24%;width:calc((34 + var(--i)*5)*var(--u));height:auto;color:#ff3d6e;fill:currentColor;animation:ch-float 2.6s calc(var(--i)*-.55s) ease-out infinite}
+
+/* Tic Tac Show: three posters in a row, struck through. */
+.ch-tic{display:grid!important;grid-template-columns:repeat(3,calc(112*var(--u)));grid-auto-rows:calc(84*var(--u));gap:calc(9*var(--u));place-content:center}
+.ch-tic i{position:relative;border-radius:calc(15*var(--u));background:rgba(255,255,255,.22) var(--p,none) center 24%/cover}
+.ch-tic i:nth-child(4){box-shadow:0 0 0 calc(4*var(--u)) #22d3ee}
+.ch-tic i:is(:nth-child(3),:nth-child(5),:nth-child(7)){box-shadow:0 0 0 calc(4*var(--u)) #ff5cc8}
+.ch-tic svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ff5cc8;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 calc(3*var(--u)) 0 #0b0c14);animation:ch-hop 2.2s calc(var(--i)*-.2s) ease-in-out infinite}
+.ch-tic i:nth-child(4) svg{stroke:#22d3ee}
+.ch-tic u{position:absolute;left:50%;top:50%;width:calc(400*var(--u));height:calc(10*var(--u));margin:calc(-5*var(--u)) 0 0 calc(-200*var(--u));border-radius:99px;background:#fff;transform:rotate(-37deg);animation:ch-tic 3.4s ease-in-out infinite}
+@keyframes ch-tic{0%,30%{clip-path:inset(0 100% 0 0)}48%,90%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
 
 /* Claw Machine: the claw comes down, takes one, and loses it at the top. */
 .ch-claw i{position:absolute;left:calc((28 + var(--i)*116)*var(--u));bottom:calc(-34*var(--u));width:calc(122*var(--u));height:calc(122*var(--u));box-sizing:border-box;border-radius:50%;border:calc(5*var(--u)) solid #fff;background:#222 var(--p) center 24%/cover}
