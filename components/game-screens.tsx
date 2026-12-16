@@ -16,6 +16,7 @@ const files:Partial<Record<ScreenId,()=>Promise<GameScreen>>>={
  credits:()=>import('@/components/end-credits').then(m=>m.EndCredits),
  claw:()=>import('@/components/claw-machine').then(m=>m.ClawMachineGame),
  fuse:()=>import('@/components/short-fuse').then(m=>m.ShortFuse),
+ hop:()=>import('@/components/star-hop').then(m=>m.StarHop),
  seen:()=>import('@/components/never-seen').then(m=>m.NeverSeen),
  beat:()=>import('@/components/beat-drop').then(m=>m.BeatDrop),
  warm:()=>import('@/components/getting-warmer').then(m=>m.GettingWarmer),

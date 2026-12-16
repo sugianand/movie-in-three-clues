@@ -1,16 +1,17 @@
 'use client';
-import {useCallback,useEffect,useId,useMemo,useRef,useState,type CSSProperties} from 'react';
-import {ArrowDown,ArrowRight,ArrowUp,Calendar,Check,Clapperboard,Flame,Languages,Lock,RotateCcw,Search,Send,Share2,Shuffle,Snowflake,Star,Trophy,X} from 'lucide-react';
+import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
+import {ArrowDown,ArrowRight,ArrowUp,Calendar,Check,Clapperboard,Flame,Languages,Lock,RotateCcw,Send,Share2,Shuffle,Snowflake,Star,Trophy,X} from 'lucide-react';
 import {Art} from '@/components/cap-game';
 import {HeatCamera} from '@/components/heat-camera';
 import {CountUp,usePrimeJuice} from '@/components/juice';
 import {ShareCardButton} from '@/components/share-card-button';
+import {TitleSearch} from '@/components/title-search';
 import {juice,vibrate} from '@/lib/juice';
 import {playHeat,playJuice} from '@/lib/juice-sound';
 import {buildPosterIndex,posterMap,posterSourcesUrl,type PosterSources} from '@/lib/poster-peek';
 import {awardProgress} from '@/lib/progression-store';
 import {newSeed} from '@/lib/rewind';
-import {bandOf,bestOf,canMelt,findTitles,finishWm,genresOf,heatInk,hideTitle,newHunt,parseWmLink,parseWmSave,playWm,replayWm,startWm,titleShape,wmAnswer,wmBank,wmCardData,wmFacts,wmGuesses,wmHideText,wmIce,wmIdeas,wmLevels,wmLink,wmPoints,wmShareText,wmStorageKey,wmYears,writeWmSave,type WmHunt,type WmLevel,type WmMove,type WmReading,type WmSave} from '@/lib/warmer';
+import {bandOf,bestOf,canMelt,finishWm,genresOf,heatInk,hideTitle,newHunt,parseWmLink,parseWmSave,playWm,replayWm,startWm,titleShape,wmAnswer,wmBank,wmCardData,wmFacts,wmGuesses,wmHideText,wmIce,wmIdeas,wmLevels,wmLink,wmPoints,wmShareText,wmStorageKey,wmYears,writeWmSave,type WmHunt,type WmLevel,type WmMove,type WmReading,type WmSave} from '@/lib/warmer';
 
 const readSave=()=>{try{return parseWmSave(localStorage.getItem(wmStorageKey));}catch{return parseWmSave(null);}};
 const titleOf=(id:number)=>wmBank[id].title;
@@ -27,26 +28,6 @@ function whyOf(g:WmReading):{icon:typeof Star;text:string;good:boolean}[]{
   ...(g.genres.length?[{icon:Clapperboard,text:g.genres.join(', '),good:true}]:[{icon:X,text:`Not ${genresOf(wmBank[g.id]).join(' or ')}`,good:false}]),
   ...(g.sameLanguage?[]:[{icon:Languages,text:`Not in ${wmBank[g.id].language}`,good:false}]),
  ];
-}
-
-function TitleSearch({label,action,onPick,taken,busyText,auto}:{label:string;action:string;onPick:(id:number)=>void;taken:readonly number[];busyText:string;auto?:boolean}){
- const [text,setText]=useState(''),[nope,setNope]=useState(''),id=useId(),input=useRef<HTMLInputElement>(null);
- const found=findTitles(text,6).filter(i=>!taken.includes(i)).slice(0,5);
- const pick=(i:number)=>{setText('');setNope('');if(window.matchMedia?.('(pointer:coarse)').matches)input.current?.blur();else input.current?.focus({preventScroll:true});onPick(i);};
- function submit(){
-  if(!text.trim())return;
-  const [best]=findTitles(text,1);
-  if(best!==undefined&&taken.includes(best))setNope(`You already tried ${titleOf(best)}.`);
-  else if(best===undefined)setNope('We have no credits for that one, so it can’t be measured. No guess spent.');
-  else if(found.length===1||titleOf(best).toLowerCase()===text.trim().toLowerCase())pick(best);
-  else setNope('Pick the one you mean from the list.');
- }
- return <form className="wm-search" onSubmit={e=>{e.preventDefault();submit();}}>
-  <label htmlFor={id}>{label}</label>
-  <div><Search size={22} aria-hidden="true"/><input id={id} ref={input} type="text" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" autoFocus={auto} placeholder="Type a title" value={text} onChange={e=>{setText(e.target.value);setNope('');}}/><button type="submit" className="practice-primary">{action}</button></div>
-  {found.length>0&&<ul aria-label="Matching titles">{found.map(i=><li key={i}><button type="button" onClick={()=>pick(i)}>{titleOf(i)}<small>{wmBank[i].year}</small></button></li>)}</ul>}
-  <p role="status">{nope||(text.trim().length>=2&&!found.length?'Nothing by that name with credits on file. It won’t cost you a guess.':busyText)}</p>
- </form>;
 }
 
 export function GettingWarmer({onBack}:{onBack:()=>void}){

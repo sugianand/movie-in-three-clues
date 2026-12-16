@@ -411,7 +411,7 @@ def tune_in(browser):
     page.goto(BASE + "/")
     page.wait_for_load_state("networkidle")
     page.get_by_role("button", name="Surprise me").focus()
-    page.keyboard.type("16")
+    page.keyboard.type("17")
     expect(page.locator(".ch-copy strong")).to_have_text("Cap or No Cap")
     page.keyboard.type("42")
     expect(page.locator(".ch-osd")).to_have_text("NO SIGNAL")
@@ -646,6 +646,35 @@ def never_seen(browser):
     ctx.close()
 
 
+def star_hop(browser):
+    """A friend's link races their ghost, a hop survives a refresh, the navigator leads to the finish, and a broken link says so."""
+    ctx, page = new_page(browser, "star hop", 360, 740)
+    page.goto(BASE + "/?hop=kcse.fg92.long.t0.3nke_3-wy6n_6-fg92_9")
+    expect(page.get_by_role("heading", name="Race your friend.")).to_be_visible()
+    page.get_by_role("button", name="Launch").click()
+    expect(page.get_by_role("img", name="You are 3 hops away.")).to_be_visible()
+    expect(page.locator(".sh-ghost")).to_be_visible()
+    page.get_by_role("button", name="Steven Spielberg").click()
+    page.get_by_role("button", name="Hop to Saving Private Ryan, 1998").click()
+    expect(page.get_by_role("heading", name="Closer!")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Star Hop"
+    page.reload()
+    page.get_by_role("button", name="Carry on").click()
+    expect(page.locator(".sh-here b")).to_have_text("Saving Private Ryan")
+    page.get_by_role("button", name="Ask the navigator").click()
+    expect(page.locator(".sh-names button[data-good=true]").first).to_be_visible()
+    page.get_by_role("button", name="Matt Damon").click()
+    page.get_by_role("button", name="Hop to Interstellar, 2014").or_(page.get_by_role("button", name="Hop to Oppenheimer, 2023")).first.click()
+    page.get_by_role("button", name="Christopher Nolan").click()
+    page.get_by_role("button", name="Hop to Interstellar, 2014, the finish").click()
+    expect(page.get_by_role("heading", name="Touchdown!")).to_be_visible()
+    expect(page.get_by_role("heading", name="Your friend’s flight")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Star Hop results"
+    page.goto(BASE + "/?hop=broken")
+    expect(page.get_by_text("That link is broken")).to_be_visible()
+    ctx.close()
+
+
 def getting_warmer(browser):
     """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
     ctx, page = new_page(browser, "getting warmer", 360, 740)
@@ -700,6 +729,7 @@ def main():
             check("15. Beat Drop", lambda: beat_drop(browser))
             check("16. Short Fuse", lambda: short_fuse(browser))
             check("17. Never Seen It", lambda: never_seen(browser))
+            check("19. Star Hop", lambda: star_hop(browser))
             check("18. Tune-in", lambda: tune_in(browser))
 
             def prac():

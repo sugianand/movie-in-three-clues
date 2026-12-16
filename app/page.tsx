@@ -133,7 +133,7 @@ export default function Home(){
  {!session?(screen??(entryStep==='landing'?<section className="gz-landing" aria-labelledby="tc-title">
 <div className="gz-hero">
  <div className="gz-copy">
-  <a href="?seen=1" className="gz-chip" onPointerEnter={()=>warmScreen('seen')} onClick={e=>follow(e,'seen')}><span className="gz-chip-dot" aria-hidden="true"/>New: Never Seen It</a>
+  <a href="?hop=1" className="gz-chip" onPointerEnter={()=>warmScreen('hop')} onClick={e=>follow(e,'hop')}><span className="gz-chip-dot" aria-hidden="true"/>New: Star Hop</a>
   <h1 id="tc-title" className="gz-title">Guess the movie in <span className="gz-grad">3&nbsp;clues.</span></h1>
   <p className="gz-sub">Faster guess, bigger score. Run it with the squad or sweep today’s four puzzles.</p>
   {resumePrompt}

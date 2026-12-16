@@ -2,13 +2,14 @@
 // Pure rules only (no DOM, no clock). What you have played comes from the progression log, so nothing new is stored.
 import type {ProgressionState} from './progression.ts';
 
-export type ChannelId='rooms'|'seen'|'fuse'|'beat'|'warm'|'tic'|'claw'|'scroll'|'cut'|'box'|'main'|'read'|'string'|'faceoff'|'scratch'|'cap'|'rewind'|'daily'|'practice';
+export type ChannelId='rooms'|'hop'|'seen'|'fuse'|'beat'|'warm'|'tic'|'claw'|'scroll'|'cut'|'box'|'main'|'read'|'string'|'faceoff'|'scratch'|'cap'|'rewind'|'daily'|'practice';
 export type ChannelGroup='all'|'solo'|'friends'|'daily';
 export type Channel={id:ChannelId;name:string;tag:string;line:string;query:string;groups:readonly Exclude<ChannelGroup,'all'>[]};
 
 /** In channel order. `id` is also the screen the home page opens, and `query` is its link. */
 export const channels:readonly Channel[]=[
  {id:'rooms',name:'Movie Night',tag:'2 to 8 players',line:'Share a room code. Everyone races the same three clues.',query:'?play=1',groups:['friends']},
+ {id:'hop',name:'Star Hop',tag:'Race to a movie',line:'Start at one movie, finish at another. Hop through the stars they share.',query:'?hop=1',groups:['solo']},
  {id:'seen',name:'Never Seen It',tag:'Find the faker',line:'Everyone knows the movie except one of you. Ask around, then point.',query:'?seen=1',groups:['friends']},
  {id:'fuse',name:'Short Fuse',tag:'Pass the bomb',line:'One phone, one lit bomb. Tap a movie that fits, then pass it fast.',query:'?fuse=1',groups:['solo','friends']},
  {id:'beat',name:'Beat Drop',tag:'Play the music',line:'Tap the beat with four posters. Call the right one on the drop.',query:'?beat=1',groups:['solo']},
@@ -30,7 +31,7 @@ export const channels:readonly Channel[]=[
 ];
 export const channelGroups:readonly {id:ChannelGroup;label:string}[]=[{id:'all',label:'All'},{id:'solo',label:'Solo'},{id:'friends',label:'With friends'},{id:'daily',label:'Daily'}];
 /** The TV starts on the newest game. */
-export const firstChannel:ChannelId='seen';
+export const firstChannel:ChannelId='hop';
 
 export const channelById=(id:ChannelId)=>channels.find(c=>c.id===id)!;
 export const channelNumber=(id:ChannelId)=>String(channels.findIndex(c=>c.id===id)+1).padStart(2,'0');
@@ -43,7 +44,7 @@ export function stepChannel(list:readonly Channel[],from:ChannelId,by:1|-1):Chan
 }
 
 /** Progression ids start with a short code for the game that earned them. */
-const prefixes:Record<string,ChannelId>={m:'rooms',seen:'seen',fuse:'fuse',beat:'beat',warm:'warm',tic:'tic',claw:'claw',scroll:'scroll',cut:'cut',bo:'box',main:'main',read:'read',rs:'string',faceoff:'faceoff',so:'scratch',cap:'cap',rw:'rewind',d:'daily'};
+const prefixes:Record<string,ChannelId>={m:'rooms',hop:'hop',seen:'seen',fuse:'fuse',beat:'beat',warm:'warm',tic:'tic',claw:'claw',scroll:'scroll',cut:'cut',bo:'box',main:'main',read:'read',rs:'string',faceoff:'faceoff',so:'scratch',cap:'cap',rw:'rewind',d:'daily'};
 export function channelOfEvent(id:string):ChannelId|null{
  const head=id.split(':')[0];
  if(Object.hasOwn(prefixes,head))return prefixes[head];
@@ -62,6 +63,8 @@ export function watchedFrom(state:Pick<ProgressionState,'events'|'stats'>):Watch
 
 export type SurfStop={id:ChannelId;wait:number};
 export const surfMinStops=10;
+/** However many channels there are, a surf is over in about this long, in ms. */
+const surfMost=4300;
 /**
  * A surf runs forward through the list and slows down until it lands. It never lands where it started,
  * and it lands on a game you have not played while there is one. `wait` is the pause before each flip, in ms.
@@ -72,5 +75,6 @@ export function surfPlan(list:readonly Channel[],from:ChannelId,played:ReadonlyS
  const target=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))].id,ids:ChannelId[]=[];
  let at=from;
  do{at=stepChannel(list,at,1);ids.push(at);}while(ids.length<surfMinStops||at!==target);
- return ids.map((id,i)=>({id,wait:Math.round(70+330*Math.pow(i/(ids.length-1),3))}));
+ const waits=ids.map((_,i)=>70+330*Math.pow(i/(ids.length-1),3)),rush=Math.min(1,surfMost/waits.reduce((a,b)=>a+b,0));
+ return ids.map((id,i)=>({id,wait:Math.round(waits[i]*rush)}));
 }

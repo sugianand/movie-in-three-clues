@@ -174,3 +174,18 @@ export function playStatic(level=.5){
   schedule(audio,[{hz:150,at:0,length:.04,type:'square',vol:.3}]);
  }catch{}
 }
+
+/** Star Hop: a rush of air that opens up and falls away, landing on a note that says closer, sideways or further. */
+export function playWarp(by:-1|0|1){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ try{
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const src=audio.createBufferSource(),band=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime;
+  src.buffer=grit;src.loop=true;band.type='bandpass';band.Q.value=1.1;band.frequency.setValueAtTime(260,t);band.frequency.exponentialRampToValueAtTime(3600,t+.3);band.frequency.exponentialRampToValueAtTime(420,t+.62);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.34,t+.28);g.gain.exponentialRampToValueAtTime(.0001,t+.64);
+  src.connect(band).connect(g).connect(master);src.start(t);src.stop(t+.66);
+  const land=by>0?[523.25,783.99,1046.5]:by<0?[392,311.13,233.08]:[440,440];
+  schedule(audio,land.map((hz,i)=>({hz,at:.4+i*.08,length:i===land.length-1?.26:.1,vol:.75})));
+ }catch{}
+}

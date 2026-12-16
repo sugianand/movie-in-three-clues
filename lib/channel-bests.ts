@@ -4,7 +4,7 @@ import type {ChannelId} from './channels.ts';
 
 /** Games that keep their best points under `bests`. Practice keeps its own shape, one best per mode and pool. */
 const keys:Partial<Record<ChannelId,string>>={
- beat:'three-clues-beat-v1',warm:'three-clues-warm-v1',claw:'three-clues-claw-v1',scroll:'three-clues-scroll-v1',cut:'three-clues-cut-v1',box:'three-clues-box-v1',
+ hop:'three-clues-hop-v1',beat:'three-clues-beat-v1',warm:'three-clues-warm-v1',claw:'three-clues-claw-v1',scroll:'three-clues-scroll-v1',cut:'three-clues-cut-v1',box:'three-clues-box-v1',
  read:'three-clues-read-v1',string:'three-clues-string-v1',scratch:'three-clues-scratch-v1',cap:'three-clues-cap-v1',rewind:'three-clues-rewind-v1',practice:'three-clues-practice-v1',
 };
 export const bestKeys=Object.entries(keys) as [ChannelId,string][];
