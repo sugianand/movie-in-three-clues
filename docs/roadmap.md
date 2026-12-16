@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Claw Machine: steer a swinging claw into a pit of poster capsules and grab the one the clues describe. Real pile physics, a shake button that can tilt, six machines with their own trick, gold capsules, a no-clock version, challenge links and a score card. It is channel 02 on the TV, and the "New" chip on the home page opens it (2026-12-16)
 - [x] The channel TV: the ten stacked mode banners are now a TV you flip through, with thirteen animated channels, static, a Surprise me surf you can stop, swipes, a one-tap guide with filters, and a different set for each theme. The phone home page is about 900px shorter (2026-12-16)
 - [x] Doomscroll: an endless full-screen feed of five-second puzzles in eight kinds, with a phone battery as your only life, a clock that runs through the night, viral streaks, a screen time report, a no-clock version, challenge links and a score card (2026-12-15)
 - [x] Director's Cut: swipe to slice flying posters that fit the rule. Ten scenes, star, director, decade, language and clue rules, doubles in one swipe, a still version for keyboards and reduced motion, challenge links and a score card (2026-12-15)
@@ -22,6 +23,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Claw Machine versus: two claws over one pit, first to the capsule keeps it
+- [ ] Claw Machine prizes: a capsule you win has a chance to drop its card into your Poster Packs binder
+- [ ] Claw Machine claws: unlock a magnet, a plunger and a golden claw by level
+- [ ] Claw Machine achievements: a perfect machine, a 1,800 point grab, an emptied machine
 - [ ] Doomscroll duets: the friend's run plays beside yours as a ghost (their battery and likes, post by post)
 - [ ] Doomscroll new channels: typed answers, tagline posts, a two-poster "same director?" post
 - [ ] Doomscroll achievements: past midnight, past 3 AM, 20 in a row

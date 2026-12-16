@@ -59,6 +59,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - 908 cards to collect, and 28 sets by star or director. Chase a set and every pack holds a card you are missing from it; finishing one pays two packs. Doubles turn into stubs (ten buy a pack) and a better finish upgrades your card.
 - The binder filters by finish, and any card opens up close and turns over to its credits and first clue. A pull can be shared as an image. Cards are saved the moment the foil tears, in this browser only. No backend needed.
 
+### Claw Machine (grab the movie)
+- Nine poster capsules sit in a pit and three clues describe one of them. Steer the claw over it and drop. The screen under the window names whatever the claw would grab: green holds, amber slips.
+- The pile is real physics: capsules roll, stack and bury each other. Shake the machine to dig one out, but shake it four times in five seconds and it tilts. If nobody could reach the right capsule, the fans stir the pile for you.
+- 300, 200 or 100 points by clue, doubled at three in a row and tripled at six. A gold capsule pays double. A wrong grab or a lost capsule costs one of three coins and ends the streak; a slip costs only time.
+- Six machines of four prizes: Warm-up, Lights out (the claw has the only lamp), Butterfingers (dead centre or it slips), On a boat (the pit rocks), Overdrive and Jackpot. Four clean grabs on one machine pay 500 points and a coin back.
+- Drag the glass or the stick and tap Drop on a phone; hover and click, or use the arrow keys, Space, S and N, on a computer. Just pick is the same game as a grid of buttons with no clock and no motion. It is chosen for you with reduced motion and keeps its own best.
+- No two capsules in the pit can share a clue, so there is only ever one right answer. Challenge links (`?claw=pool.seed.points`) fill a friend's machine with the same capsules and clues, plus XP and a score card. Rules are in `lib/claw.ts`, physics in `lib/claw-physics.ts`. No backend needed.
+
 ### Doomscroll (endless feed)
 - A full-screen feed of five-second movie puzzles. Tap to answer, swipe up to skip. On a wide screen it plays inside a phone with a night sky behind it, with 1 to 4 and the down arrow as controls.
 - Your battery is your only life. It drains all the time and faster with every post. A right answer charges 12%, a wrong one costs 12%, a skip costs 8%, and every tenth post is a charger worth 30%. The clock in the corner starts at 11 PM and moves four minutes a post, so a run ends with "Phone died at 1:12 AM".
