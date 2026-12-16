@@ -4,7 +4,8 @@ import {createPortal} from 'react-dom';
 import {Dialog} from 'radix-ui';
 import {Award,CalendarCheck,Check,Clapperboard,Crosshair,Crown,Flame,Gem,Lock,Medal,Moon,Rocket,Sparkles,Star,Target,Ticket,Trophy,Tv,Users,X,Zap} from 'lucide-react';
 import {achievements,awardNotice,achievementProgress,levelInfo,matchEventFromResult,parseProgression,progressionStorageKey,type Achievement,type Award as ProgressAward,type AwardNotice,type ProgressionState} from '@/lib/progression';
-import {awardProgress,progressionEventName} from '@/lib/progression-store';
+import {awardProgress,progressionEventName,readProgression} from '@/lib/progression-store';
+import {packsEarned} from '@/lib/packs-earned';
 import type {PassportResult} from '@/lib/movie-night-passport';
 
 type Icon=ComponentType<{size?:number;'aria-hidden'?:boolean|'true'|'false'}>;
@@ -45,7 +46,10 @@ export function ProgressionHud(){
  useEffect(()=>{
   function onAward(e:Event){
    const award=(e as CustomEvent<ProgressAward>).detail;if(!award)return;
-   const notice=awardNotice(award);if(notice)push(notice);
+   const notice=awardNotice(award);if(!notice)return;
+   let packs=0;try{packs=packsEarned(readProgression(localStorage).xp,award.xp);}catch{}
+   const won=packs?`${packs===1?'Poster pack':`${packs} poster packs`} earned`:'';
+   push(won?{...notice,detail:notice.detail?`${notice.detail} · ${won}`:won}:notice);
   }
   window.addEventListener(progressionEventName,onAward);
   const pending=timers.current;
