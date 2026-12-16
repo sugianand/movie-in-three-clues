@@ -62,6 +62,7 @@ export type ProgressEvent=
  |{kind:'cut';id:string;at:number;hits:number;clean:number;won:boolean}
  |{kind:'scroll';id:string;at:number;hits:number;streak:number}
  |{kind:'claw';id:string;at:number;hits:number;won:boolean}
+ |{kind:'warm';id:string;at:number;found:boolean;points:number;friend:boolean}
  |{kind:'tic';id:string;at:number;hits:number;won:boolean}
  |{kind:'daily';id:string;at:number;score:number;streak:number}
  |{kind:'match';id:string;at:number;won:boolean;solves:number;firstClues:number;rounds:number;host:boolean;tv:boolean;elimination?:boolean};
@@ -116,6 +117,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'claw':return 5+int(event.hits,24)*5+(event.won?30:0);
   // Tic Tac Show: pays for the squares this player ends up with. `won` is only set against the bot, same as Face-Off.
   case 'tic':return 8+int(event.hits,9)*7+(event.won?30:0);
+  // Getting Warmer: a hunt takes two or three minutes. A movie a friend picked pays a flat rate, so links to yourself are not worth making.
+  case 'warm':return event.found?event.friend?15:20+Math.floor(int(event.points,1000)/20):8;
   case 'daily':{
    const score=int(event.score,300),streakBonus=score>0?Math.min(int(event.streak,99),30)*5:0;
    return (score>=300?150:score>=200?110:score>=100?75:20)+streakBonus;

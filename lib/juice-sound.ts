@@ -133,6 +133,14 @@ export function playMark(kind:'x'|'o'|'steal'){
  try{schedule(audio,notes[kind]);}catch{}
 }
 
+/** Getting Warmer: the pitch is the temperature, climbing when a guess is warmer than the last one and falling when it is colder. */
+export function playHeat(deg:number,by:-1|0|1){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ const top=196*Math.pow(2,Math.max(0,Math.min(100,deg))/100*2.2);
+ try{schedule(audio,[[0,-5],[.09,-2],[.18,0]].map(([at,n])=>({hz:top*Math.pow(2,by*n/12),at,length:at===.18?.3:.1,vol:.7})));}catch{}
+}
+
 /** The channel TV: a short hiss of static with a click on the front. `level` runs 0 to 1. */
 export function playStatic(level=.5){
  if(typeof window==='undefined'||!soundEnabled())return;

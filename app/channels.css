@@ -62,6 +62,7 @@
 /* ---------- What is on ---------- */
 .ch-show[data-ch=rooms]{--bg:radial-gradient(90% 80% at 80% 0,var(--gz-b),transparent 70%),radial-gradient(90% 90% at 0 30%,var(--gz-c),transparent 60%),var(--gz-a)}
 .ch-show[data-ch=scroll]{--bg:#0a0f2c}
+.ch-show[data-ch=warm]{--bg:radial-gradient(75% 85% at 78% 88%,#ff5a2c,transparent 72%),radial-gradient(80% 90% at 8% 0,#2d7dff,transparent 72%),#2b0b4f}
 .ch-show[data-ch=tic]{--bg:radial-gradient(70% 80% at 14% 10%,#ff5cc8,transparent 70%),radial-gradient(70% 90% at 90% 70%,#17b4d6,transparent 70%),#2a1264}
 .ch-show[data-ch=cut]{--bg:radial-gradient(70% 70% at 50% 34%,#8f5bff,transparent 75%),#160a2b}
 .ch-show[data-ch=box]{--bg:radial-gradient(70% 90% at 92% 0,#ff7ad9,transparent 70%),radial-gradient(80% 80% at 12% 80%,#ff8a1f,transparent 70%),#5a1470}
@@ -95,6 +96,15 @@
 .ch-feed span:nth-child(2){animation-direction:reverse;animation-duration:17s}
 .ch-feed i{display:block;width:calc(196*var(--u));height:calc(290*var(--u));margin-bottom:calc(16*var(--u));border-radius:calc(20*var(--u));background:#1a2146 var(--p) center/cover}
 .ch-hearts svg{position:absolute;right:calc((64 + var(--i)*23)*var(--u));bottom:24%;width:calc((34 + var(--i)*5)*var(--u));height:auto;color:#ff3d6e;fill:currentColor;animation:ch-float 2.6s calc(var(--i)*-.55s) ease-out infinite}
+
+/* Getting Warmer: a poster coming into focus on a heat camera, with three readings round it. */
+.ch-warm i{position:absolute;left:50%;top:0;width:calc(190*var(--u));height:calc(284*var(--u));margin-left:calc(-95*var(--u));border-radius:calc(22*var(--u));overflow:hidden;background:var(--p) center/cover;box-shadow:0 0 0 calc(5*var(--u)) #fff;filter:grayscale(1) contrast(1.35)}
+.ch-warm s{position:absolute;left:50%;top:0;width:calc(190*var(--u));height:calc(284*var(--u));margin-left:calc(-95*var(--u));border-radius:calc(22*var(--u));overflow:hidden;background:linear-gradient(165deg,#ffe45c,#ff6a2c 34%,#c81e8a 62%,#2a1aa0);mix-blend-mode:multiply}
+.ch-warm u{position:absolute;inset:0;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:ch-warm 4.6s ease-in-out infinite}
+@keyframes ch-warm{0%,12%{opacity:1}60%,88%{opacity:0}100%{opacity:1}}
+.ch-warm b{position:absolute;left:calc(26*var(--u));top:calc(150*var(--u));padding:calc(13*var(--u)) calc(16*var(--u));border-radius:calc(16*var(--u));background:#7fe6ff;color:var(--ch-ink);font:900 calc(34*var(--u))/1 var(--gz-display);letter-spacing:-.05em;box-shadow:0 calc(7*var(--u)) 0 rgba(5,6,20,.5);animation:ch-hop 2.4s calc(var(--i)*-.5s) ease-in-out infinite}
+.ch-warm b:nth-of-type(2){left:calc(44*var(--u));top:calc(28*var(--u));background:#d79bff}
+.ch-warm b:nth-of-type(3){left:auto;right:calc(8*var(--u));top:calc(86*var(--u));background:#ffb428;font-size:calc(50*var(--u))}
 
 /* Tic Tac Show: three posters in a row, struck through. */
 .ch-tic{display:grid!important;grid-template-columns:repeat(3,calc(112*var(--u)));grid-auto-rows:calc(84*var(--u));gap:calc(9*var(--u));place-content:center}
