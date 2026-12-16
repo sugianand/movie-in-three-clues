@@ -69,6 +69,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Jump Cut (tiny games, very fast)
+- One word fills the screen, you have a few seconds to do it, and then it cuts to something else. Fifteen little games: clap the slate on its mark, pull a poster into focus, hunt with a torch, pop corn, crank the projector, hush phones in the dark, dodge spoilers, catch popcorn, flip the upside-down poster, fill in a cinema sign, or just keep your hands off the big red button.
+- It speeds up twice every nine cuts. The ninth is a **boss**: the game's own three clues, four posters, one answer. Three mistakes end the run, and beating a boss gives a life back.
+- **Dares.** A link deals the same cuts in the same order, with your score to beat. The share text and image show how each cut went and never name a title.
+- The blooper reel at the end shows what got you and what the answer was. Every game you have met lands on a shelf, where you can rehearse it on its own.
+- **No clock** plays eighteen cuts with all the time you want and leaves out the four games that are only about timing. It is the default with reduced motion. Every game has keys, the clock stops when the tab is hidden, and orders are read out to screen readers.
+- Rules are in `lib/jump-cut.ts`, the stages in `components/jump-cut-scenes.tsx`. All drawings are original SVG and CSS, and the music is synthesized. No backend needed.
+
 ### Hot Takes (crown a winner)
 - A knockout with no right answers. Two posters, tap the one you'd keep, and the other gets sliced in half. 8, 16 or 32 movies go in and one comes out, with the bracket filling in as you go and the room heating up towards the final.
 - **Dare a friend.** The link holds your whole bracket. They name your winner first, then call every match, and see each time whether they know you. Every round is worth the same, so a match in the final counts the most. The result runs from "Have you two met?" to "Same brain", and then they can play the same movies to compare. Or pass the phone and do it in the room.
