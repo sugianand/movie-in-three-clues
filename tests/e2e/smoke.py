@@ -393,7 +393,7 @@ def channel_tv(browser):
     page.get_by_role("button", name="Next channel").click()
     expect(name).not_to_have_text(first)
     page.get_by_role("button", name="With friends").click()
-    expect(page.locator(".ch-guide li")).to_have_count(4)
+    expect(page.locator(".ch-guide li")).to_have_count(5)
     before = name.inner_text()
     page.get_by_role("button", name="Surprise me").click()
     expect(page.get_by_role("button", name="Stop here")).to_be_visible()
@@ -531,6 +531,43 @@ def beat_drop(browser):
     ctx.close()
 
 
+def short_fuse(browser):
+    """A right poster passes the phone on, a wrong one burns the fuse, a pause stops it, and the last one standing wins."""
+    ctx, page = new_page(browser, "short fuse", 360, 740)
+    page.goto(BASE + "/?fuse=1")
+    page.get_by_role("button", name="Remove player 3").click()
+    page.get_by_label("Player 1 name").fill("Maya")
+    page.get_by_label("Player 2 name").fill("Leo")
+    page.get_by_role("button", name="1", exact=True).click()
+    page.get_by_role("button", name="Short", exact=True).click()
+    page.get_by_role("button", name="Light the fuse").click()
+    hand, arena = page.locator(".fz-hand h2"), page.locator(".fz-arena")
+    first = hand.inner_text()
+    assert first in ("Maya", "Leo"), first
+    page.wait_for_timeout(600)
+    page.get_by_role("button", name="Light it").click()
+    expect(page.locator(".fz-grid button")).to_have_count(6)
+    assert no_hscroll(page), "horizontal scroll in Short Fuse"
+    for i in range(6):  # a right poster hands the bomb over; enough wrong ones can set it off first
+        if arena.get_attribute("data-phase") != "play":
+            break
+        page.locator(".fz-grid button").nth(i).click()
+        page.wait_for_timeout(750)
+    if arena.get_attribute("data-phase") == "hand":
+        assert hand.inner_text() != first, "the bomb stayed put"
+        page.get_by_role("button", name="got it").click()
+        page.get_by_role("button", name="Pause").click()
+        page.wait_for_timeout(23000)  # longer than the longest short fuse
+        expect(arena).to_have_attribute("data-phase", "play")
+        page.get_by_role("button", name="Resume").click()
+    expect(arena).to_have_attribute("data-phase", "boom", timeout=30_000)
+    page.wait_for_timeout(600)
+    page.get_by_role("button", name="See the results").click()
+    expect(page.get_by_role("heading", name="wins.")).to_be_visible(timeout=T)
+    expect(page.locator(".fz-table li")).to_have_count(2)
+    ctx.close()
+
+
 def getting_warmer(browser):
     """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
     ctx, page = new_page(browser, "getting warmer", 360, 740)
@@ -583,6 +620,7 @@ def main():
             check("13. Tic Tac Show", lambda: tic_tac_show(browser))
             check("14. Getting Warmer", lambda: getting_warmer(browser))
             check("15. Beat Drop", lambda: beat_drop(browser))
+            check("16. Short Fuse", lambda: short_fuse(browser))
 
             def prac():
                 try:
