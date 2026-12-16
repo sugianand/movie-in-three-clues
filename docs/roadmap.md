@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Never Seen It: a find-the-faker party game for 3 to 8 on one phone. Everyone gets the same movie card except one bluffer, a spotlight goes round the table with a question, you all point on three, and a caught faker can still steal the round. Plot twists, a swap for unfair picks, a table that survives a refresh, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Short Fuse: pass-the-bomb for 2 to 8 on one phone, or you against three bots. Tap a poster that fits and pass it on before it blows, with dirty tricks for fast passes, a bomb that gets nervous, the End Credits mascots as players, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Beat Drop: a rhythm game where four lanes end in four posters and you call the right one on the drop. Four original synthesized tracks, music layers that build with your combo, timing that adapts to headphones, a no-rhythm version, challenge links and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Getting Warmer: a hidden movie behind a heat camera and ten guesses that come back as temperatures, with the reasons. The poster sharpens as you warm up, three clues wait in blocks of ice, and you can hide a movie for a friend with a link. Hand-entered credits for the 146 best known titles. Channel 02 and the "New" chip (2026-12-16)
@@ -28,6 +29,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Never Seen It for one: sit at a table of bots as the faker, read what they say, and work out the movie (needs hand-written lines per title)
+- [ ] Never Seen It with two fakers for tables of six or more
+- [ ] Never Seen It for rooms: cards on everyone's own phone and a secret vote (needs the server, so it waits for a redeploy)
+- [ ] Never Seen It: let the table write its own questions and save them
 - [ ] Short Fuse teams: two sides pass across the table, and a bang costs the whole side
 - [ ] Short Fuse defuse kit: save up three quick passes to cut a wire and add time, or skip a player
 - [ ] Short Fuse for rooms: the bomb jumps between phones (needs the server, so it waits for a redeploy)
