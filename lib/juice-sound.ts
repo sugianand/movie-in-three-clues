@@ -141,6 +141,26 @@ export function playHeat(deg:number,by:-1|0|1){
  try{schedule(audio,[[0,-5],[.09,-2],[.18,0]].map(([at,n])=>({hz:top*Math.pow(2,by*n/12),at,length:at===.18?.3:.1,vol:.7})));}catch{}
 }
 
+/** Short Fuse: a wooden tick that climbs as the bomb gets nervous, the toss to the next player, and the bang. */
+export function playFuse(kind:'tick'|'tock'|'pass'|'boom',mood=0){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ try{
+  if(kind!=='boom'){
+   const up=1+mood*.22;
+   schedule(audio,kind==='pass'?[{hz:392,at:0,length:.07},{hz:587,at:.05,length:.07},{hz:880,at:.1,length:.12,vol:.8}]:[{hz:(kind==='tick'?920:690)*up,at:0,length:.045,type:'square',vol:.16+mood*.07}]);
+   return;
+  }
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const t=audio.currentTime,src=audio.createBufferSource(),low=audio.createBiquadFilter(),g=audio.createGain(),sub=audio.createOscillator(),sg=audio.createGain();
+  src.buffer=grit;src.loop=true;low.type='lowpass';low.frequency.setValueAtTime(5200,t);low.frequency.exponentialRampToValueAtTime(120,t+1.1);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.75,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);
+  sub.type='sine';sub.frequency.setValueAtTime(150,t);sub.frequency.exponentialRampToValueAtTime(34,t+.7);
+  sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(.7,t+.01);sg.gain.exponentialRampToValueAtTime(.0001,t+.9);
+  src.connect(low).connect(g).connect(master);sub.connect(sg).connect(master);src.start(t);src.stop(t+1.35);sub.start(t);sub.stop(t+.95);
+ }catch{}
+}
+
 /** The channel TV: a short hiss of static with a click on the front. `level` runs 0 to 1. */
 export function playStatic(level=.5){
  if(typeof window==='undefined'||!soundEnabled())return;

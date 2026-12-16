@@ -19,7 +19,7 @@ export type DcRuleKind='title'|'number'|'language'|'year'|'star'|'director'|'clu
 export type DcScene={kind:DcRuleKind;lead:string;rule:string;clues:string[];clueAt:number[];flights:DcFlight[];length:number};
 
 /* ---------- Who fits a rule ---------- */
-type Rule={kind:DcRuleKind;lead:string;rule:string;fits:number[];not:()=>number[]};
+export type Rule={kind:DcRuleKind;lead:string;rule:string;fits:number[];not:()=>number[]};
 const credits=new Map(rsBank.map(t=>[`${t.title}|${t.year}`,t]));
 export const creditsOf=(m:Pick<Movie,'title'|'year'>):RsTitle|undefined=>credits.get(`${m.title}|${m.year}`);
 const numberWord=/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|hundred|thousand|million|first|second|third|ek|do|teen|[ivx]+)\b/i;
@@ -60,6 +60,13 @@ function peopleRules(p:Pool,bank:readonly Movie[],role:'star'|'director',atLeast
   const not=()=>p.all.filter(i=>{const m=bank[i];return m.region===region&&m.year>=from&&m.year<=to&&!!creditsOf(m)&&!own.includes(i)&&!own.some(o=>sameFranchise(bank[o].title,m.title));});
   return {kind:role,lead:role==='star'?'Cut anything starring':'Cut anything directed by',rule:name,fits,not};
  });
+}
+
+/** Every rule this pool can ask about, sorted by kind. Short Fuse deals its questions from the same book. */
+export type RuleBook=Record<'title'|'number'|'language'|'year'|'star'|'director',Rule[]>;
+export function ruleBook(well:readonly number[],all:readonly number[],bank:readonly Movie[]):RuleBook{
+ const p:Pool={well:[...well],all:[...all],noun:bank[well[0]]?.region==='tv'?'shows':'movies'},titles=titleRule(p,bank);
+ return {title:[titles[0]],number:[titles[1]],language:languageRules(p,bank),year:[...yearRules(p,bank,4,false),...yearRules(p,bank,3,true)],star:peopleRules(p,bank,'star',6),director:peopleRules(p,bank,'director',5)};
 }
 
 /* ---------- Flights ---------- */
