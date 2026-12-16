@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Beat Drop: a rhythm game where four lanes end in four posters and you call the right one on the drop. Four original synthesized tracks, music layers that build with your combo, timing that adapts to headphones, a no-rhythm version, challenge links and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Getting Warmer: a hidden movie behind a heat camera and ten guesses that come back as temperatures, with the reasons. The poster sharpens as you warm up, three clues wait in blocks of ice, and you can hide a movie for a friend with a link. Hand-entered credits for the 146 best known titles. Channel 02 and the "New" chip (2026-12-16)
 - [x] Tic Tac Show: three in a row on a grid of stars and rules, where naming a title that fits both sides claims the square with its poster. Play a friend by text (the whole game lives in the link), a bot with three levels, or someone on the same screen. Four posters or typed answers, one steal each, a share card, channel 02 on the TV and the "New" chip (2026-12-16)
 - [x] End Credits: your own history as a one-minute, tap-through film. Nine scenes, a pop quiz about you, a 24 hour dial, ten roles with their own mascots, a story-sized poster to share, and links friends can watch that end with how well you two go together. A play diary now counts games, hours and days. The "New" chip, a home strip and the profile open it (2026-12-16)
@@ -26,6 +27,11 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Beat Drop versus: two players, two lanes each, one song, and the drop goes to whoever calls it first
+- [ ] Beat Drop daily track: one seed and one track a day (a fifth daily, so decide how it sits beside the Daily Four strip)
+- [ ] Beat Drop hold notes and slides on the two hard tracks
+- [ ] Beat Drop unlocks: new tracks and note skins by level
+- [ ] Play the Beat Drop band softly behind other modes, with a music switch beside Sound
 - [ ] Getting Warmer versus: two players on one phone take turns on the same hidden movie, and the one who finds it wins
 - [ ] Getting Warmer daily: one hidden movie a day (a fifth daily, so decide how it sits beside the Daily Four strip)
 - [ ] Getting Warmer TV shows, once the series have casts on file

@@ -66,6 +66,15 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Beat Drop (play the music)
+- A rhythm game with a movie question in every phrase. Notes roll down four lanes, each lane ends at a poster, and a clue sits above them. Tap the notes in time, then call the right poster when the gold bar lands.
+- 300, 200 or 100 points by clue. Let the drop pass and the next clue opens for free; a wrong call crosses that poster out and ends your combo. Eight titles to a set, two to three minutes.
+- Your combo builds the song. Drums alone at first, then bass, keys and lead come in at 8, 20 and 36 in a row, and each layer raises the multiplier, up to x4. Every note you hit plays part of the chord.
+- Four tracks: Late Credits (lo-fi, 84 BPM), Neon Rain (synthwave, 104), Dhol Drop (bhangra, 116) and Final Chase (drum and bass, 138). All of it is original and synthesized in the browser with Web Audio, so there are no audio files.
+- Notes follow the audio clock, and the game slowly learns how late your taps land, so Bluetooth headphones work. Pausing freezes the music and counts you back in.
+- Tap the lanes or the posters, or use D F J K, 1 to 4 or the arrow keys. **No rhythm** is the same clues and posters with no clock, where right answers add the layers. It is picked for you with reduced motion and keeps its own best.
+- Challenge links (`?beat=pool.seed.points&track=neon`) play the same titles and notes, plus XP and a score card. Rules are in `lib/beat.ts`, the band in `lib/beat-music.ts`, the road in `components/beat-highway.ts`. No backend needed.
+
 ### Getting Warmer (hot or cold)
 - A movie hides behind a heat camera and you have ten guesses. Name any title and it comes back as a temperature, with the reasons: earlier or later, a shared star or director, a shared genre, the language.
 - The hidden poster really is on the camera. The warmer your best guess, the more pixels and colour it gets, while ice melts off the glass. The room, the sound and the embers follow the temperature too.
@@ -240,6 +249,7 @@ The repo has 98 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Main Character: names to avoid never leak the title, chaos rules never repeat back to back, tilt detection in every grip, corrections, standings, spoiler-free sharing.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
+- Beat Drop: full sets from every pool, notes that stay in order and playable, time to read and time to pick on every track, judging and headphone sync, combo layers, calls, spoiler-free sharing, saves and XP.
 - Getting Warmer: heat works both ways, every note is true of the answer, ideas never give it away, clues never name it, readable colours, links, resumed hunts, spoiler-free sharing.
 - Tic Tac Show: every board fillable and every answer checked against the credits, fair wrong answers, steals, bots, whole games through links, no second goes, spoiler-free sharing.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
