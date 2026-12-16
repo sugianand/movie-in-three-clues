@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Hot Takes: a poster knockout with no right answers. 8, 16 or 32 movies, losers sliced in half, a live bracket, Gut call with a coin, swaps for movies you haven't seen, and a full-bracket image. The link (or passing the phone) asks a friend to call every one of your picks. Channel 02 and the "New" chip (2026-12-16)
 - [x] Star Hop: get from one movie to another by hopping through the people they share. Nearly 800 posters in one web, a live count of hops left, a navigator, light speed between hops, and links that carry your whole flight so a friend races your ghost. Pick both movies yourself to stump someone. Channel 02 and the "New" chip (2026-12-16)
 - [x] Tune-in: opening a game fills the screen with its channel and cuts to it through static, links into a game no longer flash the home page, and a failed load says "No signal" with a retry. Type a channel number like a remote, and see your best score on every channel. Under it, each game now loads only when it is opened, which halves the home page's JavaScript (2026-12-16)
 - [x] Never Seen It: a find-the-faker party game for 3 to 8 on one phone. Everyone gets the same movie card except one bluffer, a spotlight goes round the table with a question, you all point on three, and a caught faker can still steal the round. Plot twists, a swap for unfair picks, a table that survives a refresh, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
@@ -31,6 +32,11 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Hot Takes: search for your own titles and build the line-up by hand
+- [ ] Hot Takes group chat: several links in, one shared bracket out, with the picks everyone split on
+- [ ] Hot Takes brackets by star or director: every Nolan, every Shah Rukh Khan
+- [ ] Hot Takes blind rank: ten posters one at a time, place each before you see the next
+- [ ] Hot Takes as a short video for stories: the bracket filling in, round by round
 - [ ] Star Hop daily: one route a day for everyone (a fifth daily, so decide how it sits beside the Daily Four strip)
 - [ ] Star Hop rival: a bot ghost to race when you have no friend's link
 - [ ] Star Hop detours: a must-visit movie on the way, or a name you may not use

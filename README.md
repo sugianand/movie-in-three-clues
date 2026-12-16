@@ -69,6 +69,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Hot Takes (crown a winner)
+- A knockout with no right answers. Two posters, tap the one you'd keep, and the other gets sliced in half. 8, 16 or 32 movies go in and one comes out, with the bracket filling in as you go and the room heating up towards the final.
+- **Dare a friend.** The link holds your whole bracket. They name your winner first, then call every match, and see each time whether they know you. Every round is worth the same, so a match in the final counts the most. The result runs from "Have you two met?" to "Same brain", and then they can play the same movies to compare. Or pass the phone and do it in the room.
+- Big hits, Indian hits, half and half, 2015 and later, or before 2000. Tap any poster in the line-up to swap out a movie you haven't seen. A line-up never holds two films from one series.
+- **Gut call** gives you four seconds a match before a coin picks. The clock stops while the tab is hidden.
+- The winner's screen shows who it knocked out, your hardest call and how often you kept the newer movie. The whole bracket can be shared as an image. The share text never names a movie, and nothing in the game claims to know what other people picked.
+- Take back any pick, use the arrow keys, or close the tab and carry on later. Rules are in `lib/takes.ts`, the image in `lib/takes-card.ts`. No backend needed.
+
 ### Star Hop (race from movie to movie)
 - You get two movies, say Jaws and Interstellar. Pick someone in the first one, hop to another movie they made, and keep going until you land on the second. Every link is a billed cast member or a director.
 - After each hop you see how many are left, so you know at once if you went the wrong way. Stuck? The navigator lights up a name that leads closer, for 100 points.
