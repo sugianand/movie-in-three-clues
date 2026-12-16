@@ -51,6 +51,15 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - 908 cards to collect, and 28 sets by star or director. Chase a set and every pack holds a card you are missing from it; finishing one pays two packs. Doubles turn into stubs (ten buy a pack) and a better finish upgrades your card.
 - The binder filters by finish, and any card opens up close and turns over to its credits and first clue. A pull can be shared as an image. Cards are saved the moment the foil tears, in this browser only. No backend needed.
 
+### Doomscroll (endless feed)
+- A full-screen feed of five-second movie puzzles. Tap to answer, swipe up to skip. On a wide screen it plays inside a phone with a night sky behind it, with 1 to 4 and the down arrow as controls.
+- Your battery is your only life. It drains all the time and faster with every post. A right answer charges 12%, a wrong one costs 12%, a skip costs 8%, and every tenth post is a charger worth 30%. The clock in the corner starts at 11 PM and moves four minutes a post, so a run ends with "Phone died at 1:12 AM".
+- Eight kinds of post: a poster far too close, which came out first, an emoji plot, spot the star, cap or no cap, one clue and four posters, a scrambled poster, and three posters that share a star.
+- A right answer is 100 likes, up to 100 more for speed, times 2, 3 or 5 at 5, 10 and 20 in a row.
+- The results show your screen time (how you did on each kind of post) and every title that got away. Challenge links (`?scroll=pool.seed.likes`) open the same feed for a friend, plus XP and a score card.
+- Star posts come from the checked-in TMDB credits (top four billed), and wrong options are never in that person's films or series. Posters load before the battery starts draining.
+- No clock is the same game at your own pace: 30 posts, nothing drains, and only mistakes cost battery. It is picked for you with reduced motion and keeps its own best. No backend needed.
+
 ### Director's Cut (swipe to slice)
 - The director calls a rule, posters fly up, and you slice only the ones that fit: one-word titles, a language, a decade, everything starring someone, everything by a director. Swipe with a finger, drag with a mouse, or tap to chop.
 - Ten scenes in about two minutes. Streaks climb to x4, two or more posters in one swipe pay extra, and a scene with nothing missed and nothing wrong adds 200. A wrong poster costs one of three takes and shows you why (its year, language or stars). The last scene is a free-for-all.
