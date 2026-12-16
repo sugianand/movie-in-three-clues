@@ -20,6 +20,7 @@ import "./faceoff.css";
 import "./main-character.css";
 import "./left-on-read.css";
 import './box-office.css';
+import "./directors-cut.css";
 import "./scratch.css";
 import "./redstring.css";
 import "./daily-four.css";

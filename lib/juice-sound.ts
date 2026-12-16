@@ -93,3 +93,17 @@ export function playChain(step:number){
  const scale=[0,2,4,7,9],n=Math.min(14,Math.max(0,step)),hz=392*Math.pow(2,(scale[n%5]+12*Math.floor(n/5))/12);
  try{schedule(audio,[{hz,at:0,length:.12},{hz:hz*1.5,at:.03,length:.1,vol:.35}]);}catch{}
 }
+
+/** Director's Cut: a quick swish that falls in pitch, plus a short thud. Every extra poster in one swipe swishes higher. */
+export function playSlice(nth=1){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ try{
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const src=audio.createBufferSource(),band=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime,top=5200+Math.min(4,nth)*900;
+  src.buffer=grit;band.type='bandpass';band.Q.value=1.4;band.frequency.setValueAtTime(top,t);band.frequency.exponentialRampToValueAtTime(900,t+.16);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  src.connect(band).connect(g).connect(master);src.start(t,Math.random()*.25,.2);
+  schedule(audio,[{hz:196*Math.pow(2,Math.min(4,nth-1)*3/12),at:.02,length:.09,vol:.5}]);
+ }catch{}
+}
