@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState,type CSSProperties,type MouseEvent
 import {createPortal} from 'react-dom';
 import {ArrowRight,Eye,Pause,Play,Plus,RefreshCw,RotateCcw,Share2,Trophy,X} from 'lucide-react';
 import {Art} from '@/components/cap-game';
-import {Mascot} from '@/components/end-credits';
+import {Mascot} from '@/components/mascot';
 import {Disguise,FakerArt} from '@/components/faker-art';
 import {usePrimeJuice} from '@/components/juice';
 import {ShareCardButton} from '@/components/share-card-button';

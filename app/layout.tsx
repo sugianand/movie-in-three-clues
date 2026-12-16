@@ -33,11 +33,13 @@ import "./scratch.css";
 import "./redstring.css";
 import "./daily-four.css";
 import "./channels.css";
+import "./tune-in.css";
 import "./quick-five.css";
 import "./packs.css";
 import "./how-to-play.css";
 import "./themes-fx.css";
 import "./theme-modal.css";
+import {tuneBootScript} from "@/lib/screens";
 import {themeBootScript} from "@/lib/themes";
 
 export const metadata: Metadata = {
@@ -67,7 +69,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{__html: themeBootScript}} />
+        <script dangerouslySetInnerHTML={{__html: themeBootScript + tuneBootScript}} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Unbounded:wght@600..900&family=Outfit:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Inter:wght@400..900&display=swap" />

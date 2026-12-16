@@ -1,11 +1,15 @@
 'use client';
-import {useState,type RefObject} from 'react';
-import catalog from '@/data/movie-titles.json';
+import {useEffect,useState,type RefObject} from 'react';
+import type catalogFile from '@/data/movie-titles.json';
 import {findTitles} from '@/lib/title-search';
 
+// The 1,200 titles load with the first guess box, not with the page. Typing works right away; suggestions join in a moment later.
+let titles:typeof catalogFile|null=null;
+
 export function MovieTitleInput({id,value,onChange,disabled,inputRef,placeholder,submitLabel='Guess'}:{id:string;value:string;onChange:(value:string)=>void;disabled:boolean;inputRef:RefObject<HTMLInputElement|null>;placeholder:string;submitLabel?:string}){
- const [open,setOpen]=useState(false),[active,setActive]=useState(-1);
- const matches=findTitles(catalog,value),shown=open&&!disabled&&matches.length>0;
+ const [open,setOpen]=useState(false),[active,setActive]=useState(-1),[catalog,setCatalog]=useState(titles);
+ useEffect(()=>{if(catalog)return;let live=true;import('@/data/movie-titles.json').then(m=>{titles=m.default;if(live)setCatalog(titles);}).catch(()=>{});return()=>{live=false;};},[catalog]);
+ const matches=catalog?findTitles(catalog,value):[],shown=open&&!disabled&&matches.length>0;
  const choose=(index:number)=>{onChange(matches[index].title);setOpen(false);setActive(-1);inputRef.current?.focus();};
  return <div className="title-autocomplete">
   <input ref={inputRef} id={id} role="combobox" aria-autocomplete="list" aria-expanded={shown} aria-controls={`${id}-options`} aria-activedescendant={shown&&active>=0?`${id}-option-${active}`:undefined} aria-describedby={`${id}-help`} value={value} maxLength={150} autoComplete="off" spellCheck={false} placeholder={placeholder} disabled={disabled}

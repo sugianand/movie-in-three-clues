@@ -1,17 +1,16 @@
 'use client';
-import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type AnimationEvent,type CSSProperties,type MouseEvent,type PointerEvent} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type AnimationEvent,type CSSProperties,type MouseEvent,type PointerEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {ArrowRight,ChevronLeft,ChevronRight,Clapperboard,ImageDown,Link2,Pause,Play,RotateCcw,X} from 'lucide-react';
+import {ArrowRight,ChevronLeft,ChevronRight,ImageDown,Link2,Pause,Play,RotateCcw,X} from 'lucide-react';
 import {LogoSymbol} from '@/components/brand-mark';
 import {CountUp,usePrimeJuice} from '@/components/juice';
-import {diaryKey,readDiary,type GameId} from '@/lib/diary';
-import {bests,castRole,chemistry,cleanName,clockLine,decodeFilm,ecFirstShare,ecMinGames,ecNameMax,ecPeak,ecReady,ecShareText,ecTop,ecTotal,filmUrl,gameName,hourName,makeFilm,roles,roleWhy,rollOf,sampleFilm,sceneMs,scenesOf,topQuiz,type EcFilm,type RoleId,type SceneId} from '@/lib/end-credits';
-import {mascots,type Slot} from '@/lib/end-credits-art';
+import {Mascot} from '@/components/mascot';
+import {readDiary,type GameId} from '@/lib/diary';
+import {bests,castRole,chemistry,cleanName,clockLine,decodeFilm,ecFirstShare,ecMinGames,ecNameMax,ecPeak,ecReady,ecShareText,ecTop,ecTotal,filmUrl,gameName,hourName,makeFilm,roles,roleWhy,rollOf,sampleFilm,sceneMs,scenesOf,topQuiz,type EcFilm,type SceneId} from '@/lib/end-credits';
 import {posterHeight,posterWidth,renderFilmPoster,titleLines} from '@/lib/end-credits-card';
 import {juice} from '@/lib/juice';
 import {playJuice,type SoundCue} from '@/lib/juice-sound';
-import {parseProgression,progressionStorageKey} from '@/lib/progression';
-import {progressionEventName,readProgression} from '@/lib/progression-store';
+import {readProgression} from '@/lib/progression-store';
 import {shareOrDownload} from '@/lib/share-card';
 
 const nameKey='three-clues-credits-v1';
@@ -20,16 +19,10 @@ const readName=()=>{try{return cleanName(JSON.parse(localStorage.getItem(nameKey
 const readMine=():EcFilm=>{const p=readProgression(typeof localStorage==='undefined'?undefined:localStorage);return makeFilm(readDiary(localStorage,p),p,readName());};
 const num=(n:number)=>n.toLocaleString('en-US');
 const vars=(v:Record<string,string|number>)=>v as CSSProperties;
-const plain=(e:MouseEvent)=>!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
 
 /** Whose film it is. Friends are "they" unless the link carries a name. */
 type Voice={kind:'mine'|'friend'|'sample';who:string;your:string;you:string};
 const voiceOf=(kind:Voice['kind'],f:EcFilm):Voice=>kind==='friend'?{kind,who:f.name||'Your friend',your:'their',you:f.name||'your friend'}:{kind,who:'You',your:'your',you:'you'};
-
-export function Mascot({id,className=''}:{id:RoleId;className?:string}){
- const r=roles[id],ink=r.ink==='#ffffff'?'#0d0a1c':r.ink,color=(s:Slot)=>s==='main'?r.bg:s==='pop'?r.pop:s==='ink'?ink:s==='white'?'#fff':'none';
- return <svg className={`ec-mascot ${className}`} viewBox="0 0 200 200" aria-hidden="true" focusable="false" strokeLinecap="round" strokeLinejoin="round">{mascots[id].map((s,i)=><path key={i} d={s.d} fill={color(s.fill)} stroke={s.stroke?color(s.stroke):undefined} strokeWidth={s.width}/>)}</svg>;
-}
 
 /* ---------- Scenes ---------- */
 const cues:Partial<Record<SceneId,SoundCue>>={leader:'tick',total:'round',first:'clue',clock:'clue',best:'streak',poster:'finish'};
@@ -231,18 +224,4 @@ export function EndCredits({onBack}:{onBack:()=>void}){
    <div className="ec-fan" aria-hidden="true">{(['roller','sniper','night'] as const).map(id=><span key={id} style={{background:roles[id].bg,color:roles[id].ink}}><Mascot id={id}/><b>{roles[id].name}</b></span>)}</div>
   </div>
  </section>;
-}
-
-/* ---------- Home page strip: only for people with some history ---------- */
-const readLog=()=>{try{return `${localStorage.getItem(progressionStorageKey)??''}\n${localStorage.getItem(diaryKey)??''}`;}catch{return '';}};
-const watchLog=(cb:()=>void)=>{window.addEventListener(progressionEventName,cb);window.addEventListener('storage',cb);return()=>{window.removeEventListener(progressionEventName,cb);window.removeEventListener('storage',cb);};};
-export function EndCreditsBanner({onOpen}:{onOpen:()=>void}){
- const log=useSyncExternalStore(watchLog,readLog,()=>'');
- const total=useMemo(()=>{if(!log.trim())return 0;try{const p=parseProgression(localStorage.getItem(progressionStorageKey));return ecTotal(makeFilm(readDiary(localStorage,p),p));}catch{return 0;}},[log]);
- if(!total)return null;
- const left=ecMinGames-total;
- return <a href="?credits=1" className="ec-home" onClick={e=>{if(!plain(e))return;e.preventDefault();onOpen();}}>
-  <span className="ec-home-copy"><strong>{left>0?'Your film is in production':'Your End Credits are ready'}</strong><span>{left>0?`Finish ${left} more ${left===1?'game':'games'} to see which role you get.`:`${num(total)} games, one minute, and a role with your name on it.`}</span>{left<=0&&<em><Clapperboard size={19} aria-hidden="true"/>Roll my film</em>}</span>
-  <span className="ec-home-art" aria-hidden="true">{(['ensemble','everyone','breakout','stunt','survivor'] as const).map(id=><i key={id} style={{background:roles[id].bg}}><Mascot id={id}/></i>)}</span>
- </a>;
 }

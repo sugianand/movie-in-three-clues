@@ -1,9 +1,9 @@
 import type {CSSProperties} from 'react';
 import {Clapperboard,Crown,Heart,Popcorn,Timer} from 'lucide-react';
-import {MainCharacterArt} from '@/components/main-character';
+import {MainCharacterArt} from '@/components/main-character-art';
 import {FuseBomb} from '@/components/fuse-bomb';
 import {Disguise} from '@/components/faker-art';
-import {Mascot} from '@/components/end-credits';
+import {Mascot} from '@/components/mascot';
 import type {ChannelId} from '@/lib/channels';
 import {posterUrl} from '@/lib/poster-peek';
 

@@ -405,6 +405,33 @@ def channel_tv(browser):
     ctx.close()
 
 
+def tune_in(browser):
+    """A typed number flips the TV, the tune-in covers the swap, a tap cuts it short, and a game that cannot load offers another try."""
+    ctx, page = new_page(browser, "tune in")
+    page.goto(BASE + "/")
+    page.wait_for_load_state("networkidle")
+    page.get_by_role("button", name="Surprise me").focus()
+    page.keyboard.type("16")
+    expect(page.locator(".ch-copy strong")).to_have_text("Cap or No Cap")
+    page.keyboard.type("42")
+    expect(page.locator(".ch-osd")).to_have_text("NO SIGNAL")
+    page.locator(".ch-picture").click()
+    expect(page.locator(".ti")).to_have_count(0)
+    expect(page.locator(".gz-landing")).to_have_count(0)
+    page.get_by_role("button", name="Back to game intro").click()
+    page.route("**/*.js", lambda r: r.abort())
+    page.get_by_role("link", name="Practice solo").click()
+    again = page.get_by_role("button", name="Try again")
+    expect(again).to_be_focused()
+    page.get_by_role("button", name="Back to the TV").click()
+    expect(page.locator(".ti")).to_have_count(0)
+    page.unroute("**/*.js")
+    page.get_by_role("link", name="Practice solo").click()
+    expect(page.locator(".gz-landing")).to_have_count(0)
+    assert page.url.endswith("?practice=1"), page.url
+    ctx.close()
+
+
 def claw_machine(browser):
     """The claw answers the stick and the keys, a pause stops the fuse, and the no-clock version can be lost and scored."""
     ctx, page = new_page(browser, "claw machine", 390, 844)
@@ -673,6 +700,7 @@ def main():
             check("15. Beat Drop", lambda: beat_drop(browser))
             check("16. Short Fuse", lambda: short_fuse(browser))
             check("17. Never Seen It", lambda: never_seen(browser))
+            check("18. Tune-in", lambda: tune_in(browser))
 
             def prac():
                 try:

@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties} from '
 import {createPortal} from 'react-dom';
 import {Bomb as BombIcon,Bot,Heart,HeartCrack,Pause,Play,Plus,RotateCcw,Share2,Users,X} from 'lucide-react';
 import {Art} from '@/components/cap-game';
-import {Mascot} from '@/components/end-credits';
+import {Mascot} from '@/components/mascot';
 import {FuseBomb} from '@/components/fuse-bomb';
 import {usePrimeJuice} from '@/components/juice';
 import {ShareCardButton} from '@/components/share-card-button';
