@@ -51,6 +51,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - 908 cards to collect, and 28 sets by star or director. Chase a set and every pack holds a card you are missing from it; finishing one pays two packs. Doubles turn into stubs (ten buy a pack) and a better finish upgrades your card.
 - The binder filters by finish, and any card opens up close and turns over to its credits and first clue. A pull can be shared as an image. Cards are saved the moment the foil tears, in this browser only. No backend needed.
 
+### Director's Cut (swipe to slice)
+- The director calls a rule, posters fly up, and you slice only the ones that fit: one-word titles, a language, a decade, everything starring someone, everything by a director. Swipe with a finger, drag with a mouse, or tap to chop.
+- Ten scenes in about two minutes. Streaks climb to x4, two or more posters in one swipe pay extra, and a scene with nothing missed and nothing wrong adds 200. A wrong poster costs one of three takes and shows you why (its year, language or stars). The last scene is a free-for-all.
+- Three of the ten are clue scenes: one right poster hides in every throw, worth 300, 200 or 100 by clue.
+- Rules come from the bank and the checked-in TMDB credits (top four billed, and directors). Wrong posters are kept well clear of the line: years leave a gap, and sequels and other films with the same person never count against you.
+- Holding still is the same game with no clock and no motion, for keyboards (Tab and 1 to 9), screen readers and reduced motion. It keeps its own best.
+- Challenge links (`?cut=pool.seed.score`) throw a friend the same posters. The results lay every scene out on the cutting room floor, plus XP and a score card. No backend needed.
+
 ### Box Office (build a run)
 - Every title you name sells tickets: seats times hype. A solve starts at 100 seats and 3, 2 or 1 hype by clue, and your crew cards stack on top one at a time while the sum climbs.
 - Six nights of three titles, each with a target to sell. Miss it and the show closes. Make all six and you can cash out or go on tour with rising targets.
@@ -167,7 +175,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 91 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 92 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
@@ -175,6 +183,7 @@ The repo has 91 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Daily Premiere: clock and rollover, streaks, repeat-guess guard, request handling, challenge links.
 - Quick Five: five different titles per seed, one guess per clue, scoring, links, spoiler-free sharing.
 - Poster Packs: real credits behind every set, published odds, packs from XP and days, the chased card in every pack, dry-run limit, stubs, broken saves.
+- Director's Cut: every poster checked against its rule in all four pools, one right poster per clue throw, streaks and takes, the blade geometry, links.
 - Daily Four: star cut-offs, first result stands, one sweep per day, streaks, rollover, spoiler-free sharing.
 - Red String: one solution per board (checked by brute force), red herrings, hearts and clues, daily resume and streaks, links, spoiler-free sharing.
 - Scratch Off: fair rolls, foil and pricing, voids and golden tickets, daily saves, links.
