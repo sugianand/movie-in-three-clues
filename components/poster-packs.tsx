@@ -7,15 +7,17 @@ import {usePrimeJuice} from '@/components/juice';
 import {juice,vibrate} from '@/lib/juice';
 import {playJuice,playScratch} from '@/lib/juice-sound';
 import {renderPullPng,type PkShot} from '@/lib/pack-card';
-import {bestCards,buildPkCatalog,chasedSet,parsePkSave,pkFinishes,pkPullLine,pkSetReward,pkShareText,pkStorageKey,pkStubsPerPack,pkXp,ripPack,setOwned,syncPacks,xpToNextPack,type PkCard,type PkCatalog,type PkFinish,type PkRip,type PkSave,type PkSet} from '@/lib/packs';
+import {bestCards,buildPkCatalog,chasedSet,newestCards,parsePkSave,pkFinishes,pkPullLine,pkSetReward,pkShareText,pkStorageKey,pkStubsPerPack,pkXp,ripPack,setOwned,syncPacks,xpToNextPack,type PkCard,type PkCatalog,type PkFinish,type PkRip,type PkSave,type PkSet} from '@/lib/packs';
 import {posterSourcesUrl,posterUrl,type PosterSources} from '@/lib/poster-peek';
 import {parseProgression,progressionStorageKey} from '@/lib/progression';
 import {progressionEventName} from '@/lib/progression-store';
 import {rewindDay} from '@/lib/rewind';
 import {shareOrDownload} from '@/lib/share-card';
+import {stagePageTop} from '@/lib/stage-scroll';
 
 const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const packEvent='three-clues-packs';
+const headerSpace=76; // the sticky header
 
 /* ---------- Live save: packs in hand depend on the save, the XP total and the day ---------- */
 /** Holds the save when the browser refuses to store it, so a visit still works from start to finish. */
@@ -34,6 +36,11 @@ function writeSave(save:PkSave){
  const raw=JSON.stringify(save);
  try{localStorage.setItem(pkStorageKey,raw);held=null;}catch{held=raw;}
  window.dispatchEvent(new Event(packEvent));return held===null;
+}
+/** Stores packs that are due, so today's free one is still there tomorrow even if nothing was ripped. */
+function keepDue(){
+ const saved=parsePkSave(held??item(pkStorageKey)),due=readNow().save;
+ if(JSON.stringify(due)!==JSON.stringify(saved))writeSave(due);
 }
 /** Null on the server, because only the browser knows what was collected. */
 function usePacks(){
@@ -93,14 +100,20 @@ function Pack({ready,ripping,onTorn}:{ready:boolean;ripping:boolean;onTorn:()=>v
 
 /* ---------- Opening ---------- */
 function Opening({rip,catalog,onDone}:{rip:PkRip;catalog:PkCatalog;onDone:()=>void}){
- const [at,setAt]=useState(0),[up,setUp]=useState(false),button=useRef<HTMLButtonElement>(null),pull=rip.pulls[at],card=catalog.cards.get(pull.slug)!,last=at===rip.pulls.length-1;
+ const [at,setAt]=useState(0),[up,setUp]=useState(false),button=useRef<HTMLButtonElement>(null),area=useRef<HTMLDivElement>(null),flippedAt=useRef(0),pull=rip.pulls[at],card=catalog.cards.get(pull.slug)!,last=at===rip.pulls.length-1;
  useEffect(()=>{button.current?.focus({preventScroll:true});rip.pulls.forEach(p=>{const i=new Image();i.src=posterUrl(p.slug);});},[rip]);
+ // Short and sideways phones: start below the page header, so the card, its name and the button share the screen.
+ useEffect(()=>{
+  const r=area.current?.getBoundingClientRect();if(!r)return;
+  window.scrollTo({top:stagePageTop({top:r.top+window.scrollY,bottom:r.bottom+window.scrollY},headerSpace,window.innerHeight),behavior:'instant'});
+ },[]);
  function next(){
-  if(up){if(last)onDone();else{setUp(false);setAt(at+1);playJuice('tick');}return;}
-  setUp(true);
+  if(up){if(performance.now()-flippedAt.current<350)return; // a double tap would skip the card unseen
+   if(last)onDone();else{setUp(false);setAt(at+1);playJuice('tick');}return;}
+  setUp(true);flippedAt.current=performance.now();
   if(pull.finish===3)juice('win');else if(pull.finish===2)juice('correct');else playJuice(pull.finish?'streak':'clue');
  }
- return <div className="pk-open" data-finish={up?pkFinishes[pull.finish].id:undefined}>
+ return <div ref={area} className="pk-open" data-finish={up?pkFinishes[pull.finish].id:undefined}>
   <h1 className="sr-only">Opening a pack</h1>
   <div className="pk-stack">
    {at>0&&!up&&<span key={`gone${at}`} className="pk-gone" aria-hidden="true"><Face slug={rip.pulls[at-1].slug} finish={rip.pulls[at-1].finish} eager/></span>}
@@ -173,7 +186,7 @@ function Info({card}:{card:PkCard}){
 const page=36;
 function Binder({save,catalog,onView}:{save:PkSave;catalog:PkCatalog;onView:(slug:string,list:string[])=>void}){
  const [only,setOnly]=useState<'all'|PkFinish>('all'),[shown,setShown]=useState(page);
- const all=Object.entries(save.cards).filter(([s])=>catalog.cards.has(s)).reverse(),list=all.filter(([,c])=>only==='all'||c.finish===only).map(([s])=>s);
+ const all=newestCards(save.cards).filter(([s])=>catalog.cards.has(s)),list=all.filter(([,c])=>only==='all'||c.finish===only).map(([s])=>s);
  return <section className="pk-binder" aria-labelledby="pk-binder-title">
   <div className="pk-head"><h2 id="pk-binder-title">My binder</h2><p><b>{all.length}</b> of {catalog.slugs.length} cards</p></div>
   {all.length===0?<p className="pk-empty">Rip your first pack and the cards land here.</p>:<>
@@ -203,12 +216,13 @@ export function PosterPacks({onBack}:{onBack:()=>void}){
  const title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{let on=true;fetch(posterSourcesUrl).then(r=>r.ok?r.json():Promise.reject(new Error('poster list'))).then(d=>{if(on)setCatalog(buildPkCatalog(d as PosterSources));}).catch(()=>{if(on)setFailed(true);});return()=>{on=false;};},[tries]);
  useEffect(()=>{title.current?.focus({preventScroll:true});},[]);
+ useEffect(()=>{if(live)keepDue();},[live]);
  // The cards are saved the moment the foil gives way, so a refresh never loses or rerolls a pull.
  const torn=useCallback(()=>{
   if(!catalog)return;
   const r=ripPack(readNow().save,catalog,Math.random);if(!r){setPhase('shelf');setCount(c=>c+1);window.dispatchEvent(new Event(packEvent));return;}
   setBlocked(!writeSave(r.save));setRip(r);setPhase('rip');playJuice('round');vibrate('correct');
-  setTimeout(()=>{setPhase('open');window.scrollTo({top:0});},reduced()?0:420);
+  setTimeout(()=>{setPhase('open');},reduced()?0:420);
  },[catalog]);
  const shelf=()=>{setPhase('shelf');setRip(null);setCount(c=>c+1);window.scrollTo({top:0});setTimeout(()=>title.current?.focus({preventScroll:true}),0);};
  const save=live?.save,packs=save?.packs??0,xp=live?.xp??0,chase=save&&catalog?chasedSet(save,catalog):undefined,left=xpToNextPack(xp);

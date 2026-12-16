@@ -369,6 +369,20 @@ def sideways(browser):
     ctx.close()
 
 
+def poster_packs(browser):
+    """On sideways and small phones an opening pack fits the screen, and a pack that was handed out is kept without ripping one."""
+    for label, w, h in (("packs sideways", 740, 360), ("packs small", 320, 568)):
+        ctx, page = new_page(browser, label, w, h)
+        page.goto(BASE + "/?packs=1")
+        page.locator(".pk-go:not([disabled])").wait_for()
+        poll(lambda: page.evaluate("JSON.parse(localStorage.getItem('three-clues-packs-v1') || '{}').packs") == 2, timeout=5, every=0.2, what="welcome packs saved")
+        page.locator(".pk-go").click()
+        page.locator(".pk-flip").wait_for()
+        for part in (".pk-stack", ".pk-caption", ".pk-open > .pk-btn"):
+            poll(lambda: on_screen(page, part), timeout=5, every=0.2, what=f"{part} on screen at {w}x{h}")
+        ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -382,6 +396,7 @@ def main():
             check("6. Main Character, pause and resume", lambda: main_character(browser))
             check("7. Box Office, resumed", lambda: box_office_resume(browser))
             check("8. Sideways phone, Box Office and Left on Read", lambda: sideways(browser))
+            check("9. Poster Packs on small and sideways phones", lambda: poster_packs(browser))
 
             def prac():
                 try:

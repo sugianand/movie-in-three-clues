@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bestCards,buildPkCatalog,chasedSet,emptyPkSave,packsEarned,parsePkSave,pkDryLimit,pkFinishes,pkOdds,pkShareText,pkStubsPerPack,ripPack,rollFinish,setOwned,syncPacks,xpToNextPack} from '../lib/packs.ts';
+import {bestCards,buildPkCatalog,chasedSet,emptyPkSave,newestCards,packsEarned,parsePkSave,pkDryLimit,pkFinishes,pkOdds,pkShareText,pkStubsPerPack,ripPack,rollFinish,setOwned,syncPacks,xpToNextPack} from '../lib/packs.ts';
 import {rsBank} from '../lib/redstring.ts';
 import {seededRng} from '../lib/rewind.ts';
 
@@ -61,6 +61,15 @@ assert.equal(ripPack({...first,packs:0},cat,Math.random),null);
  const set=cat.sets[0],cards=Object.fromEntries(set.slugs.slice(1).map(x=>[x,{finish:0,count:1}])),r=ripPack({...first,packs:1,cards,chase:set.id},cat,seededRng('set'));
  assert.ok(r.sets.includes(set.id));const again=ripPack(r.save,cat,seededRng('set2'));assert.ok(!again.sets.includes(set.id));
  assert.equal(chasedSet(r.save,cat).id,cat.sets[1].id,'a full set hands the chase to the next one');
+}
+
+{// Newest first holds for posters named with digits only ("300"), which objects always list first
+ const cards={jaws:{finish:2,count:1},'300':{finish:2,count:1,pack:7},up:{finish:2,count:1,pack:3},'21':{finish:0,count:1,pack:8}},saved=parsePkSave(JSON.stringify({cards})).cards;
+ assert.deepEqual(newestCards(saved).map(([slug])=>slug),['21','300','up','jaws']);
+ assert.deepEqual(bestCards(saved,3).map(c=>c.slug),['300','up','jaws']);
+ const r=ripPack({...first,packs:1,opened:4},cat,seededRng('when'));assert.ok(Object.values(r.save.cards).every(c=>c.pack===5));
+ const again=ripPack({...r.save,packs:1,cards:Object.fromEntries(cat.slugs.map(x=>[x,{finish:0,count:1,pack:2}]))},cat,seededRng('later'));
+ assert.ok(Object.values(again.save.cards).every(c=>c.pack===2),'a double or upgrade keeps its place in the binder');
 }
 
 /* Broken saves load as empty or cleaned */

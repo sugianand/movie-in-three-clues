@@ -71,13 +71,14 @@ export function buildPkCatalog(sources:PosterSources):PkCatalog{
 }
 
 /* ---------- Save ---------- */
-export type PkOwned={finish:PkFinish;count:number};
+/** `pack` is the pack it first came from. Older saves have none, so those cards count as the oldest. */
+export type PkOwned={finish:PkFinish;count:number;pack?:number};
 export type PkSave={
  packs:number;          // ready to rip
  claimed:number|null;   // XP packs already handed over; null before the first visit
  day:string;            // last day the free pack was handed over
  opened:number;dry:number;stubs:number;
- cards:Record<string,PkOwned>; // insertion order is oldest first
+ cards:Record<string,PkOwned>; // read in order with newestCards: objects always list names like "300" first
  chase:string|null;     // set id, or null for the first unfinished one
  done:string[];         // completed sets that have paid out
 };
@@ -89,8 +90,8 @@ export function parsePkSave(raw:string|null|undefined):PkSave{
   const d=JSON.parse(raw||'null') as Record<string,unknown>|null;
   if(!d||typeof d!=='object'||Array.isArray(d))return emptyPkSave();
   const cards:Record<string,PkOwned>={};
-  if(d.cards&&typeof d.cards==='object')for(const [slug,v] of Object.entries(d.cards as Record<string,{finish?:unknown;count?:unknown}|null>))
-   if(slugOk(slug)&&v&&typeof v==='object')cards[slug]={finish:whole(v.finish,3) as PkFinish,count:Math.max(1,whole(v.count,9999))};
+  if(d.cards&&typeof d.cards==='object')for(const [slug,v] of Object.entries(d.cards as Record<string,{finish?:unknown;count?:unknown;pack?:unknown}|null>))
+   if(slugOk(slug)&&v&&typeof v==='object'){const pack=whole(v.pack);cards[slug]={finish:whole(v.finish,3) as PkFinish,count:Math.max(1,whole(v.count,9999)),...(pack?{pack}:{})};}
   return {packs:whole(d.packs,9999),claimed:typeof d.claimed==='number'?whole(d.claimed):null,day:typeof d.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(d.day)?d.day:'',
    opened:whole(d.opened),dry:whole(d.dry,999),stubs:whole(d.stubs,pkStubsPerPack-1),cards,chase:slugOk(d.chase)?d.chase:null,done:Array.isArray(d.done)?[...new Set(d.done.filter(slugOk))]:[]};
  }catch{return emptyPkSave();}
@@ -131,9 +132,9 @@ export function ripPack(save:PkSave,catalog:PkCatalog,rng:()=>number):PkRip|null
  const cards={...save.cards};let stubs=save.stubs;
  const pulls=deck.map((slug,i)=>({slug,finish:finishes[i]})).sort((a,b)=>a.finish-b.finish).map(({slug,finish}):PkPull=>{
   const had=cards[slug];
-  if(!had){cards[slug]={finish,count:1};return {slug,finish,status:'new',stubs:0};}
+  if(!had){cards[slug]={finish,count:1,pack:save.opened+1};return {slug,finish,status:'new',stubs:0};}
   const better=finish>had.finish,paid=pkFinishes[better?had.finish:finish].stubs;
-  cards[slug]={finish:better?finish:had.finish,count:had.count+1};stubs+=paid;
+  cards[slug]={...had,finish:better?finish:had.finish,count:had.count+1};stubs+=paid;
   return {slug,finish,status:better?'upgrade':'double',stubs:paid};
  });
  const stubPacks=Math.floor(stubs/pkStubsPerPack),sets=catalog.sets.filter(s=>!save.done.includes(s.id)&&s.slugs.every(x=>cards[x])).map(s=>s.id);
@@ -141,9 +142,13 @@ export function ripPack(save:PkSave,catalog:PkCatalog,rng:()=>number):PkRip|null
   dry:pulls.some(p=>p.finish>=2)?0:save.dry+1,done:[...save.done,...sets]}};
 }
 
+/** Newest pack first. */
+export function newestCards(cards:PkSave['cards']):[string,PkOwned][]{
+ return Object.entries(cards).map(([slug,c],i)=>({slug,c,i})).sort((a,b)=>(b.c.pack??0)-(a.c.pack??0)||b.i-a.i).map(({slug,c})=>[slug,c]);
+}
 /** Best finish first, newest first within a finish. */
 export function bestCards(cards:PkSave['cards'],n:number){
- return Object.entries(cards).map(([slug,c],i)=>({slug,finish:c.finish,i})).sort((a,b)=>b.finish-a.finish||b.i-a.i).slice(0,n).map(({slug,finish})=>({slug,finish}));
+ return newestCards(cards).map(([slug,c])=>({slug,finish:c.finish})).sort((a,b)=>b.finish-a.finish).slice(0,n);
 }
 export const pkPullLine=(p:Pick<PkPull,'status'|'stubs'>)=>p.status==='new'?'New':p.status==='upgrade'?`Upgraded, +${p.stubs} ${p.stubs===1?'stub':'stubs'}`:`Double, +${p.stubs} ${p.stubs===1?'stub':'stubs'}`;
 export function pkShareText(pulls:readonly Pick<PkPull,'finish'|'slug'>[],titleOf:(slug:string)=>string){
