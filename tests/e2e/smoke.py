@@ -502,6 +502,35 @@ def tic_tac_show(browser):
     ctx2.close()
 
 
+def beat_drop(browser):
+    """The drop opens the next clue by itself, a pause freezes the track, and a set with no rhythm can be finished and scored."""
+    ctx, page = new_page(browser, "beat drop", 360, 740)
+    page.goto(BASE + "/?beat=mixed.abcd23.300&track=chase")
+    page.get_by_role("button", name="Accept the challenge").click()
+    expect(page.locator(".bd-pad")).to_have_count(4)
+    clues = page.locator(".bd-clues li")
+    expect(clues).to_have_count(2, timeout=T)  # nobody called a poster, so the drop brought clue 2
+    page.get_by_role("button", name="Pause").click()
+    score = page.locator(".bd-score").inner_text()
+    page.wait_for_timeout(8000)  # longer than a whole phrase of this track
+    expect(clues).to_have_count(2)
+    assert score == page.locator(".bd-score").inner_text(), "the track ran while paused"
+    assert no_hscroll(page), "horizontal scroll in Beat Drop"
+    page.get_by_role("button", name="Keep playing").click()
+    expect(clues).to_have_count(3, timeout=T)
+    page.get_by_role("button", name="Pause").click()
+    page.get_by_role("button", name="End the set").click()
+    page.get_by_role("button", name="No rhythm").click()
+    page.get_by_role("button", name="Start the set").click()
+    for _ in range(8):
+        page.get_by_role("button", name="Show clue 2").click()
+        page.get_by_role("button", name="Show clue 3").click()
+        page.get_by_role("button", name="Skip this one").click()
+    expect(page.get_by_role("heading", name="0 points.")).to_be_visible(timeout=T)
+    expect(page.locator(".bd-haul li")).to_have_count(8)
+    ctx.close()
+
+
 def getting_warmer(browser):
     """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
     ctx, page = new_page(browser, "getting warmer", 360, 740)
@@ -553,6 +582,7 @@ def main():
             check("12. End Credits", lambda: end_credits(browser))
             check("13. Tic Tac Show", lambda: tic_tac_show(browser))
             check("14. Getting Warmer", lambda: getting_warmer(browser))
+            check("15. Beat Drop", lambda: beat_drop(browser))
 
             def prac():
                 try:

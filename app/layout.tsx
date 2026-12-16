@@ -25,6 +25,7 @@ import "./doomscroll.css";
 import "./claw.css";
 import "./tic-tac-show.css";
 import "./getting-warmer.css";
+import "./beat-drop.css";
 import "./end-credits.css";
 import "./scratch.css";
 import "./redstring.css";
