@@ -502,6 +502,38 @@ def tic_tac_show(browser):
     ctx2.close()
 
 
+def getting_warmer(browser):
+    """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
+    ctx, page = new_page(browser, "getting warmer", 360, 740)
+    page.goto(BASE + "/?warm=hits.abcd23.420")
+    page.get_by_role("button", name="Start the hunt").click()
+    trail = page.locator(".wm-trail li")
+    guess = page.get_by_label("Your guess")
+    guess.fill("zzzz")
+    page.keyboard.press("Enter")
+    expect(page.get_by_text("No guess spent")).to_be_visible()
+    expect(trail).to_have_count(0)
+    guess.fill("Titanic")
+    page.keyboard.press("Enter")
+    expect(trail).to_have_count(1)
+    page.locator(".wm-ideas button").first.click()
+    expect(trail).to_have_count(2)
+    page.get_by_role("button", name="First letters").click()
+    expect(page.locator(".wm-shape")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Getting Warmer"
+    page.reload()
+    page.get_by_role("button", name="Carry on").click()
+    expect(trail).to_have_count(2)
+    page.get_by_role("button", name="Leave the hunt").click()
+    page.get_by_role("button", name="Hide one for a friend").click()
+    page.get_by_label("Which movie?").fill("Inception")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("button", name="Send the link")).to_be_visible()
+    page.goto(BASE + "/?warm=broken")
+    expect(page.get_by_text("That link is broken")).to_be_visible()
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -520,6 +552,7 @@ def main():
             check("11. Claw Machine", lambda: claw_machine(browser))
             check("12. End Credits", lambda: end_credits(browser))
             check("13. Tic Tac Show", lambda: tic_tac_show(browser))
+            check("14. Getting Warmer", lambda: getting_warmer(browser))
 
             def prac():
                 try:
