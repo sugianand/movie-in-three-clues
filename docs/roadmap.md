@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] The channel TV: the ten stacked mode banners are now a TV you flip through, with thirteen animated channels, static, a Surprise me surf you can stop, swipes, a one-tap guide with filters, and a different set for each theme. The phone home page is about 900px shorter (2026-12-16)
 - [x] Doomscroll: an endless full-screen feed of five-second puzzles in eight kinds, with a phone battery as your only life, a clock that runs through the night, viral streaks, a screen time report, a no-clock version, challenge links and a score card (2026-12-15)
 - [x] Director's Cut: swipe to slice flying posters that fit the rule. Ten scenes, star, director, decade, language and clue rules, doubles in one swipe, a still version for keyboards and reduced motion, challenge links and a score card (2026-12-15)
 - [x] Poster Packs: XP from every mode earns foil packs you tear open, 908 poster cards in four finishes, 28 star and director sets to chase, a binder, a card viewer and a share image (2026-12-15)
@@ -27,7 +28,9 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Director's Cut versus: split the stage in two, same posters, first to 2,000
 - [ ] Director's Cut blades: trails and scrap colours unlocked by level
 - [ ] Director's Cut instant replay: the best swipe of the run as a short clip to share
-- [ ] Landing: with thirteen modes, add a filter (solo, two players, party, daily) or a shuffle button
+- [ ] Channel TV: type a channel number on the keyboard, like a remote
+- [ ] Channel TV: show your best score for a game on its channel
+- [ ] Channel TV: a hidden channel 00 that opens up once you have played all thirteen
 - [ ] Poster Packs showcase: pin five favourite cards and share them as one link or image
 - [ ] Poster Packs gifts: send a double to a friend with a link
 - [ ] Poster Packs achievements: first Gold, first full set, 100 cards

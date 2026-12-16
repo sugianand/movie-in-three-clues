@@ -37,6 +37,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Spoiler-free sharing (no title or clues) and Daily Challenge links that carry only a score target and the public date.
 - The answer and unrevealed clues stay on the server until the puzzle is complete; repeat guesses are rejected without spending a clue.
 
+### The channel TV (pick a mode)
+
+- Every game has a channel on a TV on the home screen. Flip with the two knobs, swipe the picture on a phone, or point at the guide beside it. Each channel plays its own little scene, with static between them.
+- **Surprise me** surfs through the channels, slows down and lands on a game you haven't played yet while there is one. Tap **Stop here** to land it yourself.
+- The guide opens any game in one tap, can be narrowed to Solo, With friends or Daily, and marks the game you played last. That comes from the XP log, so nothing extra is stored.
+- Each theme has its own set: a neon slab, a marquee with bulbs, a wood-grain eighties TV with rabbit ears, and a pink guard-booth set. With reduced motion there is no static and no surfing, just the landing.
+- Rules are in `lib/channels.ts`, scenes in `components/channel-art.tsx`. A new mode needs one line in the channel list and one scene.
+
 ### Quick Five (play on the home screen)
 - The hero card is a real game: five rounds, three clues each, four titles to choose from, no sign-up and no page change.
 - The title's poster sits blurred behind the clues and sharpens with every one, then the whole card turns into the poster on the reveal.
