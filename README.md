@@ -66,6 +66,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Short Fuse (pass the bomb)
+- One phone, one lit bomb, two to eight players. The holder sees a question and six posters, taps one that fits and passes the phone on. Whoever has it when it blows loses a life, and the last one standing wins. On your own, play three bots.
+- Questions ask for a star, a director, a year, a language, a title or the movie behind a clue. Two posters fit (one for a clue). A wrong tap burns three seconds of fuse.
+- Pass inside 3.5 seconds and the next player gets a dirty trick: posters upside down, out of focus, swapping seats, or both answers needed.
+- Nobody knows how long the fuse is. The bomb's face and the ticking say how nervous it is, but they stop changing near the end. It never blows while the phone changes hands, and a pass at the last moment always leaves the next player a fair look.
+- Well-known appearances beyond the main cast on file are listed in `lib/fuse.ts`, so those posters are never dealt as wrong answers.
+- One to three lives, three fuse lengths, four poster pools, prizes such as Closest call and Butterfingers, XP, share text and a score card. Keys 1 to 6 work on a computer. Reduced motion swaps the moving tricks for still ones. No backend needed.
+
 ### Beat Drop (play the music)
 - A rhythm game with a movie question in every phrase. Notes roll down four lanes, each lane ends at a poster, and a clue sits above them. Tap the notes in time, then call the right poster when the gold bar lands.
 - 300, 200 or 100 points by clue. Let the drop pass and the next clue opens for free; a wrong call crosses that poster out and ends your combo. Eight titles to a set, two to three minutes.
@@ -233,7 +241,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 98 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 100 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
@@ -249,6 +257,7 @@ The repo has 98 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Main Character: names to avoid never leak the title, chaos rules never repeat back to back, tilt detection in every grip, corrections, standings, spoiler-free sharing.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
+- Short Fuse: 1,200 dealt questions checked against the credits, passing, tricks, fuse and last-second time, eliminations, bots that always finish, spoiler-free sharing, saves and XP.
 - Beat Drop: full sets from every pool, notes that stay in order and playable, time to read and time to pick on every track, judging and headphone sync, combo layers, calls, spoiler-free sharing, saves and XP.
 - Getting Warmer: heat works both ways, every note is true of the answer, ideas never give it away, clues never name it, readable colours, links, resumed hunts, spoiler-free sharing.
 - Tic Tac Show: every board fillable and every answer checked against the credits, fair wrong answers, steals, bots, whole games through links, no second goes, spoiler-free sharing.

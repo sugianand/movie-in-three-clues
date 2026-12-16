@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Short Fuse: pass-the-bomb for 2 to 8 on one phone, or you against three bots. Tap a poster that fits and pass it on before it blows, with dirty tricks for fast passes, a bomb that gets nervous, the End Credits mascots as players, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Beat Drop: a rhythm game where four lanes end in four posters and you call the right one on the drop. Four original synthesized tracks, music layers that build with your combo, timing that adapts to headphones, a no-rhythm version, challenge links and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Getting Warmer: a hidden movie behind a heat camera and ten guesses that come back as temperatures, with the reasons. The poster sharpens as you warm up, three clues wait in blocks of ice, and you can hide a movie for a friend with a link. Hand-entered credits for the 146 best known titles. Channel 02 and the "New" chip (2026-12-16)
 - [x] Tic Tac Show: three in a row on a grid of stars and rules, where naming a title that fits both sides claims the square with its poster. Play a friend by text (the whole game lives in the link), a bot with three levels, or someone on the same screen. Four posters or typed answers, one steal each, a share card, channel 02 on the TV and the "New" chip (2026-12-16)
@@ -27,6 +28,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Short Fuse teams: two sides pass across the table, and a bang costs the whole side
+- [ ] Short Fuse defuse kit: save up three quick passes to cut a wire and add time, or skip a player
+- [ ] Short Fuse for rooms: the bomb jumps between phones (needs the server, so it waits for a redeploy)
+- [ ] Move the extra appearances list from Short Fuse into the shared credits, so Director's Cut and Red String use it too
 - [ ] Beat Drop versus: two players, two lanes each, one song, and the drop goes to whoever calls it first
 - [ ] Beat Drop daily track: one seed and one track a day (a fifth daily, so decide how it sits beside the Daily Four strip)
 - [ ] Beat Drop hold notes and slides on the two hard tracks
@@ -44,7 +49,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] End Credits by month or year: the diary already keeps days, so add per-month counts and a "this month" cut
 - [ ] End Credits as a video: record the film to a file, for stories
 - [ ] End Credits duo poster: both mascots on one card after a friend's film
-- [ ] Use the ten mascots as player avatars in rooms and Face-Off
+- [ ] Use the ten mascots as player avatars in rooms and Face-Off (Short Fuse has them)
 - [ ] Claw Machine versus: two claws over one pit, first to the capsule keeps it
 - [ ] Claw Machine prizes: a capsule you win has a chance to drop its card into your Poster Packs binder
 - [ ] Claw Machine claws: unlock a magnet, a plunger and a golden claw by level
