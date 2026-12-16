@@ -23,6 +23,7 @@ function scene(id:ChannelId){
  switch(id){
   case 'rooms':return <><span className="ch-code">{['3','C','L','U'].map((c,i)=><b key={i} style={{'--i':i} as CSSProperties}>{c}</b>)}</span><span className="ch-crew">{[0,1,2,3,4,5].map(i=><i key={i} style={{'--i':i} as CSSProperties}><u/><u/></i>)}</span></>;
   case 'scroll':return <><span className="ch-feed">{feed.map((col,i)=><span key={i}>{[...col,...col].map((s,k)=><i key={k} style={pic(s)}/>)}</span>)}</span><span className="ch-hearts">{[0,1,2,3,4].map(i=><Heart key={i} style={{'--i':i} as CSSProperties}/>)}</span></>;
+  case 'jump':return <span className="ch-jump">{([['Wipe!','jaws'],['Older!','titanic'],['Flip it!','shrek'],['Find it!','inception']] as const).map(([w,p],i)=><i key={w} style={pic(p,{'--i':i})}><u/><b>{w}</b></i>)}</span>;
   case 'take':return <span className="ch-take"><i style={pic('titanic')}/><i style={pic('inception')}/><b>VS</b></span>;
   case 'hop':return <span className="ch-hop">{([['titanic',2,94],['inception',140,30],['the-dark-knight',280,94],['interstellar',426,10]] as const).map(([p,x,y],i)=><i key={p} style={pic(p,{'--i':i,'--x':x,'--y':y})}/>)}<svg viewBox="0 0 540 290"><path d="M58 176C110 40 150 40 196 112S290 250 336 176 420 30 482 92"/><g><path d="M26 0L-18 -17L-8 0L-18 17Z"/></g></svg></span>;
   case 'seen':return <span className="ch-seen"><s/>{(['detective','breakout','survivor','everyone'] as const).map((r,i)=><i key={r} style={{'--i':i} as CSSProperties}><Mascot id={r}/>{i===1&&<Disguise/>}</i>)}</span>;

@@ -393,7 +393,7 @@ def channel_tv(browser):
     page.get_by_role("button", name="Next channel").click()
     expect(name).not_to_have_text(first)
     page.get_by_role("button", name="With friends").click()
-    expect(page.locator(".ch-guide li")).to_have_count(6)
+    expect(page.locator(".ch-guide li")).to_have_count(7)
     before = name.inner_text()
     page.get_by_role("button", name="Surprise me").click()
     expect(page.get_by_role("button", name="Stop here")).to_be_visible()
@@ -411,7 +411,7 @@ def tune_in(browser):
     page.goto(BASE + "/")
     page.wait_for_load_state("networkidle")
     page.get_by_role("button", name="Surprise me").focus()
-    page.keyboard.type("18")
+    page.keyboard.type("19")
     expect(page.locator(".ch-copy strong")).to_have_text("Cap or No Cap")
     page.keyboard.type("42")
     expect(page.locator(".ch-osd")).to_have_text("NO SIGNAL")
@@ -707,6 +707,37 @@ def hot_takes(browser):
     ctx.close()
 
 
+def jump_cut(browser):
+    """Orders arrive, a pause holds the clock, doing nothing ends the run, and a dare deals the same cuts."""
+    ctx, page = new_page(browser, "jump cut", 360, 740)
+    page.goto(BASE + "/?jump=mixed.demo2.2")
+    expect(page.get_by_text("Beat 2", exact=True)).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Jump Cut"
+    page.get_by_role("button", name="Take the dare").click()
+    lens = page.get_by_role("slider", name="Lens")
+    expect(lens).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("button", name="Keep rolling")).to_be_focused()
+    page.wait_for_timeout(6000)
+    page.get_by_role("button", name="Keep rolling").click()
+    expect(lens).to_be_visible()
+    before = lens.input_value()
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowLeft" if int(before) > 50 else "ArrowRight")
+    assert lens.input_value() != before, "the arrow keys did not turn the lens"
+    # Nobody plays the rest, so three misses end it.
+    expect(page.get_by_role("heading", name="clean cut")).to_be_visible(timeout=60000)
+    expect(page.get_by_role("heading", name="Blooper reel")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Jump Cut results"
+    page.get_by_role("button", name="Change setup").click()
+    page.get_by_role("button", name="Rehearse Focus").click()
+    expect(lens).to_be_visible()
+    page.goto(BASE + "/?jump=broken")
+    expect(page.get_by_text("That link is broken")).to_be_visible()
+    ctx.close()
+
+
 def getting_warmer(browser):
     """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
     ctx, page = new_page(browser, "getting warmer", 360, 740)
@@ -763,6 +794,7 @@ def main():
             check("17. Never Seen It", lambda: never_seen(browser))
             check("19. Star Hop", lambda: star_hop(browser))
             check("20. Hot Takes", lambda: hot_takes(browser))
+            check("21. Jump Cut", lambda: jump_cut(browser))
             check("18. Tune-in", lambda: tune_in(browser))
 
             def prac():

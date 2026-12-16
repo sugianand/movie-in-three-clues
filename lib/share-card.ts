@@ -9,7 +9,7 @@ export const cardUrlHref='https://movie-in-three-clues.vercel.app/';
 export type CellOutcome='c1'|'c2'|'c3'|'miss'|'skip'|'unused'|'placed'|'hi'|'mid'|'low';
 export type ShareCardStat={label:string;value:string};
 export type ShareCardData={
- kind:'practice'|'daily'|'multiplayer'|'rewind'|'cap'|'faceoff'|'scratch'|'string'|'four'|'main'|'read'|'box'|'cut'|'scroll'|'claw'|'tic'|'warm'|'beat'|'fuse'|'seen'|'hop';
+ kind:'practice'|'daily'|'multiplayer'|'rewind'|'cap'|'faceoff'|'scratch'|'string'|'four'|'main'|'read'|'box'|'cut'|'scroll'|'claw'|'tic'|'warm'|'beat'|'fuse'|'seen'|'hop'|'jump';
  mode:string;          // chip text, e.g. SURVIVAL
  subtitle:string;      // pool, premiere number, match format
  score:number;
@@ -88,7 +88,7 @@ export const outcomeColors:Record<CellOutcome,{fill:string;ink:string}>={
 };
 export const outcomeGlyph=(o:CellOutcome)=>o==='c1'?'1':o==='c2'?'2':o==='c3'?'3':o==='miss'?'×':o==='skip'?'–':o==='hi'?'★':o==='placed'||o==='mid'||o==='low'?'✓':'·';
 export const shareCardFilename=(d:Pick<ShareCardData,'kind'|'mode'>)=>`three-clues-${d.kind}-${d.mode.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.png`;
-export const shareCardAlt=(d:ShareCardData)=>`Three Clues ${d.mode} result card: ${d.score} ${d.scoreLabel.toLowerCase()}. ${d.cells.length} ${d.kind==='rewind'?'placements':d.kind==='cap'?'calls':d.kind==='scratch'?'tickets':d.kind==='string'?'guesses':d.kind==='four'?'puzzles':d.kind==='main'||d.kind==='box'||d.kind==='beat'?'titles':d.kind==='read'?'chats':d.kind==='cut'?'scenes':d.kind==='scroll'?'posts':d.kind==='claw'?'prizes':d.kind==='tic'?'squares':d.kind==='warm'?'guesses':d.kind==='fuse'?'bombs':d.kind==='seen'?'rounds':d.kind==='hop'?'hops':'clue outcomes'} shown as colored squares. No spoilers.`;
+export const shareCardAlt=(d:ShareCardData)=>`Three Clues ${d.mode} result card: ${d.score} ${d.scoreLabel.toLowerCase()}. ${d.cells.length} ${d.kind==='rewind'?'placements':d.kind==='cap'?'calls':d.kind==='scratch'?'tickets':d.kind==='string'?'guesses':d.kind==='four'?'puzzles':d.kind==='main'||d.kind==='box'||d.kind==='beat'?'titles':d.kind==='read'?'chats':d.kind==='cut'?'scenes':d.kind==='scroll'?'posts':d.kind==='claw'?'prizes':d.kind==='tic'?'squares':d.kind==='warm'?'guesses':d.kind==='fuse'?'bombs':d.kind==='seen'?'rounds':d.kind==='hop'?'hops':d.kind==='jump'?'cuts':'clue outcomes'} shown as colored squares. No spoilers.`;
 
 const A='#3d63f5',B='#a855f7',C='#22d3ee',LIME='#c6ff3d';
 const display="Unbounded,'Arial Black',system-ui,sans-serif",body="Outfit,'DM Sans',ui-sans-serif,system-ui,sans-serif";

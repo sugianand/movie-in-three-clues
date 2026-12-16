@@ -208,3 +208,33 @@ export function playSlam(heat:number){
   }
  }catch{}
 }
+
+/** Jump Cut: short stings between cuts, all played quicker as the run speeds up. */
+export function playSting(kind:'clean'|'blooper'|'faster'|'boss',speed=1){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ const tunes:Record<typeof kind,readonly (readonly [hz:number,at:number,length:number])[]>={
+  clean:[[523.25,0,.09],[659.25,.1,.09],[783.99,.2,.09],[1046.5,.3,.2]],
+  blooper:[[392,0,.14],[369.99,.15,.14],[349.23,.3,.14],[233.08,.45,.34]],
+  faster:[[392,0,.07],[523.25,.08,.07],[659.25,.16,.07],[783.99,.24,.07],[1046.5,.32,.07],[1318.5,.4,.24]],
+  boss:[[110,0,.24],[110,.26,.12],[130.81,.4,.24],[103.83,.66,.5]],
+ };
+ try{schedule(audio,tunes[kind].map(([hz,at,length])=>({hz,at:at/speed,length:length/speed,type:kind==='blooper'||kind==='boss'?'square' as const:undefined,vol:kind==='boss'?.5:.6})));}catch{}
+}
+/** Jump Cut: a bass and hat loop under one cut. It climbs in the last second, and the function it returns cuts it dead. */
+export function playGroove(ms:number,speed:number,tune:number):()=>void{
+ if(typeof window==='undefined'||!soundEnabled())return()=>{};
+ const audio=engine();if(!audio||!master||audio.state!=='running')return()=>{};
+ try{
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const out=audio.createGain(),t0=audio.currentTime+.02,step=.17/speed,n=Math.min(160,Math.floor(ms/1000/step)),riff=[[0,0,7,0,10,0,7,5],[0,7,0,3,0,7,12,10],[0,0,12,0,5,0,3,5]][tune%3];
+  out.gain.value=.55;out.connect(master);
+  for(let i=0;i<n;i++){
+   const t=t0+i*step,late=i>=n-6,o=audio.createOscillator(),g=audio.createGain();
+   o.type='square';o.frequency.value=98*Math.pow(2,(riff[i%8]+(late?i-n+18:0))/12);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(late?.14:.1,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+step*.85);o.connect(g).connect(out);o.start(t);o.stop(t+step);
+   if(i%2||late){const s=audio.createBufferSource(),h=audio.createBiquadFilter(),v=audio.createGain();s.buffer=grit;h.type='highpass';h.frequency.value=6500;v.gain.setValueAtTime(i%4===2?.09:.05,t);v.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(h).connect(v).connect(out);s.start(t,.1,.05);}
+  }
+  return()=>{try{out.gain.cancelScheduledValues(audio.currentTime);out.gain.setTargetAtTime(0,audio.currentTime,.012);setTimeout(()=>out.disconnect(),120);}catch{}};
+ }catch{return()=>{};}
+}

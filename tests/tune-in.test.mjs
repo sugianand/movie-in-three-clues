@@ -27,7 +27,7 @@ assert.equal(dial('1','9').to,channels[18].id);assert.equal(dialNow('9').to,chan
 for(const none of ['0','00','42','99',''])assert.equal(dialNow(none).to,null,none);
 
 // Best scores come from each game's own save. The keys must match the ones the games write.
-for(const [id,key] of bestKeys)assert.ok(['beat','warmer','star-hop','claw','doomscroll','directors-cut','box-office','left-on-read','redstring-save','scratch','cap','rewind','practice'].some(f=>readFileSync(new URL(`../lib/${f}.ts`,import.meta.url),'utf8').includes(`StorageKey='${key}'`)),`${id} reads ${key}`);
+for(const [id,key] of bestKeys)assert.ok(['beat','warmer','star-hop','claw','doomscroll','directors-cut','box-office','left-on-read','redstring-save','scratch','jump-cut','cap','rewind','practice'].some(f=>readFileSync(new URL(`../lib/${f}.ts`,import.meta.url),'utf8').includes(`StorageKey='${key}'`)),`${id} reads ${key}`);
 assert.equal(bestIn('claw','{"bests":{"mixed":900,"tv-still":1420}}'),1420);
 assert.equal(bestIn('box','{"bests":{"mixed":{"score":8200,"nights":40}}}'),8200);
 assert.equal(bestIn('practice','{"mixed":{"score":900,"streak":3,"solved":4},"blitz":{"tv":{"score":2100}},"peek":{"survival":{"tv":{"score":2600}}}}'),2600);

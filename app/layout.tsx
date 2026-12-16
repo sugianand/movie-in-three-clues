@@ -30,6 +30,7 @@ import "./fuse.css";
 import "./never-seen.css";
 import "./star-hop.css";
 import "./hot-takes.css";
+import "./jump-cut.css";
 import "./end-credits.css";
 import "./scratch.css";
 import "./redstring.css";
