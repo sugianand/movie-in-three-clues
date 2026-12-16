@@ -405,6 +405,34 @@ def channel_tv(browser):
     ctx.close()
 
 
+def claw_machine(browser):
+    """The claw answers the stick and the keys, a pause stops the fuse, and the no-clock version can be lost and scored."""
+    ctx, page = new_page(browser, "claw machine", 390, 844)
+    page.goto(BASE + "/?claw=1")
+    page.get_by_role("button", name="Insert coin").click()
+    page.locator(".cw-banner").click()
+    led = page.locator(".cw-led")
+    poll(lambda: led.get_attribute("data-tone") in ("good", "edge"), timeout=15, every=0.2, what="a capsule under the claw")
+    page.get_by_role("button", name="Show clue 2").click()
+    expect(page.locator(".cw-clues li").nth(1)).to_have_attribute("data-state", "now")
+    page.keyboard.press("Space")
+    page.get_by_role("button", name="Pause").click()
+    fuse = page.locator(".cw-fuse i")
+    held = fuse.evaluate("e => e.style.transform")
+    page.wait_for_timeout(700)
+    assert held == fuse.evaluate("e => e.style.transform"), "the fuse ran while paused"
+    assert no_hscroll(page), "horizontal scroll in the claw machine"
+    page.get_by_role("button", name="Walk away").click()
+    page.get_by_role("button", name="Just pick").click()
+    page.get_by_role("button", name="Insert coin").click()
+    expect(page.locator(".cw-pod")).to_have_count(9)
+    for _ in range(3):
+        page.get_by_role("button", name="Skip for a coin").click()
+    expect(page.get_by_role("heading", name="0 points.")).to_be_visible()
+    expect(page.locator(".cw-haul li")).to_have_count(3)
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -420,6 +448,7 @@ def main():
             check("8. Sideways phone, Box Office and Left on Read", lambda: sideways(browser))
             check("9. Poster Packs on small and sideways phones", lambda: poster_packs(browser))
             check("10. Channel TV", lambda: channel_tv(browser))
+            check("11. Claw Machine", lambda: claw_machine(browser))
 
             def prac():
                 try:

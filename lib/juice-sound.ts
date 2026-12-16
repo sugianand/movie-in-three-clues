@@ -108,6 +108,19 @@ export function playSlice(nth=1){
  }catch{}
 }
 
+/** Claw Machine: the winch going down, the claw snapping shut, a capsule slipping out, and the pile rattling. */
+export function playClaw(kind:'down'|'close'|'slip'|'shake'){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ const notes:Record<typeof kind,Note[]>={
+  down:Array.from({length:6},(_,i)=>({hz:240-i*16,at:i*.06,length:.07,type:'square' as const,vol:.16})),
+  close:[{hz:1180,at:0,length:.04,type:'square',vol:.3},{hz:620,at:.04,length:.07,type:'square',vol:.3}],
+  slip:[{hz:520,at:0,length:.12,vol:.6},{hz:390,at:.1,length:.12,vol:.6},{hz:262,at:.2,length:.2,vol:.6}],
+  shake:Array.from({length:7},(_,i)=>({hz:300+(i*137)%260,at:i*.045,length:.05,vol:.45})),
+ };
+ try{schedule(audio,notes[kind]);}catch{}
+}
+
 /** The channel TV: a short hiss of static with a click on the front. `level` runs 0 to 1. */
 export function playStatic(level=.5){
  if(typeof window==='undefined'||!soundEnabled())return;

@@ -18,13 +18,12 @@ const watchLog=(cb:()=>void)=>{window.addEventListener(progressionEventName,cb);
 const flick=56;
 /** The guide points out games you have not tried once only this many are left. */
 const leftToName=5;
-export const surfEvent='three-clues-surf';
 
 /** The mode picker: a TV you flip through, with a guide that opens any game in one tap. */
 export function ChannelTv({onOpen}:{onOpen:(id:ChannelId,query:string)=>void}){
  const [cur,setCur]=useState<ChannelId>(firstChannel),[group,setGroup]=useState<ChannelGroup>('all'),[dir,setDir]=useState<1|-1>(1);
  const [surfing,setSurfing]=useState(false),[landed,setLanded]=useState(0),[say,setSay]=useState(''),[power,setPower]=useState<'on'|'off'|'boot'>('on'),[near,setNear]=useState(false);
- const box=useRef<HTMLElement>(null),set=useRef<HTMLDivElement>(null),noise=useRef<HTMLCanvasElement>(null),picture=useRef<HTMLAnchorElement>(null);
+ const set=useRef<HTMLDivElement>(null),noise=useRef<HTMLCanvasElement>(null),picture=useRef<HTMLAnchorElement>(null);
  const curRef=useRef(cur),timer=useRef<ReturnType<typeof setTimeout>>(undefined),hover=useRef<ReturnType<typeof setTimeout>>(undefined),raf=useRef(0),snowUntil=useRef(0);
  usePrimeJuice();
  const log=useSyncExternalStore(watchLog,readLog,()=>''),seen=useMemo(()=>{const state=parseProgression(log||null);const seen=watchedFrom(state),left=channels.length-seen.played.size;return {...seen,nearlyAll:left<=leftToName&&state.events.length<400};},[log]);
@@ -78,11 +77,6 @@ export function ChannelTv({onOpen}:{onOpen:(id:ChannelId,query:string)=>void}){
   const view=new IntersectionObserver(([e])=>{setNear(e.isIntersecting);if(waiting&&e.intersectionRatio>=.3){waiting=false;setPower('boot');snow(420);}},{threshold:[0,.3]});
   load.observe(el);view.observe(el);return()=>{load.disconnect();view.disconnect();};
  },[snow]);
- // The "New" link at the top of the page drops you here mid-surf.
- useEffect(()=>{
-  const go=()=>{box.current?.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});box.current?.querySelector<HTMLElement>('.ch-surf')?.focus({preventScroll:true});timer.current=setTimeout(surf,reduced()?0:650);};
-  window.addEventListener(surfEvent,go);return()=>window.removeEventListener(surfEvent,go);
- },[surf]);
 
  /* ---------- Swiping the picture ---------- */
  const drag=useRef<{id:number;x:number;moved:boolean}|null>(null),blockClick=useRef(0);
@@ -100,7 +94,7 @@ export function ChannelTv({onOpen}:{onOpen:(id:ChannelId,query:string)=>void}){
  /** Pointing at the guide previews the channel. Touch skips this: a tap there opens the game. */
  const preview=(e:PointerEvent,id:ChannelId)=>{if(e.pointerType!=='mouse'||surfing)return;clearTimeout(hover.current);hover.current=setTimeout(()=>{if(show(id))snow(150);},90);};
 
- return <section className="gz-modes ch" id="channels" aria-labelledby="gz-modes-title" ref={box}>
+ return <section className="gz-modes ch" id="channels" aria-labelledby="gz-modes-title">
   <div className="ch-head"><h2 id="gz-modes-title">Pick a mode</h2>
    <div className="ch-groups" role="group" aria-label="Show">{channelGroups.map(g=><button type="button" key={g.id} aria-pressed={g.id===group} onClick={()=>pick(g.id)}>{g.label}</button>)}</div>
   </div>

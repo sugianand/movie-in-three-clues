@@ -95,6 +95,17 @@
 .ch-feed i{display:block;width:calc(196*var(--u));height:calc(290*var(--u));margin-bottom:calc(16*var(--u));border-radius:calc(20*var(--u));background:#1a2146 var(--p) center/cover}
 .ch-hearts svg{position:absolute;right:calc((64 + var(--i)*23)*var(--u));bottom:24%;width:calc((34 + var(--i)*5)*var(--u));height:auto;color:#ff3d6e;fill:currentColor;animation:ch-float 2.6s calc(var(--i)*-.55s) ease-out infinite}
 
+/* Claw Machine: the claw comes down, takes one, and loses it at the top. */
+.ch-claw i{position:absolute;left:calc((28 + var(--i)*116)*var(--u));bottom:calc(-34*var(--u));width:calc(122*var(--u));height:calc(122*var(--u));box-sizing:border-box;border-radius:50%;border:calc(5*var(--u)) solid #fff;background:#222 var(--p) center 24%/cover}
+.ch-claw i:nth-of-type(n+5){left:calc((var(--i)*118 - 386)*var(--u));bottom:calc(64*var(--u))}
+.ch-claw i:nth-of-type(6){animation:ch-claw-lift 3.6s ease-in-out infinite;border-color:#ffc93c}
+.ch-claw i:nth-of-type(5){border-color:#22d3ee}.ch-claw i:nth-of-type(7){border-color:#ff4fa0}
+.ch-claw s{position:absolute;left:calc(265*var(--u));top:calc(-24*var(--u));width:calc(5*var(--u));height:calc(84*var(--u));background:#dfe5f7;animation:ch-claw-cable 3.6s ease-in-out infinite}
+.ch-claw s::after{content:"";position:absolute;left:calc(-21*var(--u));bottom:calc(-20*var(--u));width:calc(47*var(--u));height:calc(30*var(--u));border-radius:calc(15*var(--u)) calc(15*var(--u)) calc(7*var(--u)) calc(7*var(--u));background:linear-gradient(90deg,#8d96b3,#fff 40%,#8d96b3)}
+.ch-claw u{position:absolute;left:calc(-58*var(--u));bottom:calc(-82*var(--u));width:calc(50*var(--u));height:calc(74*var(--u));box-sizing:border-box;border:solid #dfe5f7;border-width:calc(9*var(--u)) 0 0 calc(9*var(--u));border-radius:calc(36*var(--u)) 0 0 calc(18*var(--u))}
+.ch-claw u:last-child{left:calc(13*var(--u));border-width:calc(9*var(--u)) calc(9*var(--u)) 0 0;border-radius:0 calc(36*var(--u)) calc(18*var(--u)) 0}
+@keyframes ch-claw-cable{0%,10%,92%,100%{height:calc(40*var(--u))}34%,42%{height:calc(106*var(--u))}66%{height:calc(30*var(--u))}}
+@keyframes ch-claw-lift{0%,42%{transform:none}66%{transform:translateY(calc(-76*var(--u)))}76%,100%{transform:none}}
 .ch-cut i{position:absolute;left:calc((24 + var(--i)*164)*var(--u));top:calc((34 - var(--i)*9)*var(--u));width:calc(146*var(--u));height:calc(216*var(--u));rotate:calc(var(--i)*8deg - 9deg)}
 .ch-cut u{position:absolute;inset:0;border-radius:calc(12*var(--u));background:#222 var(--p) center/cover;box-shadow:inset 0 0 0 calc(4*var(--u)) #fff}
 .ch-cut u:first-child{clip-path:polygon(0 0,100% 0,100% 34%,0 62%);animation:ch-top 2.4s calc(var(--i)*.07s) ease-in-out infinite}

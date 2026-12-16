@@ -20,6 +20,7 @@ function scene(id:ChannelId){
  switch(id){
   case 'rooms':return <><span className="ch-code">{['3','C','L','U'].map((c,i)=><b key={i} style={{'--i':i} as CSSProperties}>{c}</b>)}</span><span className="ch-crew">{[0,1,2,3,4,5].map(i=><i key={i} style={{'--i':i} as CSSProperties}><u/><u/></i>)}</span></>;
   case 'scroll':return <><span className="ch-feed">{feed.map((col,i)=><span key={i}>{[...col,...col].map((s,k)=><i key={k} style={pic(s)}/>)}</span>)}</span><span className="ch-hearts">{[0,1,2,3,4].map(i=><Heart key={i} style={{'--i':i} as CSSProperties}/>)}</span></>;
+  case 'claw':return <span className="ch-claw">{['jaws','coco','pathaan','inception','the-matrix','shrek','dangal'].map((p,i)=><i key={p} style={pic(p,{'--i':i})}/>)}<s><u/><u/></s></span>;
   case 'cut':return <span className="ch-cut">{['jaws','titanic','pathaan'].map((s,i)=><i key={s} style={pic(s,{'--i':i})}><u/><u/></i>)}<s/></span>;
   case 'box':return <span className="ch-cards"><i><Popcorn/><b>Popcorn Guy</b></i><i><Clapperboard/><b>One Take</b></i><i><Crown/><b>Director’s Chair</b></i><s>×3</s></span>;
   case 'main':return <span className="ch-main"><MainCharacterArt/><i>Act it</i><i>Noises only</i><i>One-star review</i><i>Trailer voice</i></span>;
