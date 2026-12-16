@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Tic Tac Show: three in a row on a grid of stars and rules, where naming a title that fits both sides claims the square with its poster. Play a friend by text (the whole game lives in the link), a bot with three levels, or someone on the same screen. Four posters or typed answers, one steal each, a share card, channel 02 on the TV and the "New" chip (2026-12-16)
 - [x] End Credits: your own history as a one-minute, tap-through film. Nine scenes, a pop quiz about you, a 24 hour dial, ten roles with their own mascots, a story-sized poster to share, and links friends can watch that end with how well you two go together. A play diary now counts games, hours and days. The "New" chip, a home strip and the profile open it (2026-12-16)
 - [x] Claw Machine: steer a swinging claw into a pit of poster capsules and grab the one the clues describe. Real pile physics, a shake button that can tilt, six machines with their own trick, gold capsules, a no-clock version, challenge links and a score card. It is channel 02 on the TV, and the "New" chip on the home page opens it (2026-12-16)
 - [x] The channel TV: the ten stacked mode banners are now a TV you flip through, with thirteen animated channels, static, a Surprise me surf you can stop, swipes, a one-tap guide with filters, and a different set for each theme. The phone home page is about 900px shorter (2026-12-16)
@@ -24,6 +25,10 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Tic Tac Show: add checked credits for the older hand-written titles (The Dark Knight, Titanic and the rest of the first list have none, so they can't be answers yet)
+- [ ] Tic Tac Show daily: one shared board a day, nine squares, nine guesses, with how rare each pick was
+- [ ] Tic Tac Show boards by theme: all Indian cinema, all directors, one decade
+- [ ] Play by text for other games: the link format from Tic Tac Show would also suit Rewind and Left on Read
 - [ ] End Credits scenes about taste: favourite decade, star and director, once games log which titles were solved
 - [ ] End Credits by month or year: the diary already keeps days, so add per-month counts and a "this month" cut
 - [ ] End Credits as a video: record the film to a file, for stories

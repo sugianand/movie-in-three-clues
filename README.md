@@ -66,6 +66,14 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Tic Tac Show (three in a row)
+- Noughts and crosses on a grid of movie knowledge. Three big names sit across the top; years, title rules or a shared co-star run down the side. Name a title that fits both sides of a square and its poster is yours. Three in a row wins.
+- **Text a friend.** The whole game travels inside the link, so two people can play over any chat with no account, no room and no server. Each link carries one more move. A turn already taken on a device stands, so opening an old link again is not a second go. Open games are listed on the setup screen.
+- Or play a bot (Intern, Critic or Oracle, who know more and plan better as you go up), or pass one phone between two people.
+- Answer from four posters, where the wrong ones each fit one side of the square, or type any title. Typing a title the game holds no credits for costs nothing.
+- One steal each: name another title that fits their square and it flips. A miss ends your turn, and a missed steal is spent. Turns have 30 seconds, or no clock at all. After 24 turns the most squares wins.
+- Answers come from the 1,000 titles with stored credits: the first four billed names and the director. After a game, tap any square to see everything that fits. Rules are in `lib/tic-tac-show.ts`. No backend needed.
+
 ### Claw Machine (grab the movie)
 - Nine poster capsules sit in a pit and three clues describe one of them. Steer the claw over it and drop. The screen under the window names whatever the claw would grab: green holds, amber slips.
 - The pile is real physics: capsules roll, stack and bury each other. Shake the machine to dig one out, but shake it four times in five seconds and it tilts. If nobody could reach the right capsule, the fans stir the pile for you.
@@ -223,6 +231,7 @@ The repo has 96 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Main Character: names to avoid never leak the title, chaos rules never repeat back to back, tilt detection in every grip, corrections, standings, spoiler-free sharing.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
+- Tic Tac Show: every board fillable and every answer checked against the credits, fair wrong answers, steals, bots, whole games through links, no second goes, spoiler-free sharing.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
 - Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
 
