@@ -66,6 +66,15 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Getting Warmer (hot or cold)
+- A movie hides behind a heat camera and you have ten guesses. Name any title and it comes back as a temperature, with the reasons: earlier or later, a shared star or director, a shared genre, the language.
+- The hidden poster really is on the camera. The warmer your best guess, the more pixels and colour it gets, while ice melts off the glass. The room, the sound and the embers follow the temperature too.
+- A notes panel keeps what your guesses have proved: the years left, the people and genres that are in, and the ones that are out. Four posters to try are always on screen, and the answer is never among them.
+- A hunt starts at 1,000 points. Each wrong guess costs 80, and three clues wait in blocks of ice: who is in it and the title's first letters (100 each), and a line-up of six posters after four guesses (200).
+- **Hide one for a friend:** pick any movie and send the link. It carries a short code, not the title. Challenge links (`?warm=level.code.points`) send the same hidden movie with your score to beat, and share text shows temperatures only.
+- Big hits, Indian hits or anything goes. A title the game has no credits for, or one you already tried, never costs a guess. A refresh keeps the hunt. Works by touch, keyboard and screen reader, and holds still with reduced motion.
+- Heat is worked out in `lib/warmer.ts` from the stored credits. The 146 best known titles had none, so their main cast, director and genre are in `data/famous-credits.json`. No backend needed.
+
 ### Tic Tac Show (three in a row)
 - Noughts and crosses on a grid of movie knowledge. Three big names sit across the top; years, title rules or a shared co-star run down the side. Name a title that fits both sides of a square and its poster is yours. Three in a row wins.
 - **Text a friend.** The whole game travels inside the link, so two people can play over any chat with no account, no room and no server. Each link carries one more move. A turn already taken on a device stands, so opening an old link again is not a second go. Open games are listed on the setup screen.
@@ -215,7 +224,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 96 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 98 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
@@ -231,6 +240,7 @@ The repo has 96 unit test files (`tests/*.test.mjs`) plus four integration scrip
 - Main Character: names to avoid never leak the title, chaos rules never repeat back to back, tilt detection in every grip, corrections, standings, spoiler-free sharing.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
+- Getting Warmer: heat works both ways, every note is true of the answer, ideas never give it away, clues never name it, readable colours, links, resumed hunts, spoiler-free sharing.
 - Tic Tac Show: every board fillable and every answer checked against the credits, fair wrong answers, steals, bots, whole games through links, no second goes, spoiler-free sharing.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
 - Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
@@ -323,6 +333,6 @@ Notes: the persisted collection key `hollywood` is kept for compatibility with e
 
 ## Credits
 
-Poster images and movie metadata (cast, directors, years) come from TMDB. Clue text is original. Catalog facts were drawn from the TMDB 5000 metadata snapshot and the Bollywood Movie Dataset; no source plot summaries or taglines are copied.
+Poster images and movie metadata (cast, directors, years) come from TMDB, except the main cast, directors and genres of the 146 titles in `data/famous-credits.json`, which were entered by hand. Clue text is original. Catalog facts were drawn from the TMDB 5000 metadata snapshot and the Bollywood Movie Dataset; no source plot summaries or taglines are copied.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
