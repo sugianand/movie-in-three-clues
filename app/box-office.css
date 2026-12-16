@@ -1,5 +1,5 @@
 /* Box Office: build a crew, sell tickets. Sits inside .practice-area, borrows the Rewind setup parts; uses the --gz-* tokens. */
-.bo-area,.bo-tile{--bo-seats:#4de3ff;--bo-hype:#ff7ad9;--bo-star:#ffd65c;--bo-miss:#ff5c7a;--bo-ink:#0b0c14}
+.bo-area{--bo-seats:#4de3ff;--bo-hype:#ff7ad9;--bo-star:#ffd65c;--bo-miss:#ff5c7a;--bo-ink:#0b0c14}
 .bo-area{width:min(100%,1080px);overflow-x:clip}
 .bo-area :is(ul,ol){margin:0;padding:0;list-style:none}
 .bo-area :is(.practice-actions button,.practice-primary,.practice-share){display:inline-flex;align-items:center;justify-content:center;gap:9px}
@@ -7,9 +7,9 @@
 .bo-area :is(h1,h2):focus{outline:none}
 
 /* ---------- Crew cards ---------- */
-.bo-face,.bo-mini,.bo-tile-art i{--c1:#fff6dd;--c2:#f5dba6;color:var(--bo-ink);background:linear-gradient(165deg,var(--c1),var(--c2))}
-:is(.bo-face,.bo-mini,.bo-tile-art i)[data-tier=rare]{--c1:#ffb3ec;--c2:#ff6fcf}
-:is(.bo-face,.bo-mini,.bo-tile-art i)[data-tier=star]{background:linear-gradient(115deg,#ffe27a,#ff9de2 28%,#8fe9ff 52%,#c9ff6b 74%,#ffe27a) 0 0/260% 100%;animation:bo-holo 5s ease-in-out infinite alternate}
+.bo-face,.bo-mini{--c1:#fff6dd;--c2:#f5dba6;color:var(--bo-ink);background:linear-gradient(165deg,var(--c1),var(--c2))}
+:is(.bo-face,.bo-mini)[data-tier=rare]{--c1:#ffb3ec;--c2:#ff6fcf}
+:is(.bo-face,.bo-mini)[data-tier=star]{background:linear-gradient(115deg,#ffe27a,#ff9de2 28%,#8fe9ff 52%,#c9ff6b 74%,#ffe27a) 0 0/260% 100%;animation:bo-holo 5s ease-in-out infinite alternate}
 @keyframes bo-holo{to{background-position:100% 0}}
 .bo-face{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-sizing:border-box;width:100%;min-height:272px;padding:18px;border-radius:22px;text-align:left;box-shadow:inset 0 0 0 4px rgba(255,255,255,.7),0 18px 34px rgba(0,0,0,.5)}
 .bo-face-top{display:flex;justify-content:space-between;align-items:flex-start;width:100%;margin-bottom:auto}
@@ -178,29 +178,10 @@
 .bo-log li[data-clue="0"] b{background:var(--bo-miss)}
 
 /* ---------- Landing tile ---------- */
-.gz-modes .gz-quick .rw-tile:is(*,.fo-tile).bo-tile{grid-column:1/-1;justify-content:space-between;overflow:hidden;gap:24px;min-height:212px;padding:20px 34px;border:0;background:radial-gradient(70% 170% at 88% 10%,#ff7ad9,transparent 64%),radial-gradient(60% 160% at 55% 110%,#ff8a1f,transparent 66%),#3b0f4f}
-.gz-quick .bo-tile .rw-tile-copy{gap:9px}
-.gz-quick .bo-tile .rw-tile-copy strong{font-size:clamp(28px,4.4vw,56px);line-height:1}
-.bo-tile .rw-tile-copy>span{font-size:18px;max-width:30em;color:#fff}
-.bo-tile-art{position:relative;flex:none;width:372px;height:190px}
-.bo-tile-art :is(i,s){text-shadow:none}
-.bo-tile-art i{position:absolute;left:0;top:26px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;width:124px;height:168px;padding:14px;border-radius:17px;font-style:normal;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 12px 24px rgba(0,0,0,.45);transform:rotate(-9deg);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
-.bo-tile-art i b{font:900 14px/1.1 var(--gz-display);letter-spacing:-.04em}
-.bo-tile-art i:nth-child(2){left:104px;top:12px;transform:rotate(2deg)}
-.bo-tile-art i:nth-child(3){left:210px;top:22px;transform:rotate(11deg)}
-.bo-tile:hover .bo-tile-art i{transform:rotate(-13deg) translateY(-8px)}
-.bo-tile:hover .bo-tile-art i:nth-child(2){transform:translateY(-16px)}
-.bo-tile:hover .bo-tile-art i:nth-child(3){transform:rotate(15deg) translateY(-8px)}
-.bo-tile-art s{position:absolute;right:-8px;top:6px;padding:9px 12px;border-radius:12px;background:var(--bo-ink,#0b0c14);color:#fff;font:900 24px/1 var(--gz-display);text-decoration:none;transform:rotate(8deg)}
 
 @media (max-width:900px){
  .bo-intro{grid-template-columns:minmax(0,1fr)}
  .bo-fan{height:320px}
- .bo-tile-art{width:250px}
- .bo-tile-art i{width:100px;height:140px;padding:11px}
- .bo-tile-art i:nth-child(2){left:70px}
- .bo-tile-art i:nth-child(3){left:142px}
- .bo-tile-art i b{font-size:12px}
 }
 @media (max-width:700px){
  .bo-setup{gap:20px}
@@ -268,14 +249,6 @@
  .bo-mini{min-height:74px;padding:10px;gap:7px;border-radius:14px}
  .bo-mini b{font-size:12.5px}
  .bo-area .practice-stats b{font-size:clamp(15px,4.6vw,21px)!important;letter-spacing:-.05em}
- .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).bo-tile{flex-direction:column;align-items:flex-start;gap:8px;padding:20px 18px 0;min-height:0}
- .gz-quick .bo-tile .rw-tile-copy strong{font-size:34px}
- .bo-tile .rw-tile-copy>span{font-size:16px}
- .bo-tile-art{width:100%;height:128px}
- .bo-tile-art i{left:4%}
- .bo-tile-art i:nth-child(2){left:34%}
- .bo-tile-art i:nth-child(3){left:64%}
- .bo-tile-art s{right:-8px;top:-12px;padding:7px 9px;font-size:18px}
 }
 /* The smallest phones: long scores and double-digit nights still fit side by side. */
 @media (max-width:350px){
@@ -316,6 +289,5 @@
 }
 @media (hover:none){.bo-card:hover,.bo-mini:hover,.bo-options button:hover:not(:disabled){transform:none}}
 @media (prefers-reduced-motion:reduce){
- .bo-area *,.bo-tile *{animation:none!important;transition:none!important}
- .bo-tile:hover .bo-tile-art i{transform:none}
+ .bo-area *{animation:none!important;transition:none!important}
 }

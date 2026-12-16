@@ -1,7 +1,7 @@
 /* Main Character: the phone-on-your-forehead party game. The stage is read from across a room, so type is huge and
    each rule owns a colour. Layout follows .mc-frame (a size container), not the viewport: with rotation lock on, the
    frame itself is turned sideways. Uses the --gz-* tokens. */
-.mc-area,.mc-stage,.mc-tile{--mc-got:#c6ff3d;--mc-skip:#ffb02e;--mc-ink:#0b0c14}
+.mc-area,.mc-stage{--mc-got:#c6ff3d;--mc-skip:#ffb02e;--mc-ink:#0b0c14}
 .mc-area .mc-intro{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:40px;align-items:center}
 .mc-area .mc-intro h1{font-size:clamp(38px,6vw,70px);line-height:1;margin-bottom:18px}
 .mc-steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
@@ -165,18 +165,6 @@
 .mc-reel-art{display:flex;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px;font-size:12px!important;padding:4px!important;overflow:hidden}
 
 /* ---------- Landing banner ---------- */
-.gz-modes .gz-quick .rw-tile:is(*,.fo-tile).mc-tile{grid-column:1/-1;position:relative;overflow:hidden;gap:28px;padding:20px 30px 0 34px;min-height:178px;border:0;background:linear-gradient(100deg,color-mix(in srgb,var(--gz-a) 88%,#000),color-mix(in srgb,var(--gz-b) 88%,#000))}
-.mc-tile .mc-art{flex:none;align-self:flex-end;width:188px}
-.gz-quick .mc-tile .rw-tile-copy{flex:1;gap:7px;padding-bottom:20px}
-.gz-quick .mc-tile .rw-tile-copy strong{font-size:clamp(25px,3.4vw,42px);line-height:1}
-.mc-tile .rw-tile-copy>span{font-size:17px;max-width:30em;color:#fff}
-.mc-tile-rules{flex:none;display:grid;gap:7px;justify-items:end;padding-bottom:20px}
-.mc-tile-rules i{padding:8px 13px;border-radius:11px;background:#ff5c8a;color:var(--mc-ink);font:800 15px/1 var(--gz-display);letter-spacing:-.03em;font-style:normal;text-shadow:none}
-.mc-tile-rules i:nth-child(2){background:#ff8a3d;margin-right:22px}
-.mc-tile-rules i:nth-child(3){background:#f0a6ff}
-.mc-tile-rules i:nth-child(4){background:#ffd23f;margin-right:34px}
-
-@media (max-width:900px){.mc-tile-rules{display:none}}
 @media (max-width:700px){
  .mc-area .mc-intro{grid-template-columns:minmax(0,1fr);gap:8px}
  .mc-area .mc-intro>.mc-art{order:-1;width:170px;margin:-4px auto 6px}
@@ -186,11 +174,6 @@
  .mc-crew input{font-size:16px;padding-left:13px}
  .mc-add{font-size:15px}
  .mc-area .mc-go{width:100%;min-width:0}
- .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).mc-tile{gap:12px;padding:16px 16px 0 10px;min-height:132px}
- .mc-tile .mc-art{width:112px}
- .gz-quick .mc-tile .rw-tile-copy{padding-bottom:16px;gap:5px}
- .gz-quick .mc-tile .rw-tile-copy strong{font-size:22px}
- .mc-tile .rw-tile-copy>span{font-size:15px}
  .mc-recap li button{gap:10px;padding-right:10px}
  .mc-recap li b{font-size:16.5px}
  .mc-recap li em{font-size:14.5px}

@@ -276,12 +276,3 @@ export function RedStringGame({onBack}:{onBack:()=>void}){
   </div>}
  </section>;
 }
-
-/** Landing tile for the mode. The little wall is decoration; the link text carries the meaning. */
-export function RedStringHomeLink({onOpen}:{onOpen:()=>void}){
- const at:Pt[]=[{x:24,y:14},{x:72,y:24},{x:120,y:12}];
- return <a href="?string=1" className="rw-tile rs-home" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <span className="rs-home-art" aria-hidden="true">{['the-departed','django-unchained','the-revenant'].map((s,i)=><i key={s} style={{backgroundImage:`url(${posterUrl(s)})`}} data-i={i}/>)}<svg viewBox="0 0 144 84">{at.slice(1).map((p,i)=><path key={i} d={strand(at[i],p,false)}/>)}{at.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5"/>)}</svg></span>
-  <span className="rw-tile-copy"><small>Daily board</small><strong>Red String</strong><span>16 posters, 4 secret links. Pin the four that share a star.</span></span>
- </a>;
-}

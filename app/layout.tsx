@@ -25,6 +25,7 @@ import "./doomscroll.css";
 import "./scratch.css";
 import "./redstring.css";
 import "./daily-four.css";
+import "./channels.css";
 import "./quick-five.css";
 import "./packs.css";
 import "./how-to-play.css";

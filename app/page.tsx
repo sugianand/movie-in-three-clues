@@ -3,19 +3,20 @@ import {useEffect,useRef,useState} from 'react';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {DailyPremiere} from '@/components/daily-premiere';
 import {SoloPractice} from '@/components/solo-practice';
-import {RewindGame,RewindHomeLink} from '@/components/rewind-game';
-import {CapGame,CapHomeLink} from '@/components/cap-game';
+import {RewindGame} from '@/components/rewind-game';
+import {CapGame} from '@/components/cap-game';
 import {PacksHomeBanner,PosterPacks} from '@/components/poster-packs';
-import {DoomscrollGame,DoomscrollHomeLink} from '@/components/doomscroll';
-import {DirectorsCutGame,DirectorsCutHomeLink} from '@/components/directors-cut';
-import {BoxOfficeGame,BoxOfficeHomeLink} from '@/components/box-office';
-import {LeftOnReadGame,LeftOnReadHomeLink} from '@/components/left-on-read';
-import {MainCharacterGame,MainCharacterHomeLink} from '@/components/main-character';
-import {FaceoffGame,FaceoffHomeLink} from '@/components/faceoff-game';
+import {DoomscrollGame} from '@/components/doomscroll';
+import {DirectorsCutGame} from '@/components/directors-cut';
+import {BoxOfficeGame} from '@/components/box-office';
+import {LeftOnReadGame} from '@/components/left-on-read';
+import {MainCharacterGame} from '@/components/main-character';
+import {FaceoffGame} from '@/components/faceoff-game';
 import {QuickFive} from '@/components/quick-five';
-import {ScratchGame,ScratchHomeLink} from '@/components/scratch-game';
-import {RedStringGame,RedStringHomeLink} from '@/components/redstring-game';
+import {ScratchGame} from '@/components/scratch-game';
+import {RedStringGame} from '@/components/redstring-game';
 import {DailyFour,dfOpenEvent,type DfScreen} from '@/components/daily-four';
+import {ChannelTv,surfEvent} from '@/components/channel-tv';
 import {DailyHomeLaunch} from '@/components/daily-home-launch';
 import {LeaderboardHomeLink} from '@/components/leaderboard';
 import {MultiplayerResultCard} from '@/components/multiplayer-result-card';
@@ -134,7 +135,7 @@ export default function Home(){
  {!session?(entryStep==='practice'?<SoloPractice onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='daily'?<DailyPremiere onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='rewind'?<RewindGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='cap'?<CapGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='scroll'?<DoomscrollGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='cut'?<DirectorsCutGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='box'?<BoxOfficeGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='packs'?<PosterPacks onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);window.scrollTo({top:0});}}/>:entryStep==='read'?<LeftOnReadGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='main'?<MainCharacterGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='faceoff'?<FaceoffGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='scratch'?<ScratchGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='string'?<RedStringGame onBack={()=>{setEntryStep('landing');window.history.replaceState(null,'',window.location.pathname);}}/>:entryStep==='landing'?<section className="gz-landing" aria-labelledby="tc-title">
 <div className="gz-hero">
  <div className="gz-copy">
-  <a href="?scroll=1" className="gz-chip" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();setEntryStep('scroll');window.history.replaceState(null,'','?scroll=1');window.scrollTo({top:0});}}><span className="gz-chip-dot" aria-hidden="true"/>New: Doomscroll</a>
+  <a href="#channels" className="gz-chip" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();window.dispatchEvent(new Event(surfEvent));}}><span className="gz-chip-dot" aria-hidden="true"/>New: channel surfing</a>
   <h1 id="tc-title" className="gz-title">Guess the movie in <span className="gz-grad">3&nbsp;clues.</span></h1>
   <p className="gz-sub">Faster guess, bigger score. Run it with the squad or sweep today’s four puzzles.</p>
   {resumePrompt}
@@ -148,22 +149,8 @@ export default function Home(){
  </div>
  <QuickFive onHost={()=>{setEntryStep('rooms');setError('');window.history.replaceState(null,'','?play=1');window.scrollTo({top:0});}}/>
  <DailyFour/>
+ <ChannelTv onOpen={(id,query)=>{setEntryStep(id);setError('');window.history.replaceState(null,'',query);window.scrollTo({top:0});}}/>
  <PacksHomeBanner onOpen={()=>{setEntryStep('packs');window.history.replaceState(null,'','?packs=1');window.scrollTo({top:0});}}/>
- <section className="gz-modes" aria-labelledby="gz-modes-title">
-  <h2 id="gz-modes-title">Pick a mode</h2>
-  <div className="gz-quick">
-   <DoomscrollHomeLink onOpen={()=>{setEntryStep('scroll');window.history.replaceState(null,'','?scroll=1');}}/>
-   <DirectorsCutHomeLink onOpen={()=>{setEntryStep('cut');window.history.replaceState(null,'','?cut=1');}}/>
-   <BoxOfficeHomeLink onOpen={()=>{setEntryStep('box');window.history.replaceState(null,'','?box=1');}}/>
-   <MainCharacterHomeLink onOpen={()=>{setEntryStep('main');window.history.replaceState(null,'','?main=1');}}/>
-   <LeftOnReadHomeLink onOpen={()=>{setEntryStep('read');window.history.replaceState(null,'','?read=1');}}/>
-   <RedStringHomeLink onOpen={()=>{setEntryStep('string');window.history.replaceState(null,'','?string=1');}}/>
-   <FaceoffHomeLink onOpen={()=>{setEntryStep('faceoff');window.history.replaceState(null,'','?faceoff=1');}}/>
-   <ScratchHomeLink onOpen={()=>{setEntryStep('scratch');window.history.replaceState(null,'','?scratch=1');}}/>
-   <CapHomeLink onOpen={()=>{setEntryStep('cap');window.history.replaceState(null,'','?cap=1');}}/>
-   <RewindHomeLink onOpen={()=>{setEntryStep('rewind');window.history.replaceState(null,'','?rewind=1');}}/>
-  </div>
- </section>
 </div>
 <section className="gz-how" aria-labelledby="tc-how-title">
  <h2 id="tc-how-title">How it plays</h2>

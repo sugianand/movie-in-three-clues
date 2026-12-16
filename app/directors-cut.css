@@ -1,8 +1,8 @@
 /* Director's Cut: swipe flying posters that fit the rule. The round runs in a full-screen layer on <body>. */
-.dc-area,.dc-play,.dc-tile{--dc-no:#ff4d6d;--dc-yes:#c6ff3d;--dc-ink:#0b0c14;--dc-edge:var(--gz-c);--dc-glow:var(--gz-b)}
-html[data-cinema-theme=premiere] :is(.dc-play,.dc-area,.dc-tile){--dc-edge:#ffd36b;--dc-glow:#e0402f}
-html[data-cinema-theme=midnight] :is(.dc-play,.dc-area,.dc-tile){--dc-edge:#ff5a4d;--dc-glow:#b3122a}
-html[data-cinema-theme=arena] :is(.dc-play,.dc-area,.dc-tile){--dc-edge:#ff5aa8;--dc-glow:#19c37d}
+.dc-area,.dc-play{--dc-no:#ff4d6d;--dc-yes:#c6ff3d;--dc-ink:#0b0c14;--dc-edge:var(--gz-c);--dc-glow:var(--gz-b)}
+html[data-cinema-theme=premiere] :is(.dc-play,.dc-area){--dc-edge:#ffd36b;--dc-glow:#e0402f}
+html[data-cinema-theme=midnight] :is(.dc-play,.dc-area){--dc-edge:#ff5a4d;--dc-glow:#b3122a}
+html[data-cinema-theme=arena] :is(.dc-play,.dc-area){--dc-edge:#ff5aa8;--dc-glow:#19c37d}
 .dc-area{width:min(100%,1080px)}
 .dc-area .practice-actions button{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 main .dc-area .practice-panel .text-button::before{content:none}
@@ -147,14 +147,6 @@ body:has(>.dc-play) :is(.tc-header,.dc-area,footer){visibility:hidden}
 [data-state=missed]>.dc-mark{display:none}
 
 /* Landing tile */
-.gz-modes .gz-quick .rw-tile:is(*,.fo-tile).dc-tile{grid-column:1/-1;justify-content:space-between;overflow:hidden;gap:24px;min-height:236px;padding:14px 34px;border:0;background:radial-gradient(60% 150% at 82% 50%,color-mix(in srgb,var(--dc-glow) 88%,#fff 6%),transparent 72%),linear-gradient(100deg,#12091f,color-mix(in srgb,var(--dc-edge) 34%,#12091f))}
-.gz-quick .dc-tile .rw-tile-copy{gap:9px}
-.gz-quick .dc-tile .rw-tile-copy strong{font-size:clamp(28px,4.4vw,56px);line-height:1}
-.dc-tile .rw-tile-copy>small{display:inline-flex;align-items:center;gap:6px}
-.dc-tile .rw-tile-copy>span{font-size:18px;max-width:28em;color:#fff}
-.dc-tile .dc-slices{margin:-18px 0}
-.dc-tile:hover .dc-slices u:first-child{transform:translate(-12px,-24px) rotate(-9deg)}
-.dc-tile:hover .dc-slices u:last-child{transform:translate(12px,24px) rotate(9deg)}
 
 @media (max-width:1000px){
  .dc-intro{grid-template-columns:minmax(0,1fr) 250px;gap:20px}
@@ -162,7 +154,6 @@ body:has(>.dc-play) :is(.tc-header,.dc-area,footer){visibility:hidden}
  .dc-slices i{left:calc(var(--i)*77px + 4px);top:calc(30px - var(--i)*11px);width:88px;height:130px}
  .dc-slices u{border-radius:9px;box-shadow:inset 0 0 0 3px #fff}
  .dc-slices s{top:85px;height:9px}
- .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).dc-tile{min-height:178px;padding:14px 24px}
 }
 @media (max-width:700px){
  .dc-intro{grid-template-columns:minmax(0,1fr)}
@@ -184,10 +175,6 @@ body:has(>.dc-play) :is(.tc-header,.dc-area,footer){visibility:hidden}
  .dc-frame>b{font-size:14px;line-height:1.15}
  .dc-floor ul{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
  .dc-area .practice-stats b{font-size:21px!important;letter-spacing:-.04em}
- .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).dc-tile{flex-direction:column;align-items:flex-start;gap:4px;padding:20px 18px 8px;min-height:0}
- .gz-quick .dc-tile .rw-tile-copy strong{font-size:32px}
- .dc-tile .rw-tile-copy>span{font-size:16px}
- .dc-tile .dc-slices{align-self:center;margin:0}
 }
 /* Sideways phones: one slim row of numbers, and the rule on one line, so the posters keep the height. */
 @media (max-height:500px){
@@ -209,7 +196,5 @@ body:has(>.dc-play) :is(.tc-header,.dc-area,footer){visibility:hidden}
  .dc-frame{width:96px}
 }
 @media (prefers-reduced-motion:reduce){
- .dc-play *,.dc-area *,.dc-tile *{animation:none!important;transition:none!important}
- .dc-tile:hover .dc-slices u:first-child{transform:translate(-5px,-10px) rotate(-4deg)}
- .dc-tile:hover .dc-slices u:last-child{transform:translate(5px,10px) rotate(4deg)}
+ .dc-play *,.dc-area *{animation:none!important;transition:none!important}
 }

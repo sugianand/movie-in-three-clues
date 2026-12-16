@@ -1,5 +1,5 @@
 /* Doomscroll: an endless feed of tiny puzzles. The run is a phone-shaped layer on <body>; on a real phone it fills the screen. */
-.ds-area,.ds-play,.ds-tile{--ds-ok:#c6ff3d;--ds-no:#ff4d6d;--ds-ink:#0b0c14;--ds-heart:#ff3d6e}
+.ds-area,.ds-play{--ds-ok:#c6ff3d;--ds-no:#ff4d6d;--ds-ink:#0b0c14;--ds-heart:#ff3d6e}
 .ds-area{width:min(100%,1080px)}
 .ds-area .practice-actions button{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 main .ds-area .practice-panel .text-button::before{content:none}
@@ -211,14 +211,6 @@ main .ds-area .practice-panel .text-button::before{content:none}
 @keyframes ds-feed{0%,22%{transform:translateY(0)}33%,55%{transform:translateY(-336px)}66%,88%{transform:translateY(-672px)}100%{transform:translateY(-1008px)}}
 
 /* Landing tile */
-.gz-modes .gz-quick .rw-tile:is(*,.fo-tile).ds-tile{grid-column:1/-1;justify-content:space-between;align-items:center;overflow:hidden;gap:24px;min-height:300px;height:300px;padding:0 90px 0 34px;border:0;background:radial-gradient(50% 130% at 84% 40%,color-mix(in srgb,var(--gz-b) 80%,#ff3d6e),transparent 74%),linear-gradient(100deg,#0a0f2c,color-mix(in srgb,var(--gz-a) 55%,#0a0f2c))}
-.gz-quick .ds-tile .rw-tile-copy{gap:11px}
-.gz-quick .ds-tile .rw-tile-copy strong{font-size:clamp(34px,6.2vw,80px);line-height:1;letter-spacing:-.055em}
-.ds-tile .rw-tile-copy>small{display:inline-flex;align-items:center;gap:6px}
-.ds-tile .rw-tile-copy>span{font-size:18px;max-width:27em;color:#fff}
-.ds-tile .ds-mini{align-self:flex-start;margin-top:26px;transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
-.ds-tile .ds-mini-like{bottom:150px}
-.ds-tile:hover .ds-mini{transform:rotate(2deg) translateY(-14px)}
 
 @media (max-width:1000px){
  .ds-play{grid-template-columns:minmax(0,1fr)}
@@ -234,10 +226,6 @@ main .ds-area .practice-panel .text-button::before{content:none}
  .ds-area .practice-stats b{font-size:21px!important;letter-spacing:-.04em}
  .ds-times li{grid-template-columns:24px minmax(0,1fr) 78px;gap:6px 10px}
  .ds-times i{grid-column:1/-1;grid-row:2;height:14px}
- .gz-modes .gz-quick .rw-tile:is(*,.fo-tile).ds-tile{flex-direction:column;align-items:flex-start;height:430px;gap:16px;padding:22px 18px 0}
- .gz-quick .ds-tile .rw-tile-copy strong{font-size:clamp(32px,9.8vw,46px)}
- .ds-tile .rw-tile-copy>span{font-size:16px}
- .ds-tile .ds-mini{align-self:center;margin-top:4px}
 }
 /* Short phones: everything a size down, so the picture keeps its room. */
 @media (max-height:700px){
@@ -277,8 +265,7 @@ main .ds-area .practice-panel .text-button::before{content:none}
  .ds-trio figcaption{height:auto;-webkit-line-clamp:1}
 }
 @media (prefers-reduced-motion:reduce){
- .ds-play *,.ds-play *::after,.ds-area *,.ds-tile *{animation:none!important;transition:none!important}
+ .ds-play *,.ds-play *::after,.ds-area *{animation:none!important;transition:none!important}
  .ds-zoom i{transform:scale(2.6)}
  .ds-post[data-mark] .ds-zoom i{transform:scale(1)}
- .ds-tile:hover .ds-mini{transform:rotate(5deg)}
 }

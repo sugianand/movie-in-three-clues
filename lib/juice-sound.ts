@@ -107,3 +107,17 @@ export function playSlice(nth=1){
   schedule(audio,[{hz:196*Math.pow(2,Math.min(4,nth-1)*3/12),at:.02,length:.09,vol:.5}]);
  }catch{}
 }
+
+/** The channel TV: a short hiss of static with a click on the front. `level` runs 0 to 1. */
+export function playStatic(level=.5){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ try{
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const src=audio.createBufferSource(),high=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime,v=Math.max(0,Math.min(1,level));
+  src.buffer=grit;high.type='highpass';high.frequency.value=1400;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.02+v*.12,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.08+v*.16);
+  src.connect(high).connect(g).connect(master);src.start(t,Math.random()*.2,.28);
+  schedule(audio,[{hz:150,at:0,length:.04,type:'square',vol:.3}]);
+ }catch{}
+}

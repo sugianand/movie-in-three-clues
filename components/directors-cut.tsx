@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {Check,Clapperboard,Heart,Link2,Pause,Play,RotateCcw,Trophy,X} from 'lucide-react';
+import {Check,Heart,Link2,Pause,Play,RotateCcw,Trophy,X} from 'lucide-react';
 import {Art} from '@/components/cap-game';
 import {CountUp,usePrimeJuice} from '@/components/juice';
 import {ShareCardButton} from '@/components/share-card-button';
@@ -411,10 +411,4 @@ function Cut({slug,title,cut}:{slug:string|undefined;title:string;cut:boolean}){
 /** Decoration for the setup panel and the landing tile: three posters and one long swipe through them. */
 function SliceArt(){
  return <span className="dc-slices" aria-hidden="true">{['jaws','titanic','pathaan'].map((s,i)=><i key={s} style={{'--p':`url(${posterUrl(s)})`,'--i':i} as CSSProperties}><u/><u/></i>)}<s/></span>;
-}
-export function DirectorsCutHomeLink({onOpen}:{onOpen:()=>void}){
- return <a href="?cut=1" className="rw-tile dc-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <span className="rw-tile-copy"><small><Clapperboard size={15} aria-hidden="true"/>New: swipe to slice</small><strong>Director’s Cut</strong><span>Posters fly. A rule drops. Slice only the ones that fit.</span></span>
-  <SliceArt/>
- </a>;
 }

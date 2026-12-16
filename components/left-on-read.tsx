@@ -253,11 +253,3 @@ export function LeftOnReadGame({onBack}:{onBack:()=>void}){
   </div>}
  </section>;
 }
-
-/** Landing banner for the mode. The little chat is decoration; the link text carries the meaning. */
-export function LeftOnReadHomeLink({onOpen}:{onOpen:()=>void}){
- return <a href="?read=1" className="rw-tile lr-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <span className="rw-tile-copy"><small>New: emoji plots</small><strong>Left on Read</strong><span>A friend texts you a movie in emojis. Name it in three.</span></span>
-  <span className="lr-tile-art" aria-hidden="true"><u><i>🐀</i><i>👨‍🍳</i><i>🍲</i></u><s>I know this</s><u><i>🚢</i><i>🧊</i><i>💥</i></u></span>
- </a>;
-}

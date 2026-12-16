@@ -289,11 +289,3 @@ export function BoxOfficeGame({onBack}:{onBack:()=>void}){
   </div>}
  </section>;
 }
-
-/** Landing tile for the mode. The cards are decoration; the link text carries the meaning. */
-export function BoxOfficeHomeLink({onOpen}:{onOpen:()=>void}){
- return <a href="?box=1" className="rw-tile bo-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <span className="rw-tile-copy"><small>New: build a run</small><strong>Box Office</strong><span>Name titles, stack crew cards, blow past the target.</span></span>
-  <span className="bo-tile-art" aria-hidden="true">{['popcorn','onetake','director'].map(id=><i key={id} data-tier={crewCard(id).tier}><Icon id={id} size={40}/><b>{crewCard(id).name}</b></i>)}<s>×3</s></span>
- </a>;
-}

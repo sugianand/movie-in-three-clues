@@ -306,7 +306,7 @@ export function MainCharacterGame({onBack}:{onBack:()=>void}){
 }
 
 /** A head, a hand and a phone on the forehead. Decoration only. */
-function MainCharacterArt(){
+export function MainCharacterArt(){
  return <svg className="mc-art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
   <g className="mc-art-rays" stroke="var(--gz-lime)" strokeWidth="6" strokeLinecap="round"><path d="M120 6v14M54 22l8 12M186 22l-8 12M18 66l13 5M222 66l-13 5"/></g>
   <path d="M34 200c4-34 32-50 86-50s82 16 86 50z" fill="var(--gz-b)"/>
@@ -318,13 +318,4 @@ function MainCharacterArt(){
   <g className="mc-art-phone"><rect x="50" y="44" width="140" height="52" rx="11" fill="#0b0c14" stroke="#fff" strokeWidth="5"/><rect x="60" y="53" width="120" height="34" rx="5" fill="var(--gz-a)"/><rect x="70" y="60" width="100" height="10" rx="5" fill="#fff"/><rect x="86" y="75" width="68" height="6" rx="3" fill="#fff" opacity=".65"/></g>
   <path d="M190 178Q226 132 191 74" stroke="#f2b184" strokeWidth="20" fill="none" strokeLinecap="round"/><path d="M190 200c-4-22 2-36 12-46l22 14c-6 12-8 22-10 32z" fill="var(--gz-b)"/><path d="M186 62h-14M187 74h-15M186 86h-14" stroke="#f2b184" strokeWidth="10" strokeLinecap="round"/>
  </svg>;
-}
-
-/** Landing banner for the mode. */
-export function MainCharacterHomeLink({onOpen}:{onOpen:()=>void}){
- return <a href="?main=1" className="rw-tile mc-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <MainCharacterArt/>
-  <span className="rw-tile-copy"><small>Party game, one phone</small><strong>Main Character</strong><span>Phone on your forehead. Friends act it out. Tilt when you get it.</span></span>
-  <span className="mc-tile-rules" aria-hidden="true"><i>Act it</i><i>Noises only</i><i>One-star review</i><i>Trailer voice</i></span>
- </a>;
 }

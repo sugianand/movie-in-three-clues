@@ -383,6 +383,28 @@ def poster_packs(browser):
         ctx.close()
 
 
+def channel_tv(browser):
+    """The mode picker flips, filters, surfs to another channel and opens the game that is on."""
+    ctx, page = new_page(browser, "channel tv", 390, 844)
+    page.goto(BASE + "/")
+    page.wait_for_load_state("networkidle")
+    name = page.locator(".ch-copy strong")
+    first = name.inner_text()
+    page.get_by_role("button", name="Next channel").click()
+    expect(name).not_to_have_text(first)
+    page.get_by_role("button", name="With friends").click()
+    expect(page.locator(".ch-guide li")).to_have_count(3)
+    before = name.inner_text()
+    page.get_by_role("button", name="Surprise me").click()
+    expect(page.get_by_role("button", name="Stop here")).to_be_visible()
+    expect(page.get_by_role("button", name="Surprise me")).to_be_visible()
+    assert name.inner_text() != before, "the surf landed where it started"
+    link = page.locator(".ch-picture").get_attribute("href")
+    page.locator(".ch-picture").click()
+    poll(lambda: page.url.endswith(link) and not page.locator(".ch").count(), timeout=10, every=0.2, what="the channel's game")
+    ctx.close()
+
+
 def main():
     print(f"E2E smoke test against {BASE}", flush=True)
     with sync_playwright() as p:
@@ -397,6 +419,7 @@ def main():
             check("7. Box Office, resumed", lambda: box_office_resume(browser))
             check("8. Sideways phone, Box Office and Left on Read", lambda: sideways(browser))
             check("9. Poster Packs on small and sideways phones", lambda: poster_packs(browser))
+            check("10. Channel TV", lambda: channel_tv(browser))
 
             def prac():
                 try:

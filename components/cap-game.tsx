@@ -227,11 +227,3 @@ export function CapGame({onBack}:{onBack:()=>void}){
   </div>}
  </section>;
 }
-
-/** Landing tile for the mode. The stamped card is decoration; the link text carries the meaning. */
-export function CapHomeLink({onOpen}:{onOpen:()=>void}){
- return <a href="?cap=1" className="rw-tile cap-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <span className="cap-tile-art" aria-hidden="true"><i style={{backgroundImage:`url(${posterUrl('shrek')})`}}/><i style={{backgroundImage:`url(${posterUrl('gladiator')})`}}/><u>CAP</u></span>
-  <span className="rw-tile-copy"><small>60 seconds</small><strong>Cap or No Cap</strong><span>Real clue or a lie? Swipe to call it.</span></span>
- </a>;
-}

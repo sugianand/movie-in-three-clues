@@ -236,18 +236,9 @@ main .fo-area .practice-panel .text-button::before{content:none}
 .fo-log strong{font:900 19px/1 var(--gz-display);letter-spacing:-.04em}
 
 /* Landing tile: the party mode leads the row. */
-.gz-quick .fo-tile{grid-column:1/-1;gap:22px;border-color:transparent;background:linear-gradient(rgba(10,11,20,.72),rgba(10,11,20,.72)) padding-box,linear-gradient(100deg,var(--fo-0),var(--fo-1)) border-box}
-.gz-quick .fo-tile:hover{background:linear-gradient(rgba(10,11,20,.5),rgba(10,11,20,.5)) padding-box,linear-gradient(100deg,var(--fo-0),var(--fo-1)) border-box}
-.fo-tile .fo-phone{width:52px;height:82px;padding:3px;border-radius:12px;margin:0 8px 0 10px;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
-.fo-tile:hover .fo-phone{transform:rotate(-6deg) scale(1.06)}
-.fo-tile .fo-phone>span{padding:5px 4px;gap:3px}
-.fo-tile .fo-phone>span i{height:7px;border-radius:2px}
-.fo-tile .fo-phone>span[data-side="0"]{border-radius:0 0 9px 9px}.fo-tile .fo-phone>span[data-side="1"]{border-radius:9px 9px 0 0}
-.fo-tile .fo-phone>b{font-size:11px;padding:4px 5px;border-radius:6px}
-.gz-quick .fo-tile .rw-tile-copy strong{font-size:22px}
 
 @media (prefers-reduced-motion:reduce){
- .fo-turf i,.fo-turf u,.fo-option,.fo-tile .fo-phone{transition:none}
+ .fo-turf i,.fo-turf u,.fo-option{transition:none}
  .fo-score,.fo-worth b,.fo-count b,.fo-clues li,.fo-answer,.fo-half[data-locked=true] .fo-options{animation:none}
  .fo-pop{animation:none}
 }

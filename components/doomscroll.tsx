@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent,type MouseEvent as ReactMouseEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {BatteryCharging,BatteryLow,BatteryWarning,Calendar,Check,ChevronsUp,Flame,Heart,Link2,MessageCircle,Pause,Play,Quote,RotateCcw,Smartphone,Smile,Star,Trophy,Tv,Users,X,Zap,ZoomIn,type LucideIcon} from 'lucide-react';
+import {BatteryCharging,BatteryLow,BatteryWarning,Calendar,Check,ChevronsUp,Flame,Heart,Link2,MessageCircle,Pause,Play,Quote,RotateCcw,Smile,Star,Trophy,Tv,Users,X,Zap,ZoomIn,type LucideIcon} from 'lucide-react';
 import {Art} from '@/components/cap-game';
 import {CountUp,usePrimeJuice} from '@/components/juice';
 import {ShareCardButton} from '@/components/share-card-button';
@@ -306,10 +306,4 @@ function FeedArt(){
   </span>)}</span></span>
   <span className="ds-mini-like"><Heart size={22}/><Heart size={16}/><Heart size={13}/></span>
  </span>;
-}
-export function DoomscrollHomeLink({onOpen}:{onOpen:()=>void}){
- return <a href="?scroll=1" className="rw-tile ds-tile" onClick={e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen();}}>
-  <span className="rw-tile-copy"><small><Smartphone size={15} aria-hidden="true"/>New: endless feed</small><strong>Doomscroll</strong><span>Five-second movie puzzles, forever. Right answers charge your phone. How late can you stay up?</span></span>
-  <FeedArt/>
- </a>;
 }
