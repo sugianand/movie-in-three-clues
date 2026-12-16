@@ -6,7 +6,7 @@ import type {ProgressEvent,ProgressionState} from './progression.ts';
 export const diaryKey='three-clues-diary-v1';
 export type GameId=ChannelId|'five';
 /** Order matters: End Credits links list their counts in it, so only ever add to the end. */
-export const gameIds:readonly GameId[]=['rooms','claw','scroll','cut','box','main','read','string','faceoff','scratch','cap','rewind','daily','practice','five','tic','warm','beat','fuse','seen','hop'];
+export const gameIds:readonly GameId[]=['rooms','claw','scroll','cut','box','main','read','string','faceoff','scratch','cap','rewind','daily','practice','five','tic','warm','beat','fuse','seen','hop','take'];
 export type Diary={v:1;since:number;games:Partial<Record<GameId,number>>;hours:number[];days:string[];right:number};
 
 const maxDays=366,most=1e6;
@@ -29,7 +29,7 @@ export function parseDiary(raw:string|null|undefined):Diary|null{
  }catch{return null;}
 }
 
-const byKind:Partial<Record<ProgressEvent['kind'],GameId>>={run:'practice',rewind:'rewind',cap:'cap',five:'five',scratch:'scratch',string:'string',faceoff:'faceoff',main:'main',read:'read',box:'box',cut:'cut',scroll:'scroll',claw:'claw',tic:'tic',warm:'warm',beat:'beat',fuse:'fuse',seen:'seen',hop:'hop',daily:'daily',match:'rooms'};
+const byKind:Partial<Record<ProgressEvent['kind'],GameId>>={run:'practice',rewind:'rewind',cap:'cap',five:'five',scratch:'scratch',string:'string',faceoff:'faceoff',main:'main',read:'read',box:'box',cut:'cut',scroll:'scroll',claw:'claw',tic:'tic',warm:'warm',beat:'beat',fuse:'fuse',seen:'seen',hop:'hop',take:'take',daily:'daily',match:'rooms'};
 /** The finished game an event stands for. Single Practice rounds, sweeps and the second half of a Box Office tour are part of another game. */
 export const gameOf=(e:Pick<ProgressEvent,'kind'|'id'>):GameId|null=>e.id.endsWith(':tour')?null:byKind[e.kind]??null;
 export function rightIn(e:ProgressEvent):number{
@@ -38,7 +38,7 @@ export function rightIn(e:ProgressEvent):number{
   case 'daily':return e.score>0?1:0;
   case 'rewind':return whole(e.placed);
   case 'warm':case 'hop':return e.found?1:0;
-  case 'cap':case 'scratch':case 'cut':case 'scroll':case 'claw':case 'tic':return whole(e.hits);
+  case 'cap':case 'scratch':case 'cut':case 'scroll':case 'claw':case 'tic':case 'take':return whole(e.hits);
   case 'string':return whole(e.groups);
   case 'main':return whole(e.titles);
   case 'five':case 'faceoff':case 'read':case 'box':case 'beat':case 'fuse':case 'seen':case 'match':return whole(e.solves);

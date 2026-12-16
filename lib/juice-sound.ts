@@ -189,3 +189,22 @@ export function playWarp(by:-1|0|1){
   schedule(audio,land.map((hz,i)=>({hz,at:.4+i*.08,length:i===land.length-1?.26:.1,vol:.75})));
  }catch{}
 }
+
+/** Hot Takes: a poster slams down. `heat` runs 0 (first round) to 1 (the final), and a synthesized crowd gets louder with it. */
+export function playSlam(heat:number){
+ if(typeof window==='undefined'||!soundEnabled())return;
+ const audio=engine();if(!audio||!master||audio.state!=='running')return;
+ try{
+  if(!grit){grit=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const d=grit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const t=audio.currentTime,v=Math.max(0,Math.min(1,heat)),long=.5+v*1.1;
+  const thud=audio.createOscillator(),tg=audio.createGain();
+  thud.frequency.setValueAtTime(170,t);thud.frequency.exponentialRampToValueAtTime(42,t+.2);tg.gain.setValueAtTime(.5,t);tg.gain.exponentialRampToValueAtTime(.0001,t+.28);
+  thud.connect(tg).connect(master);thud.start(t);thud.stop(t+.3);
+  for(const [hz,q] of [[620,1.3],[1250,2],[2300,2.4]] as const){
+   const src=audio.createBufferSource(),band=audio.createBiquadFilter(),g=audio.createGain();
+   src.buffer=grit;src.loop=true;src.playbackRate.value=.8+hz/9000;band.type='bandpass';band.Q.value=q;band.frequency.setValueAtTime(hz*.8,t);band.frequency.linearRampToValueAtTime(hz*1.15,t+long*.4);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03+v*.13,t+.12+v*.1);g.gain.exponentialRampToValueAtTime(.0001,t+long);
+   src.connect(band).connect(g).connect(master);src.start(t);src.stop(t+long+.02);
+  }
+ }catch{}
+}

@@ -65,6 +65,7 @@ export type ProgressEvent=
  |{kind:'beat';id:string;at:number;solves:number;accuracy:number}
  |{kind:'fuse';id:string;at:number;solves:number;won:boolean}
  |{kind:'seen';id:string;at:number;rounds:number;solves:number}
+ |{kind:'take';id:string;at:number;picks:number;hits:number}
  |{kind:'hop';id:string;at:number;found:boolean;points:number;friend:boolean}
  |{kind:'warm';id:string;at:number;found:boolean;points:number;friend:boolean}
  |{kind:'tic';id:string;at:number;hits:number;won:boolean}
@@ -127,6 +128,8 @@ export function xpForEvent(event:ProgressEvent):number{
   case 'fuse':return 8+int(event.solves,16)*3+(event.won?30:0);
   // Never Seen It: a round takes a few minutes and the whole table shares one phone, so it pays for rounds played, plus a little for every faker caught.
   case 'seen':return 8+int(event.rounds,8)*8+int(event.solves,8)*4;
+  // Hot Takes: there is no skill in having an opinion, so a bracket pays for the taps. Calling a friend's picks pays for the right ones too.
+  case 'take':return 2+Math.floor(int(event.picks,31)/2)+int(event.hits,31);
   // Star Hop: a flight takes a minute or two. A hand-picked route pays a flat rate, because it can be as easy as two sequels.
   case 'hop':return event.found?event.friend?10:15+Math.floor(int(event.points,1500)/40):4;
   // Getting Warmer: a hunt takes two or three minutes. A movie a friend picked pays a flat rate, so links to yourself are not worth making.

@@ -62,6 +62,7 @@
 /* ---------- What is on ---------- */
 .ch-show[data-ch=rooms]{--bg:radial-gradient(90% 80% at 80% 0,var(--gz-b),transparent 70%),radial-gradient(90% 90% at 0 30%,var(--gz-c),transparent 60%),var(--gz-a)}
 .ch-show[data-ch=scroll]{--bg:#0a0f2c}
+.ch-show[data-ch=take]{--bg:linear-gradient(100deg,#e0185f 49.8%,#ff8a1f 50.2%)}
 .ch-show[data-ch=hop]{--bg:radial-gradient(70% 90% at 86% 8%,#7a3dff,transparent 70%),radial-gradient(80% 80% at 0 100%,#0c6bff,transparent 72%),#0a0b2e}
 .ch-show[data-ch=seen]{--bg:radial-gradient(70% 80% at 40% 110%,#ff5f8f,transparent 74%),radial-gradient(80% 80% at 100% 0,#8f5bff,transparent 72%),#2a1152}
 .ch-show[data-ch=fuse]{--bg:radial-gradient(60% 75% at 50% 40%,#ffb02e,transparent 74%),radial-gradient(80% 80% at 100% 0,#ff3d6e,transparent 70%),#7a1030}
@@ -100,6 +101,14 @@
 .ch-feed span:nth-child(2){animation-direction:reverse;animation-duration:17s}
 .ch-feed i{display:block;width:calc(196*var(--u));height:calc(290*var(--u));margin-bottom:calc(16*var(--u));border-radius:calc(20*var(--u));background:#1a2146 var(--p) center/cover}
 .ch-hearts svg{position:absolute;right:calc((64 + var(--i)*23)*var(--u));bottom:24%;width:calc((34 + var(--i)*5)*var(--u));height:auto;color:#ff3d6e;fill:currentColor;animation:ch-float 2.6s calc(var(--i)*-.55s) ease-out infinite}
+
+/* Hot Takes: two posters crash together, over and over. */
+.ch-take i{position:absolute;left:calc(52*var(--u));top:calc(14*var(--u));width:calc(174*var(--u));height:calc(258*var(--u));border-radius:calc(22*var(--u));background:#222 var(--p) center/cover;box-shadow:0 0 0 calc(7*var(--u)) #fff;animation:ch-take-a 2.6s cubic-bezier(.5,0,.3,1) infinite}
+.ch-take i+i{left:auto;right:calc(40*var(--u));animation-name:ch-take-b}
+.ch-take b{position:absolute;left:calc(272*var(--u));top:calc(140*var(--u));display:grid;place-items:center;width:calc(108*var(--u));height:calc(108*var(--u));margin:calc(-54*var(--u));border-radius:50%;background:var(--ch-ink);color:#fff;font:900 calc(40*var(--u))/1 var(--gz-display);letter-spacing:-.05em;box-shadow:0 0 0 calc(7*var(--u)) #fff;animation:ch-take-vs 2.6s ease-in-out infinite}
+@keyframes ch-take-a{0%,100%{transform:rotate(-7deg)}40%{transform:translateX(-12%) rotate(-12deg)}50%{transform:translateX(13%) rotate(-2deg)}}
+@keyframes ch-take-b{0%,100%{transform:rotate(7deg)}40%{transform:translateX(12%) rotate(12deg)}50%{transform:translateX(-13%) rotate(2deg)}}
+@keyframes ch-take-vs{0%,44%,80%,100%{transform:none}52%{transform:scale(1.34) rotate(-8deg)}}
 
 /* Star Hop: a ship flying the line between four posters. */
 .ch-hop i{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(112*var(--u));height:calc(164*var(--u));border-radius:calc(16*var(--u));background:#222 var(--p) center/cover;box-shadow:0 0 0 calc(5*var(--u)) #fff;rotate:calc((var(--i) - 1.5)*5deg)}

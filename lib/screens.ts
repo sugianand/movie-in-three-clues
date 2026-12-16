@@ -3,7 +3,7 @@ import {channels,type ChannelId} from './channels.ts';
 
 export type ScreenId=ChannelId|'credits'|'packs';
 /** In the order they win when a link carries more than one. A room invite (`room=`) beats them all. */
-const linked:readonly ScreenId[]=['daily','practice','rewind','cap','main','read','box','cut','credits','claw','hop','fuse','seen','beat','warm','tic','scroll','packs','faceoff','scratch','string','rooms'];
+const linked:readonly ScreenId[]=['daily','practice','rewind','cap','main','read','box','cut','credits','claw','hop','take','fuse','seen','beat','warm','tic','scroll','packs','faceoff','scratch','string','rooms'];
 const keyOf=(id:ScreenId)=>id==='rooms'?'play':id;
 /** The link that opens a screen fresh. */
 export const screenQuery=(id:ScreenId)=>`?${keyOf(id)}=1`;

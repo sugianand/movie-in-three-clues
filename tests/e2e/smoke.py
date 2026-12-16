@@ -411,7 +411,7 @@ def tune_in(browser):
     page.goto(BASE + "/")
     page.wait_for_load_state("networkidle")
     page.get_by_role("button", name="Surprise me").focus()
-    page.keyboard.type("17")
+    page.keyboard.type("18")
     expect(page.locator(".ch-copy strong")).to_have_text("Cap or No Cap")
     page.keyboard.type("42")
     expect(page.locator(".ch-osd")).to_have_text("NO SIGNAL")
@@ -675,6 +675,38 @@ def star_hop(browser):
     ctx.close()
 
 
+def hot_takes(browser):
+    """A bracket plays to a winner, survives a refresh, and its link asks a friend to call the picks."""
+    ctx, page = new_page(browser, "hot takes", 360, 740)
+    page.goto(BASE + "/?take=1")
+    page.get_by_role("button", name="8", exact=True).click()
+    page.get_by_role("button", name="Start", exact=True).click()
+    expect(page.get_by_role("heading", name="Quarter-finals")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Hot Takes"
+
+    def call(times):
+        for _ in range(times):
+            page.locator(".tk-ring[data-live=true] .tk-side").first.click()
+            page.wait_for_timeout(200)
+
+    call(2)
+    expect(page.get_by_text("Match 3 of 4")).to_be_visible()
+    page.reload()
+    page.get_by_role("button", name="Carry on, 5 to go").click()
+    call(5)
+    expect(page.get_by_role("heading", name="wins.")).to_be_visible()
+    page.get_by_role("button", name="Pass the phone").click()
+    page.locator(".tk-faces button").first.click()
+    page.get_by_role("button", name="Lock in").click()
+    call(7)
+    # The first poster won every match, so calling the left side each time is a perfect read.
+    expect(page.get_by_role("heading", name="Same brain.")).to_be_visible()
+    assert no_hscroll(page), "horizontal scroll in Hot Takes results"
+    page.goto(BASE + "/?take=broken")
+    expect(page.get_by_text("That link is broken")).to_be_visible()
+    ctx.close()
+
+
 def getting_warmer(browser):
     """A guess comes back as a temperature, a refresh keeps the hunt, and a movie hidden for a friend can be found."""
     ctx, page = new_page(browser, "getting warmer", 360, 740)
@@ -730,6 +762,7 @@ def main():
             check("16. Short Fuse", lambda: short_fuse(browser))
             check("17. Never Seen It", lambda: never_seen(browser))
             check("19. Star Hop", lambda: star_hop(browser))
+            check("20. Hot Takes", lambda: hot_takes(browser))
             check("18. Tune-in", lambda: tune_in(browser))
 
             def prac():

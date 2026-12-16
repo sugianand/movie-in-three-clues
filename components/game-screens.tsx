@@ -2,7 +2,7 @@
 import {createElement,useEffect,useState,type ComponentType} from 'react';
 import type {ScreenId} from '@/lib/screens';
 
-/* Every game is its own download, fetched when someone is about to open it. The home page used to carry all twenty. */
+/* Every game is its own download, fetched when someone is about to open it. The home page used to carry them all. */
 export type GameScreen=ComponentType<{onBack:()=>void}>;
 const files:Partial<Record<ScreenId,()=>Promise<GameScreen>>>={
  daily:()=>import('@/components/daily-premiere').then(m=>m.DailyPremiere),
@@ -16,6 +16,7 @@ const files:Partial<Record<ScreenId,()=>Promise<GameScreen>>>={
  credits:()=>import('@/components/end-credits').then(m=>m.EndCredits),
  claw:()=>import('@/components/claw-machine').then(m=>m.ClawMachineGame),
  fuse:()=>import('@/components/short-fuse').then(m=>m.ShortFuse),
+ take:()=>import('@/components/hot-takes').then(m=>m.HotTakes),
  hop:()=>import('@/components/star-hop').then(m=>m.StarHop),
  seen:()=>import('@/components/never-seen').then(m=>m.NeverSeen),
  beat:()=>import('@/components/beat-drop').then(m=>m.BeatDrop),
