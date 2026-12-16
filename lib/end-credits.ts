@@ -73,7 +73,7 @@ export const roleIds=Object.keys(roles) as RoleId[];
 
 const share=(f:EcFilm,ids:readonly GameId[])=>ids.reduce((n,id)=>n+f.games[id],0)/Math.max(1,ecTotal(f));
 const lateShare=(f:EcFilm)=>{const all=f.hours.reduce((a,b)=>a+b,0);return all?[22,23,0,1,2,3,4].reduce((n,h)=>n+f.hours[h],0)/all:0;};
-const friends:readonly GameId[]=['rooms','main','faceoff'],fast:readonly GameId[]=['cap','cut','scroll','five'],thinky:readonly GameId[]=['practice','read','string'],luck:readonly GameId[]=['claw','box'],dailies:readonly GameId[]=['daily','string','scratch','rewind'];
+const friends:readonly GameId[]=['rooms','main','faceoff','tic'],fast:readonly GameId[]=['cap','cut','scroll','five'],thinky:readonly GameId[]=['practice','read','string'],luck:readonly GameId[]=['claw','box'],dailies:readonly GameId[]=['daily','string','scratch','rewind'];
 
 /** How strongly a film fits each role. The best fit is the casting; the order of `roles` settles a tie. */
 export function auditions(f:EcFilm):Record<RoleId,number>{
@@ -173,5 +173,5 @@ export const ecShareText=(f:EcFilm)=>`I got cast as ${castRole(f).name} in my Th
 
 /** A made-up film for people with no history yet. The screen always labels it as a sample. */
 export const sampleFilm:EcFilm={level:9,right:214,days:12,solves:96,first:31,streak:9,daily:5,blitz:11,survival:13,wins:2,awards:8,
- games:{rooms:4,claw:6,scroll:17,cut:5,box:3,main:1,read:0,string:2,faceoff:0,scratch:3,cap:8,rewind:0,daily:7,practice:6,five:4},
+ games:{rooms:4,claw:6,scroll:17,cut:5,box:3,main:1,read:0,string:2,faceoff:0,scratch:3,cap:8,rewind:0,daily:7,practice:6,five:4,tic:0},
  hours:[8,9,5,1,0,0,0,0,1,0,0,1,2,0,0,1,0,1,2,2,3,4,5,7],name:''};
