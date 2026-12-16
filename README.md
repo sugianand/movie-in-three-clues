@@ -43,7 +43,10 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - **Surprise me** surfs through the channels, slows down and lands on a game you haven't played yet while there is one. Tap **Stop here** to land it yourself.
 - The guide opens any game in one tap, can be narrowed to Solo, With friends or Daily, and marks the game you played last. That comes from the XP log, so nothing extra is stored.
 - Each theme has its own set: a neon slab, a marquee with bulbs, a wood-grain eighties TV with rabbit ears, and a pink guard-booth set. With reduced motion there is no static and no surfing, just the landing.
-- Rules are in `lib/channels.ts`, scenes in `components/channel-art.tsx`. A new mode needs one line in the channel list and one scene.
+- Playing a channel tunes in: the picture grows to fill the screen while the game loads, then static cuts to it. Any tap or key skips ahead, the second visit is quicker, and reduced motion skips the show. A link straight into a game shows "Tuning in" instead of a flash of the home page, and a game that can't load says "No signal" with a retry.
+- With the pointer or the focus on the TV, type a channel number to jump to it. Your best score shows on the channel and in the guide.
+- Every game is its own download (`components/game-screens.tsx`), fetched when you open it or rest on its channel. In a local test with a slowed-down phone profile (4x CPU, 1.6 Mbps), the home page went from 587 KB of JavaScript to 295 KB and took taps after about 3.2 seconds instead of 5.2. `tests/tune-in.test.mjs` fails if movie data gets back into the first download.
+- Rules are in `lib/channels.ts`, scenes in `components/channel-art.tsx`. A new mode needs one line in the channel list, one scene, one entry in `lib/screens.ts` and one in `components/game-screens.tsx`.
 
 ### Quick Five (play on the home screen)
 - The hero card is a real game: five rounds, three clues each, four titles to choose from, no sign-up and no page change.
@@ -249,7 +252,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 101 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 102 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.

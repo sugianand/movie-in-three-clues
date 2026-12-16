@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Tune-in: opening a game fills the screen with its channel and cuts to it through static, links into a game no longer flash the home page, and a failed load says "No signal" with a retry. Type a channel number like a remote, and see your best score on every channel. Under it, each game now loads only when it is opened, which halves the home page's JavaScript (2026-12-16)
 - [x] Never Seen It: a find-the-faker party game for 3 to 8 on one phone. Everyone gets the same movie card except one bluffer, a spotlight goes round the table with a question, you all point on three, and a caught faker can still steal the round. Plot twists, a swap for unfair picks, a table that survives a refresh, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Short Fuse: pass-the-bomb for 2 to 8 on one phone, or you against three bots. Tap a poster that fits and pass it on before it blows, with dirty tricks for fast passes, a bomb that gets nervous, the End Credits mascots as players, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Beat Drop: a rhythm game where four lanes end in four posters and you call the right one on the drop. Four original synthesized tracks, music layers that build with your combo, timing that adapts to headphones, a no-rhythm version, challenge links and a score card. Channel 02 and the "New" chip (2026-12-16)
@@ -29,6 +30,8 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Split the stylesheet the same way: about 140 KB of CSS for every game still loads up front. Games share `practice-*` classes and lean on file order, so compare screenshots of every mode before and after
+- [ ] Tune-in idents per theme: a film countdown, a flickering Upside Down signal, a ○ △ □ wipe
 - [ ] Never Seen It for one: sit at a table of bots as the faker, read what they say, and work out the movie (needs hand-written lines per title)
 - [ ] Never Seen It with two fakers for tables of six or more
 - [ ] Never Seen It for rooms: cards on everyone's own phone and a secret vote (needs the server, so it waits for a redeploy)
@@ -45,7 +48,6 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Getting Warmer versus: two players on one phone take turns on the same hidden movie, and the one who finds it wins
 - [ ] Getting Warmer daily: one hidden movie a day (a fifth daily, so decide how it sits beside the Daily Four strip)
 - [ ] Getting Warmer TV shows, once the series have casts on file
-- [ ] Load each game's code only when it is opened, so the home page starts faster
 - [ ] Tic Tac Show: add checked credits for the older hand-written titles (`data/famous-credits.json` has them now; adding them changes what a board seed deals, so texted games need a version in the link first)
 - [ ] Tic Tac Show daily: one shared board a day, nine squares, nine guesses, with how rare each pick was
 - [ ] Tic Tac Show boards by theme: all Indian cinema, all directors, one decade
@@ -65,8 +67,6 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 - [ ] Director's Cut versus: split the stage in two, same posters, first to 2,000
 - [ ] Director's Cut blades: trails and scrap colours unlocked by level
 - [ ] Director's Cut instant replay: the best swipe of the run as a short clip to share
-- [ ] Channel TV: type a channel number on the keyboard, like a remote
-- [ ] Channel TV: show your best score for a game on its channel
 - [ ] Channel TV: a hidden channel 00 that opens up once you have played all thirteen
 - [ ] Poster Packs showcase: pin five favourite cards and share them as one link or image
 - [ ] Poster Packs gifts: send a double to a friend with a link
