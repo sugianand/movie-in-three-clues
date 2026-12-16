@@ -69,6 +69,13 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - A play diary in this browser counts finished games, hours and days from now on. The first one is rebuilt from the progress log, so earlier play counts too. With fewer than three games, a labelled sample plays instead.
 - Scenes with nothing to show are cut. With reduced motion, nothing moves or advances by itself.
 
+### Star Hop (race from movie to movie)
+- You get two movies, say Jaws and Interstellar. Pick someone in the first one, hop to another movie they made, and keep going until you land on the second. Every link is a billed cast member or a director.
+- After each hop you see how many are left, so you know at once if you went the wrong way. Stuck? The navigator lights up a name that leads closer, for 100 points.
+- Four kinds of route: Quick hop, Long haul, Indian cinema, and India to Hollywood. Nearly 800 movies with posters are joined up, and the shortest way is always shown at the end.
+- Race a friend: the link holds your whole flight, so your ghost flies next to them hop by hop. Or pick both movies yourself and send the puzzle.
+- The shortest route pays 1,000, each extra hop costs 100, and speed adds up to half as much again. The clock can be switched off. Runs entirely in the browser.
+
 ### Never Seen It (find the faker)
 - Three to eight players and one phone. Everyone gets the same secret movie, except one player, who has never seen it and has to bluff. Each player holds the card to look at it; letting go hides it.
 - The table answers the same question in turn ("What's the right snack for it?", "Would you survive in it?") while a spotlight moves round the ring. Then everybody points on three, and you tap whoever got the most fingers. A tie buys one more question.
@@ -252,7 +259,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 102 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 103 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
@@ -268,6 +275,7 @@ The repo has 102 unit test files (`tests/*.test.mjs`) plus four integration scri
 - Main Character: names to avoid never leak the title, chaos rules never repeat back to back, tilt detection in every grip, corrections, standings, spoiler-free sharing.
 - Face-Off: option fairness (no clue fits a wrong option or names the title), lockouts, scoring, bots, saved setup.
 - Cap or No Cap: deck fairness (no borrowed clue that could be true, balanced answers), scoring and time, swipe thresholds, links.
+- Star Hop: every link checked against the credits, 600 dealt routes of the promised length, shortest routes, scoring, ghosts through links, forged links, resumed flights, spoiler-free sharing and XP.
 - Never Seen It: 3,200 dealt rounds (one faker, fair line-ups, no repeated movies or questions), hints that never name the title, every verdict and twist, saved tables, spoiler-free sharing and XP.
 - Short Fuse: 1,200 dealt questions checked against the credits, passing, tricks, fuse and last-second time, eliminations, bots that always finish, spoiler-free sharing, saves and XP.
 - Beat Drop: full sets from every pool, notes that stay in order and playable, time to read and time to pick on every track, judging and headphone sync, combo layers, calls, spoiler-free sharing, saves and XP.

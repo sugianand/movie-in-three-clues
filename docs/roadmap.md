@@ -4,6 +4,7 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Shipped
 
+- [x] Star Hop: get from one movie to another by hopping through the people they share. Nearly 800 posters in one web, a live count of hops left, a navigator, light speed between hops, and links that carry your whole flight so a friend races your ghost. Pick both movies yourself to stump someone. Channel 02 and the "New" chip (2026-12-16)
 - [x] Tune-in: opening a game fills the screen with its channel and cuts to it through static, links into a game no longer flash the home page, and a failed load says "No signal" with a retry. Type a channel number like a remote, and see your best score on every channel. Under it, each game now loads only when it is opened, which halves the home page's JavaScript (2026-12-16)
 - [x] Never Seen It: a find-the-faker party game for 3 to 8 on one phone. Everyone gets the same movie card except one bluffer, a spotlight goes round the table with a question, you all point on three, and a caught faker can still steal the round. Plot twists, a swap for unfair picks, a table that survives a refresh, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
 - [x] Short Fuse: pass-the-bomb for 2 to 8 on one phone, or you against three bots. Tap a poster that fits and pass it on before it blows, with dirty tricks for fast passes, a bomb that gets nervous, the End Credits mascots as players, prizes and a score card. Channel 02 and the "New" chip (2026-12-16)
@@ -30,6 +31,11 @@ Short running backlog. Tick what ships, add ideas at the bottom, keep it honest.
 
 ## Next ideas
 
+- [ ] Star Hop daily: one route a day for everyone (a fifth daily, so decide how it sits beside the Daily Four strip)
+- [ ] Star Hop rival: a bot ghost to race when you have no friend's link
+- [ ] Star Hop detours: a must-visit movie on the way, or a name you may not use
+- [ ] Star Hop galaxy: a map that lights up every movie you have landed on
+- [ ] The channel guide has 20 games in one list: group it, or let people pin favourites
 - [ ] Split the stylesheet the same way: about 140 KB of CSS for every game still loads up front. Games share `practice-*` classes and lean on file order, so compare screenshots of every mode before and after
 - [ ] Tune-in idents per theme: a film countdown, a flickering Upside Down signal, a ○ △ □ wipe
 - [ ] Never Seen It for one: sit at a table of bots as the faker, read what they say, and work out the movie (needs hand-written lines per title)
