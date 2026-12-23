@@ -43,6 +43,8 @@ import "./how-to-play.css";
 import "./themes-fx.css";
 import "./theme-modal.css";
 import "./music.css";
+import "./idle.css";
+import {IdleMode} from "@/components/idle-mode";
 import {tuneBootScript} from "@/lib/screens";
 import {themeBootScript} from "@/lib/themes";
 
@@ -78,7 +80,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Unbounded:wght@600..900&family=Outfit:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Inter:wght@400..900&display=swap" />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">{children}<IdleMode/></body>
     </html>
   );
 }
