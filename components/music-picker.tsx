@@ -3,10 +3,12 @@ import {useEffect,useRef,useState,useSyncExternalStore,type KeyboardEvent} from 
 import {Dialog} from 'radix-ui';
 import {Check,Music,Sparkles,X} from 'lucide-react';
 import {useActiveTheme} from '@/components/theme-fx';
-import {chooseTrack,defaultMusic,matchTrack,musicKey,musicState,parseMusic,primeMusic,serializeMusic,setMusic,trackInfo,unlockMusic,type MusicPick,type MusicScene,type MusicSettings,type TrackId} from '@/lib/music';
+import {cinemaCueFor,type CinemaSoundSnapshot} from '@/lib/cinema-sound';
+import {chooseTrack,defaultMusic,duckMusic,matchTrack,musicKey,musicState,musicTension,parseMusic,primeMusic,pulseDuck,serializeMusic,setMusic,trackInfo,unlockMusic,type MusicPick,type MusicScene,type MusicSettings,type TrackId} from '@/lib/music';
 import {themeName} from '@/lib/themes';
 
 const nameOf=(id:TrackId)=>trackInfo.find(t=>t.id===id)?.name??'';
+const typing=(el:EventTarget|null)=>el instanceof HTMLTextAreaElement||el instanceof HTMLInputElement&&(el.type==='text'||el.type==='search');
 
 /** Little bouncing bars: shown on the track that is playing. Decorative. */
 function Eq({live}:{live:boolean}){return <span className={`mu-eq${live?' is-live':''}`} aria-hidden="true"><i/><i/><i/><i/></span>;}
@@ -14,16 +16,23 @@ function Eq({live}:{live:boolean}){return <span className={`mu-eq${live?' is-liv
 /**
  * Header "Music" button and the soundtrack pop-up. Separate from the Sound (effects) toggle. Off for new players,
  * never starts before a tap or key press, and remembers its settings. It also tells the music engine which screen
- * is showing, so "Match my theme" can pick the right track.
+ * is showing, ducks the music while the player types or a clue lands, and adds tension in a round's last seconds.
  */
-export function MusicPicker({scene}:Readonly<{scene:MusicScene}>){
+export function MusicPicker({scene,snapshot,tension=false}:Readonly<{scene:MusicScene;snapshot?:CinemaSoundSnapshot|null;tension?:boolean}>){
  const theme=useActiveTheme()??'original';
  const [settings,setSettings]=useState<MusicSettings>(defaultMusic),[loaded,setLoaded]=useState(false),[open,setOpen]=useState(false),[notice,setNotice]=useState('');
  const {playing}=useSyncExternalStore(musicState.subscribe,musicState.get,musicState.server);
- const cards=useRef<(HTMLButtonElement|null)[]>([]);
+ const previous=useRef<CinemaSoundSnapshot|null>(null),cards=useRef<(HTMLButtonElement|null)[]>([]);
 
  useEffect(()=>{try{setSettings(parseMusic(localStorage.getItem(musicKey)));}catch{}setLoaded(true);primeMusic();},[]);
  useEffect(()=>{if(loaded)setMusic(chooseTrack(settings,theme,scene),settings.volume);},[loaded,settings,theme,scene]);
+ useEffect(()=>{musicTension(tension&&settings.on);},[tension,settings.on]);
+ useEffect(()=>{const cue=cinemaCueFor(previous.current,snapshot??null);previous.current=snapshot??null;if(cue)pulseDuck(cue==='clue'?2600:1800);},[snapshot]);
+ useEffect(()=>{
+  const focus=(e:FocusEvent)=>duckMusic('typing',typing(e.target)),blur=(e:FocusEvent)=>duckMusic('typing',typing(e.relatedTarget));
+  document.addEventListener('focusin',focus);document.addEventListener('focusout',blur);
+  return()=>{document.removeEventListener('focusin',focus);document.removeEventListener('focusout',blur);duckMusic('typing',false);};
+ },[]);
 
  function update(next:MusicSettings,say:string){
   setSettings(next);unlockMusic();
