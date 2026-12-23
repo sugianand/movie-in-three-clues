@@ -4,12 +4,17 @@ import {fileURLToPath} from 'node:url';
 export const HINT=/\s*Title hint:\s*(.*)$/;
 export const CLUE_MIN=20,CLUE_MAX=200;
 
+// Wording every generated first clue shares (including its genre), so it says nothing about one title.
+const TEMPLATE=/^This \d{4} .*? (?:film|series|show) includes|\bin its cast\b/g;
+
 export const fold=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 export const words=s=>fold(s).replace(/[’']s\b/g,'').replace(/[’']/g,'').match(/[a-z0-9]+/g)??[];
 // Words that sit in titles without identifying them.
 const common=new Set(('a an and are as at be by for from i in is it its my no not of off on or so the to up we with you your his her our ' +
  'all one two three man men woman girl boy day night life love story part chapter vol volume movie film season rise return ' +
  'part1 1 2 3 4 5 6 7 8 9 american new into').split(' '));
+// Capitalised words that place a story without giving it away.
+const ordinary=new Set('American English Indian British Mughal Rajput Mumbai London Paris Delhi Christmas Earth New York Japan Korea Italian French German Spanish Pakistan Pakistani Sikh Muslim'.split(' '));
 const titleWords=title=>words(title).filter(w=>w.length>=3&&!common.has(w));
 const same=(a,b)=>a===b||a===`${b}s`||b===`${a}s`;
 const phraseIn=(text,phrase)=>` ${words(text).join(' ')} `.includes(` ${words(phrase).join(' ')} `);
@@ -52,9 +57,9 @@ function formatIssues(clue){
  if(!/^[\p{Lu}\p{N}“"‘'(]/u.test(prose))out.push('does not start with a capital');
  if(!/[.!?…][”"’')]?$/.test(prose))out.push('no end punctuation');
  if(/\b(undefined|null|NaN)\b|\[object/.test(prose))out.push('placeholder text');
- if(/\(voice\)/.test(prose))out.push('raw "(voice)" credit');
  if(/\b(\p{L}+) \/ (\p{L}+) (film|series)\b/u.test(prose))out.push('raw genre list');
- if(/directed by [^,]+, [^,]+(, [^,]+)?, and featuring/i.test(prose))out.push('director list without "and"');
+ const directors=/directed by (.+?), and featuring/i.exec(prose)?.[1];
+ if(directors?.includes(',')&&!/ and /.test(directors))out.push('director list without "and"');
  return out;
 }
 
@@ -78,15 +83,21 @@ export function lintClues(movies){
    }
    const name=namesTitle(m,prose);
    if(name)add(n,'leak-title',`says "${name}": ${prose}`);
-   else if(n<3){const word=leakedWord(m,prose);if(word)add(n,'leak-title',`says "${word}": ${prose}`);}
+   else if(n<3){const word=leakedWord(m,prose.replace(TEMPLATE,' '));if(word)add(n,'leak-title',`says "${word}": ${prose}`);}
+   else{const all=words(m.title).filter(w=>w.length>1&&!/^(a|an|the|of|in|to|and)$/.test(w)),said=words(prose);if(all.length&&all.every(t=>said.some(w=>same(w,t))))add(n,'leak-title',`uses every word of the title: ${prose}`);}
    const stated=/^(?:Released in|This) (\d{4})\b/.exec(prose);
    if(stated&&Number(stated[1])!==m.year)add(n,'year-mismatch',`says ${stated[1]}, stored year is ${m.year}`);
    if(m.region==='tv'&&/\bthis (\w+ )?(film|movie)\b|\bdirected by\b|^Released in/i.test(prose))add(n,'tv-as-movie',prose);
-   const key=words(prose).join(' ');
+   const key=fold(raw).trim();
    const other=seen.get(key);
    if(other!==undefined&&other!==index)add(n,'duplicate',`same text as ${movies[other].title}`);
    else seen.set(key,index);
   });
+  // A name in the first clue that the last clue also leans on makes the hardest clue the giveaway.
+  if(!/^This \d{4} /.test(m.clues[0])){
+   const shared=[...m.clues[0].matchAll(/(?<=[\p{Ll},;] )\p{Lu}\p{Ll}{2,}/gu)].map(x=>x[0]).filter(name=>!ordinary.has(name)&&words(m.clues[2].replace(HINT,'')).includes(words(name)[0]));
+   if(shared.length)add(1,'order',`clue 1 already names ${shared.join(', ')}`);
+  }
   // "Featuring X" in clue 2 followed by "cast includes Y and X" in clue 3 adds little and repeats a name.
   const featured=/and featuring (.+?)\.?$/.exec(m.clues[1])?.[1];
   if(featured&&m.clues[2].includes(featured))add(3,'repeated-name',`${featured} is already in clue 2`);
