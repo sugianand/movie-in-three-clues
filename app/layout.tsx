@@ -42,6 +42,7 @@ import "./packs.css";
 import "./how-to-play.css";
 import "./themes-fx.css";
 import "./theme-modal.css";
+import "./music.css";
 import {tuneBootScript} from "@/lib/screens";
 import {themeBootScript} from "@/lib/themes";
 
