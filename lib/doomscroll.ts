@@ -135,7 +135,10 @@ export function buildFeed(well:readonly number[],all:readonly number[],bank:read
  let bag:DsKind[]=[...opening],stuck=0;
  while(out.length<size&&stuck<200){
   if(!bag.length){bag=shuffle(kinds,rng);if(bag[0]===out[out.length-1]?.kind)bag.push(bag.shift()!);}
-  const kind=bag.shift()!,post=make[kind]();
+  // A kind that could not be dealt can leave the previous one next in line: never post the same kind twice running.
+  const next=bag.findIndex(k=>k!==out[out.length-1]?.kind);
+  if(next<0){bag=[];continue;}
+  const [kind]=bag.splice(next,1),post=make[kind]();
   if(!post){stuck++;continue;}
   stuck=0;out.push({...post,charger:(out.length+1)%dsChargerEvery===0});
  }
