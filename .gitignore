@@ -52,6 +52,8 @@ next-env.d.ts
 /vercel/lib/
 /vercel/data/
 /vercel/public/
+/vercel/api-handlers/
+/vercel/db/
 /vercel/next-env.d.ts
 /vercel/tsconfig.tsbuildinfo
 /vercel/node_modules/
