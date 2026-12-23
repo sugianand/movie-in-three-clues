@@ -40,6 +40,15 @@ function engine(){
  }catch{return null;}
 }
 
+/** The one shared context and its master bus, for the background music. Call only after a tap or key press. */
+export function sharedAudio():{ctx:AudioContext;master:GainNode}|null{
+ if(typeof window==='undefined')return null;
+ const audio=engine();return audio&&master?{ctx:audio,master}:null;
+}
+let cueListener:((cue:SoundCue|'sting')=>void)|null=null;
+/** The music listens here so it can duck under each game cue. */
+export function onJuiceCue(listener:((cue:SoundCue|'sting')=>void)|null){cueListener=listener;}
+
 /** Call once on the client; unlocks audio on the first tap or key press so later cues can play. */
 export function primeJuiceAudio(){
  if(typeof document==='undefined'||listening)return;listening=true;
@@ -65,6 +74,7 @@ function schedule(audio:AudioContext,notes:Note[]){
 export function playJuice(cue:SoundCue,force=false){
  if(typeof window==='undefined'||(!force&&!soundEnabled()))return;
  const audio=engine();if(!audio||!master)return;
+ cueListener?.(cue);
  try{
   if(audio.state==='running')schedule(audio,cues[cue]);
   else void audio.resume().then(()=>schedule(audio,cues[cue])).catch(()=>{});
@@ -219,6 +229,7 @@ export function playSting(kind:'clean'|'blooper'|'faster'|'boss',speed=1){
   faster:[[392,0,.07],[523.25,.08,.07],[659.25,.16,.07],[783.99,.24,.07],[1046.5,.32,.07],[1318.5,.4,.24]],
   boss:[[110,0,.24],[110,.26,.12],[130.81,.4,.24],[103.83,.66,.5]],
  };
+ cueListener?.('sting');
  try{schedule(audio,tunes[kind].map(([hz,at,length])=>({hz,at:at/speed,length:length/speed,type:kind==='blooper'||kind==='boss'?'square' as const:undefined,vol:kind==='boss'?.5:.6})));}catch{}
 }
 /** Jump Cut: a bass and hat loop under one cut. It climbs in the last second, and the function it returns cuts it dead. */
