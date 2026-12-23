@@ -242,6 +242,23 @@ I built it end to end: game rules and scoring, a polling-based real-time protoco
 - Floating score pops (+300) and a countdown for the first clue.
 - All effects are dependency-free (CSS and a small canvas) and honour `prefers-reduced-motion`.
 
+### Background music
+- A **Music** button in the header (next to Sound) opens *Pick your soundtrack*: an on/off switch, a volume slider, **Match my theme**, and six tracks. Music and sound effects are separate switches. Music is off for new players, never starts before a tap or key press, and is remembered in this browser.
+- All six tracks are original. Each one is written in code (`lib/music/tracks/*.ts`) and played live with Web Audio. There are no audio files and no outside services. They take a genre's instruments, rhythm and mood, but no existing melody, riff or hook:
+
+  | Track | Vibe | Key and tempo | What you hear |
+  |---|---|---|---|
+  | Lo-fi Lobby | Chill lo-fi | E♭ major, 76 BPM, swung | Dusty electric piano on ii–V–I–vi changes, round bass, soft boom-bap, vinyl crackle, tape wobble |
+  | Vibe Shift | Tamil indie-pop groove | F♯ minor, 104 BPM | Syncopated octave bass, dance-pop drums with a rim "tak", offbeat plucks, airy pads, bright lead hook, "ooh" chops |
+  | Red Light | Creepy playground march | G major turning to G minor, 112 BPM | Recorder lead, marching snare and rolls, pizzicato oom-pah, toy piano, claps, then a detuned music box over a drone |
+  | Upside Down | 80s synth dread | F harmonic minor, 84 BPM | Pedal-tone sequencer arpeggio with an opening filter, pulsing bass, detuned analog pads, gated drums, lonely lead, choir |
+  | Mass Entry | Tamil mass hero BGM | D Phrygian dominant, 96 BPM | Thappattai-style slaps in a 3+3+2 kuthu pulse, parai strokes, sliding 808, brass stabs, whistle hook, "hey!" shouts, riser and drop |
+  | Golden Age | Old Hollywood fanfare | B♭ major with a borrowed minor iv, 92 BPM | Brass fanfare, string ensemble, timpani rolls, harp, glockenspiel, cymbal swells |
+
+- **Match my theme** (the default) picks for you. Original plays Lo-fi Lobby on menus, Vibe Shift in games and Mass Entry on the results. Classic Cinema plays Golden Age, Stranger Things plays Upside Down, and Squid Game plays Red Light. Beat Drop and Jump Cut have their own music, so the background music pauses there.
+- The music drops about 40% while you type a guess, when a clue lands and under every sound effect. In a round's last ten seconds a ticking, rising layer plays over the track. The music crossfades between tracks and pauses while the tab is hidden.
+- How it works: 35 synthesized voices (`lib/music/instruments.ts`) play into a small mixing desk (`lib/music/engine.ts`). The desk has a generated-impulse reverb, echo, a sidechain pump on the kick, a glue compressor and a limiter. A look-ahead scheduler (`setTimeout` plus the audio clock) plays each track's 32-bar song with its sections (intro, main, variation, breakdown), humanizes timing and velocity, and caps the number of voices. Tracks are levelled to about −15 LUFS at full volume. `tests/music.test.mjs` checks that every note stays in its track's key.
+
 ### XP, levels and achievements
 - Every round, Daily Premiere, Practice run and multiplayer match earns XP (earlier clues pay more); 25 levels with rank names, shown as a level badge in the header.
 - 23 achievements (First Blood, One Take, Daily Habit, Blitz Brain, Host with the Most and more) with level-up and unlock toasts.
@@ -275,7 +292,7 @@ D1 (SQLite): rooms table (room state, plus `daily:` profiles)
 
 ## Testing
 
-The repo has 103 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
+The repo has 104 unit test files (`tests/*.test.mjs`) plus four integration scripts (`tests/worker.mjs`, `tests/integration.mjs`, `tests/daily-integration.mjs`, `tests/double-down-integration.mjs`). They cover:
 
 - Game rules: clue timer boundaries, 300/200/100 scoring, five-round matches, winner and tie selection, Double Down, Speed Bonus, typo matching, host permissions.
 - Rooms: join and leave, host handoff, spectators, seat removal, team balance, rematch readiness, session recovery.
@@ -298,6 +315,7 @@ The repo has 103 unit test files (`tests/*.test.mjs`) plus four integration scri
 - Getting Warmer: heat works both ways, every note is true of the answer, ideas never give it away, clues never name it, readable colours, links, resumed hunts, spoiler-free sharing.
 - Tic Tac Show: every board fillable and every answer checked against the credits, fair wrong answers, steals, bots, whole games through links, no second goes, spoiler-free sharing.
 - Rewind: seeded deals, timeline placement, scoring, daily resume and streaks, challenge links.
+- Background music: saved settings (versioned, off by default), theme and screen matching, scheduler timing and looping, and every note of all six tracks in its key.
 - Elimination rules, leaderboard validation and ranking, Series, Passport, and Encore logic, plus a compiled Worker running against D1 in Miniflare.
 
 Run one file, or all unit tests:
