@@ -14,7 +14,9 @@ export const practiceLengths=[{value:5,label:'5 rounds'},{value:10,label:'10 rou
 export type PracticeEra=typeof practiceEras[number]['value'];
 export type PracticeLength=0|5|10;
 /** `points` is everything the round scored; `bonus` is the Poster Peek part of it (already included in points). */
-export type PracticeRound={title:string;year:number;language:string;points:number;solvedOn:number|0;bonus?:number};
+export type PracticeRound={title:string;year:number;language:string;points:number;solvedOn:number|0;bonus?:number;
+ /** Time from the title appearing to the answer, for the end-of-run highlights. */
+ ms?:number};
 export const practiceStorageKey='three-clues-practice-v1';
 export const clueMaxPoints=[300,200,100] as const;
 

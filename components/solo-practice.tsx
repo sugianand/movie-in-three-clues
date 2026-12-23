@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ChevronDown,Dices,Flame,Lock,Share2,SlidersHorizontal,Trophy} from 'lucide-react';
-import {parseSetup,setupSummary,soloDefaults,soloSetupKey} from '@/lib/solo';
+import {nearMiss,nearMissText,verdicts,solveTime,highlights,type NearMiss,parseSetup,setupSummary,soloDefaults,soloSetupKey} from '@/lib/solo';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
 import {juice} from '@/lib/juice';
@@ -11,7 +11,7 @@ import {practiceCardData} from '@/lib/share-card';
 import {survivalRules,survivalLives,survivalOver,survivalResolve,survivalRemainingMs,survivalTimeMs,survivalLevelUp,survivalTitles,survivalMaxLives,hearts} from '@/lib/survival';
 import {movies,activeMovieIds} from '@/lib/game';
 import {PosterPeek} from '@/components/poster-peek';
-import {buildPosterIndex,posterMap,peekBonus,peekMinTitles,posterSourcesUrl,type PosterIndex,type PosterSources} from '@/lib/poster-peek';
+import {buildPosterIndex,posterMap,posterUrl,peekBonus,peekMinTitles,posterSourcesUrl,type PosterIndex,type PosterSources} from '@/lib/poster-peek';
 import {awardProgress} from '@/lib/progression-store';
 import {SubmitScorePrompt} from '@/components/leaderboard';
 import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
@@ -30,6 +30,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const [peek,setPeek]=useState(false),[runPeek,setRunPeek]=useState(false),[posterIndex,setPosterIndex]=useState<PosterIndex|null>(null),[peekFailed,setPeekFailed]=useState(false);
  const blitz=mode==='blitz',survival=mode==='survival',progressMode:PracticeMode=blitz?'blitz':survival?'survival':'classic';
  usePrimeJuice();
+ const [miss,setMiss]=useState<{title:string;near:NearMiss|null}|null>(null),titleShownAt=useRef(0);
  const [custom,setCustom]=useState(false),[firstRun,setFirstRun]=useState(false);
  const [bests,setBests]=useState<PracticeBests>({}),[newBest,setNewBest]=useState(false),[announce,setAnnounce]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),field=useRef<HTMLInputElement>(null),nextButton=useRef<HTMLButtonElement>(null),endHeading=useRef<HTMLHeadingElement>(null);
@@ -39,11 +40,12 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const s=raw?parseSetup(raw):soloDefaults;setMode(s.mode);setPool(s.pool);setEra(s.era);setLength(s.length);setPeek(s.peek);
  }catch{}},[]);
  useEffect(()=>{
-  if(!peek||posterIndex)return;
+  // Every run uses the posters for the answer card; only Poster Peek needs them before it can start.
+  if((!peek&&phase!=='run')||posterIndex)return;
   let live=true;
   fetch(posterSourcesUrl).then(r=>{if(!r.ok)throw new Error('poster list');return r.json();}).then(d=>{if(live){setPosterIndex(buildPosterIndex(d as PosterSources));}}).catch(()=>{if(live){setPeekFailed(true);setPeek(false);}});
   return()=>{live=false;};
- },[peek,posterIndex]);
+ },[peek,posterIndex,phase]);
  const posters=useMemo(()=>posterIndex?posterMap(posterIndex,movies,activeMovieIds):null,[posterIndex]);
  const peekReady=peek&&!!posters,only=peekReady&&posters?(i:number)=>posters.has(i):undefined;
  const effLength:PracticeLength=blitz||survival?0:length;
@@ -70,12 +72,12 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   try{localStorage.setItem(soloSetupKey,JSON.stringify({mode,pool,era,length,peek}));}catch{}
   setDeck(next);setIdx(0);setStage(0);setGuess('');setWrong([]);setOver(null);setResults([]);setNewBest(false);setShareNote('');setShareFallback('');
   resultsRef.current=[];phaseRef.current='run';urgentSaid.current=false;startedAt.current=Date.now();setRemaining(blitzDurationMs);
-  setLevelUp(false);setAnnounce(`${peekReady?'Poster Peek is on. The poster sharpens with every clue. ':''}${blitz?'Blitz started, 90 seconds. ':survival?'Survival started. 3 lives. ':''}Round 1 of ${effLength===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
+  setLevelUp(false);setMiss(null);titleShownAt.current=clock();setAnnounce(`${peekReady?'Poster Peek is on. The poster sharpens with every clue. ':''}${blitz?'Blitz started, 90 seconds. ':survival?'Survival started. 3 lives. ':''}Round 1 of ${effLength===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
  }
  function settle(base:number,solvedOn:number,lead:string){
   if(!movie)return;
   const bonus=runPeek&&base>0?peekBonus(solvedOn):0,points=base+bonus;
-  const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn,...(runPeek?{bonus}:{})};
+  const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn,ms:clock()-titleShownAt.current,...(runPeek?{bonus}:{})};
   setOver(round);settledAt.current=clock();resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
   if(points>0)juice('correct',{points,streak:currentStreak(resultsRef.current)});else if(lead.startsWith('Not quite')||survival)juice('wrong');
   awardProgress({kind:'round',id:`p${startedAt.current}:${resultsRef.current.length}`,at:clock(),mode:progressMode,solvedOn:points>0?solvedOn:0,streak:currentStreak(resultsRef.current),tv:movie.region==='tv',index:idx});
@@ -87,13 +89,16 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   if(!movie||over||!guess.trim())return;
   if(blitz&&blitzRemainingMs(startedAt.current,clock())<=0){finish(resultsRef.current);return;}
   const ok=guessMatches(guess,movie),out=survival?survivalResolve(stage,ok,clueCount):resolveGuess(stage,ok);
-  if(out.done){settle(out.points,ok?stage+1:0,ok?`Correct! ${out.points+(runPeek?peekBonus(stage+1):0)} points${runPeek?`, including a ${peekBonus(stage+1)} point Poster Peek bonus`:''}.`:'Not quite. No points this round.');return;}
+  const near=ok?null:nearMiss(guess,movie,movies.map(m=>m.title));
+  setMiss(ok?null:{title:guess.trim(),near});
+  if(out.done){settle(out.points,ok?stage+1:0,ok?`Correct! ${out.points+(runPeek?peekBonus(stage+1):0)} points${runPeek?`, including a ${peekBonus(stage+1)} point Poster Peek bonus`:''}.`:`Not quite. No points this round.${near?` ${nearMissText[near]}`:''}`);return;}
   setWrong(w=>{const n=[...w];n[stage]=guess.trim();return n;});setGuess('');setStage(out.nextClue);juice('wrong');
-  setAnnounce(`Not quite. Clue ${out.nextClue+1} of ${clueCount}, worth ${pointsForClue(out.nextClue)} points: ${movie.clues[out.nextClue]}`);
+  setAnnounce(`Not quite. ${near?`${nearMissText[near]} `:''}Clue ${out.nextClue+1} of ${clueCount}, worth ${pointsForClue(out.nextClue)} points: ${movie.clues[out.nextClue]}`);
  }
  function reveal(){
   if(!movie||over)return;
   if(blitz&&blitzRemainingMs(startedAt.current,clock())<=0){finish(resultsRef.current);return;}
+  setMiss(null);
   if(stage>=clueCount-1){settle(0,0,'Revealed.');return;}
   setWrong(w=>{const n=[...w];n[stage]='';return n;});setStage(stage+1);playJuice('clue');
   setAnnounce(`Clue ${stage+2} of ${clueCount}, worth ${pointsForClue(stage+1)} points: ${movie.clues[stage+1]}`);
@@ -112,7 +117,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  function next(){
   if(!over)return;
   if(idx+1>=total||(survival&&survivalOver(resultsRef.current))){finish(resultsRef.current);return;}
-  const n=idx+1,up=survival&&survivalLevelUp(n);setIdx(n);setStage(0);if(!blitz)setGuess('');setWrong([]);setOver(null);setLevelUp(up);
+  const n=idx+1,up=survival&&survivalLevelUp(n);setIdx(n);setStage(0);if(!blitz)setGuess('');setWrong([]);setOver(null);setLevelUp(up);setMiss(null);titleShownAt.current=clock();
   setAnnounce(`${up?`Level up. ${survivalRules(n).seconds} seconds a title${survivalRules(n).clueCount===2?', and only two clues':''}. `:''}Round ${n+1} of ${effLength===0?'endless':total}. Clue 1: ${movies[deck[n]].clues[0]}`);
  }
  useEffect(()=>{advanceRef.current=()=>{if(phaseRef.current==='run'&&blitzRemainingMs(startedAt.current,Date.now())>0)next();else finish(resultsRef.current);};});
@@ -181,16 +186,25 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    {survival&&levelUp&&!over&&rules&&<p className="survival-levelup" aria-hidden="true">LEVEL UP · {rules.seconds}s a title{rules.clueCount===2?' · clue 3 removed':''}</p>}
    <StreakBadge streak={streak}/>
    <h2 className="practice-question">{movie.region==='tv'?'Which show is this?':'Which movie is this?'}</h2>
-   {over&&<div ref={revealCard} className="practice-reveal" data-solved={over.points>0} data-flash={blitz}>
-    <span className="practice-eyebrow">{over.points?`SOLVED ON CLUE ${over.solvedOn}`:'THE ANSWER'}</span>
-    <h2>{over.title}</h2>
-    <p className="practice-meta">{over.year} · {over.language}</p>
-    <div className="practice-gain">{over.points?`+${over.points}`:'+0'}<span>points</span></div>
-    {runPeek&&!!over.bonus&&<p className="peek-bonus-line">🖼️ Includes +{over.bonus} Poster Peek bonus</p>}
-    {survival&&over.points<=0&&<p className="survival-lost" role="status">{lives>0?`−1 ❤️ · ${lives} ${lives===1?'life':'lives'} left`:'No hearts left. Game over.'}</p>}
-   </div>}
+   {over&&(()=>{const slug=!runPeek?posters?.get(deck[idx]):undefined,record=!!best&&best.score>0&&summary.total>best.score&&summary.total-over.points<=best.score;return <div key={idx} ref={revealCard} className="practice-reveal solo-reveal" data-solved={over.points>0} data-clue={over.solvedOn} data-flash={blitz}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {slug&&<img className="solo-poster" src={posterUrl(slug)} alt="" onError={e=>{e.currentTarget.hidden=true;}}/>}
+    <div className="solo-answer">
+     <span className="solo-verdict">{verdicts[over.points?over.solvedOn:0]}</span>
+     <span className="practice-eyebrow">{over.points?`SOLVED ON CLUE ${over.solvedOn}${over.ms!==undefined?` · ${solveTime(over.ms)}`:''}`:'THE ANSWER'}</span>
+     <h2>{over.title}</h2>
+     <p className="practice-meta">{over.year} · {over.language}</p>
+     <div className="practice-gain">{over.points?`+${over.points}`:'+0'}<span>points</span></div>
+     {runPeek&&!!over.bonus&&<p className="peek-bonus-line">🖼️ Includes +{over.bonus} Poster Peek bonus</p>}
+     {!over.points&&miss&&<p className="solo-miss-line">You said {miss.title}.{miss.near?` ${nearMissText[miss.near]}`:''}</p>}
+     {streak>1&&<p className="solo-streak-line">🔥 {streak} in a row</p>}
+     {record&&<p className="solo-record">🏆 You just passed your best ({best.score})</p>}
+     {survival&&over.points<=0&&<p className="survival-lost" role="status">{lives>0?`−1 ❤️ · ${lives} ${lives===1?'life':'lives'} left`:'No hearts left. Game over.'}</p>}
+    </div>
+   </div>;})()}
    {(()=>{const slug=runPeek?posters?.get(deck[idx]):undefined,cluesBlock=<div ref={clueList} className="clues practice-clues">{[0,1,2].map(i=>survival&&clueCount===2&&i===2&&!over?<div key={i} className="clue locked survival-removed"><span className="clue-num">03</span><div><span className="clue-points">REMOVED</span><p><Lock size={14} aria-hidden="true"/> No third clue at this level</p></div></div>:<div key={i} className={`clue ${over?'':i>stage?'locked':i===stage?'active':''}`}><span className="clue-num">0{i+1}</span><div><span className="clue-points">{pointsForClue(i)} POINTS</span><p>{over||i<=stage?movie.clues[i]:<><Lock size={14} aria-hidden="true"/> Still under wraps</>}</p>{i<stage&&!over&&<p className="practice-attempt">{wrong[i]?`Not quite: ${wrong[i]}`:'Skipped'}</p>}</div></div>)}</div>;return slug?<div className="peek-stage"><PosterPeek key={`${idx}:${slug}`} slug={slug} stage={stage} revealed={!!over} title={movie.title}/>{cluesBlock}</div>:cluesBlock;})()}
    <div className="solo-dock" data-over={!!over}>
+    {!over&&miss&&<p key={stage} className="solo-miss" data-near={!!miss.near}>{miss.near?nearMissText[miss.near]:`Nope, not ${miss.title}.`} <span>Here’s another clue.</span></p>}
     <form onSubmit={e=>{e.preventDefault();if(!over)submit();else if(!blitz&&!guess.trim()&&clock()-settledAt.current>500)next();}}>
      <label htmlFor="practice-guess" className="practice-label">{!over?`Your guess for clue ${stage+1}`:blitz?'Keep typing, next title is coming':'Press Enter for the next one'}</label>
      <div className="guess-row"><MovieTitleInput inputRef={field} id="practice-guess" value={guess} onChange={setGuess} placeholder={over?'Ready when you are…':'Trust your memory…'} disabled={false}/>
