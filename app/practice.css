@@ -228,3 +228,12 @@ body:has(.solo-dock) .pg-toasts{bottom:auto;top:76px}
  .practice-area .solo-stats>div:nth-child(n+4){grid-column:span 3}
  .practice-area .solo-stats b{font-size:22px}
 }
+/* Narrow phones: the score and both result buttons stay inside their boxes. */
+.practice-area .solo-answer{flex:1}
+.practice-area .solo-again button{white-space:nowrap}
+@media (max-width:640px){
+ .practice-area .solo-poster{width:80px}
+ .practice-area .solo-reveal .practice-gain{font-size:32px}
+ .practice-area .solo-reveal .practice-gain span{font-size:11px;margin-left:6px;letter-spacing:.08em}
+ .practice-area .solo-again button{font-size:14px;gap:6px;padding:0 6px}
+}
