@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readdirSync,readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-import {d1FromLibsql,redactSecrets,wrapDatabaseError} from '../lib/libsql-d1.ts';
+import {d1FromLibsql,ensureSchema,migrationStatements,migrationsTable,redactSecrets,wrapDatabaseError} from '../lib/libsql-d1.ts';
 import {registerPlayer,submitScore,readBoard} from '../lib/leaderboard-server.ts';
 
 function shimClient(){
@@ -30,13 +30,33 @@ console.log(createClient?'libsql-d1: using the real @libsql/client':'libsql-d1: 
 const migrations=readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort().map(name=>({name,sql:readFileSync(new URL('../drizzle/'+name,import.meta.url),'utf8')}));
 assert.ok(migrations.length>=2,'both drizzle migrations are found');
 
-/** Creates the production tables from the drizzle migrations. */
-async function ensureSchema(client){for(const m of migrations)for(const sql of m.sql.split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean))await client.execute({sql:sql.replace(/^CREATE (TABLE|UNIQUE INDEX|INDEX) /,'CREATE $1 IF NOT EXISTS '),args:[]});}
+// ---- Migration statements are split and made idempotent ----
+const split=migrationStatements('CREATE TABLE `a` (x int);\n--> statement-breakpoint\nCREATE UNIQUE INDEX `i` ON `a` (`x`);--> statement-breakpoint\nCREATE INDEX IF NOT EXISTS `j` ON `a` (`x`);');
+assert.deepEqual(split,['CREATE TABLE IF NOT EXISTS `a` (x int)','CREATE UNIQUE INDEX IF NOT EXISTS `i` ON `a` (`x`)','CREATE INDEX IF NOT EXISTS `j` ON `a` (`x`)']);
+for(const m of migrations)for(const s of migrationStatements(m.sql))assert.match(s,/^CREATE (TABLE|(UNIQUE )?INDEX) IF NOT EXISTS /,`${m.name}: ${s.slice(0,60)}`);
+
+// ---- Schema bootstrap ----
+{
+ const client=fresh();
+ assert.deepEqual(await ensureSchema(client,migrations,1),migrations.map(m=>m.name));
+ assert.deepEqual(await ensureSchema(client,migrations,2),[],'a second cold start applies nothing');
+ const tables=(await client.execute({sql:"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name",args:[]})).rows.map(r=>r[0]);
+ for(const t of ['rooms','leaderboard_entries','leaderboard_players',migrationsTable])assert.ok(tables.includes(t),t);
+ // A database created by hand (or by an older bootstrap) without the record table still bootstraps cleanly.
+ const other=fresh();
+ for(const m of migrations)for(const s of migrationStatements(m.sql))await other.execute({sql:s,args:[]});
+ assert.deepEqual(await ensureSchema(other,migrations),migrations.map(m=>m.name));
+ // Concurrent cold starts on one database never fail.
+ const shared=fresh();
+ const results=await Promise.all([ensureSchema(shared,migrations),ensureSchema(shared,migrations),ensureSchema(shared,migrations)]);
+ assert.ok(results.every(r=>Array.isArray(r)));
+ assert.equal((await shared.execute({sql:`SELECT COUNT(*) AS n FROM ${migrationsTable}`,args:[]})).rows[0][0],migrations.length);
+}
 
 // ---- The D1 surface the routes use ----
 const client=fresh();
 let readyCalls=0;
-const db=d1FromLibsql(client,{ready:async()=>{readyCalls++;await ensureSchema(client);}});
+const db=d1FromLibsql(client,{ready:async()=>{readyCalls++;await ensureSchema(client,migrations);}});
 const session=db.withSession('first-primary');
 assert.equal(typeof session.getBookmark,'function');
 const insert=session.prepare('INSERT OR IGNORE INTO rooms (code,state,version,created) VALUES (?,?,0,?)');
@@ -94,7 +114,7 @@ const wrapped=wrapDatabaseError(new Error('boom'));assert.equal(wrapped.message,
 {
  const now=Date.UTC(2026,11,20,12);
  const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`,secret=n=>String(n).padStart(2,'0').repeat(16);
- const raw=fresh();await ensureSchema(raw);const board=d1FromLibsql(raw);
+ const raw=fresh();await ensureSchema(raw,migrations);const board=d1FromLibsql(raw);
  const alice=await registerPlayer(board,{playerId:uuid(1),token:secret(1),nickname:'Alice'},now,()=>0.5);
  assert.equal(alice.nickname,'Alice#5500');
  const nick=await registerPlayer(board,{playerId:uuid(2),token:secret(2),nickname:'Alice'},now,(()=>{let i=0;return ()=>i++===0?0.5:0.25;})());

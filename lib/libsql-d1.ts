@@ -130,3 +130,34 @@ async function sequential(c: LibsqlLike, stmts: LibsqlStatement[]) {
  for (const stmt of stmts) out.push(await c.execute(stmt));
  return out;
 }
+
+/* ---------- Schema bootstrap ---------- */
+
+export type Migration = {name: string; sql: string};
+export const migrationsTable = '_three_clues_migrations';
+
+/** Splits a drizzle migration into statements and makes CREATE TABLE / CREATE INDEX idempotent. */
+export function migrationStatements(sql: string) {
+ return sql.split(/-->\s*statement-breakpoint/)
+  .map(part => part.trim().replace(/;\s*$/, '').trim())
+  .filter(Boolean)
+  .map(part => part
+   .replace(/^CREATE\s+TABLE\s+(?!IF\s+NOT\s+EXISTS)/i, 'CREATE TABLE IF NOT EXISTS ')
+   .replace(/^CREATE\s+(UNIQUE\s+)?INDEX\s+(?!IF\s+NOT\s+EXISTS)/i, (_m, unique: string | undefined) => `CREATE ${unique ? 'UNIQUE ' : ''}INDEX IF NOT EXISTS `));
+}
+
+/** Applies every migration that this database has not recorded yet, each one atomically.
+    Safe to run from several cold starts at once: the statements are idempotent and the record is INSERT OR IGNORE. */
+export async function ensureSchema(client: LibsqlLike, migrations: Migration[], now = Date.now()) {
+ await client.execute({sql: `CREATE TABLE IF NOT EXISTS ${migrationsTable} (name TEXT PRIMARY KEY NOT NULL, applied_at INTEGER NOT NULL)`, args: []});
+ const done = new Set((await client.execute({sql: `SELECT name FROM ${migrationsTable}`, args: []})).rows.map(row => String(row[0])));
+ const applied: string[] = [];
+ for (const migration of [...migrations].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+  if (done.has(migration.name)) continue;
+  const stmts: LibsqlStatement[] = [...migrationStatements(migration.sql).map(sql => ({sql, args: []})), {sql: `INSERT OR IGNORE INTO ${migrationsTable} (name, applied_at) VALUES (?, ?)`, args: [migration.name, now]}];
+  if (client.batch) await client.batch(stmts, 'write');
+  else await sequential(client, stmts);
+  applied.push(migration.name);
+ }
+ return applied;
+}
