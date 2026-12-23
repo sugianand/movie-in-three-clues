@@ -26,7 +26,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const [deck,setDeck]=useState<number[]>([]),[idx,setIdx]=useState(0),[stage,setStage]=useState(0),[guess,setGuess]=useState('');
  const [wrong,setWrong]=useState<string[]>([]),[over,setOver]=useState<PracticeRound|null>(null),[results,setResults]=useState<PracticeRound[]>([]);
  const [mode,setMode]=useState<PracticeMode>('classic'),[titleLeft,setTitleLeft]=useState(0),[levelUp,setLevelUp]=useState(false),[remaining,setRemaining]=useState(blitzDurationMs),[shareNote,setShareNote]=useState(''),[shareFallback,setShareFallback]=useState('');
- const titleStart=useRef(0),timeUpRef=useRef<()=>void>(()=>{}),startedAt=useRef(0),resultsRef=useRef<PracticeRound[]>([]),phaseRef=useRef<'setup'|'run'|'end'>('setup'),flashTimer=useRef<ReturnType<typeof setTimeout>>(undefined),urgentSaid=useRef(false);
+ const titleStart=useRef(0),timeUpRef=useRef<()=>void>(()=>{}),startedAt=useRef(0),resultsRef=useRef<PracticeRound[]>([]),phaseRef=useRef<'setup'|'run'|'end'>('setup'),flashTimer=useRef<ReturnType<typeof setTimeout>>(undefined),urgentSaid=useRef(false),settledAt=useRef(0),hud=useRef<HTMLDivElement>(null),revealCard=useRef<HTMLDivElement>(null),clueList=useRef<HTMLDivElement>(null);
  const [peek,setPeek]=useState(false),[runPeek,setRunPeek]=useState(false),[posterIndex,setPosterIndex]=useState<PosterIndex|null>(null),[peekFailed,setPeekFailed]=useState(false);
  const blitz=mode==='blitz',survival=mode==='survival',progressMode:PracticeMode=blitz?'blitz':survival?'survival':'classic';
  usePrimeJuice();
@@ -53,10 +53,14 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   const o={preventScroll:true};
   if(phase==='setup')heading.current?.focus(o);
   else if(phase==='end')endHeading.current?.focus(o);
-  else if(over)nextButton.current?.focus();
+  // On phones a box that still has the keyboard up keeps it, so the next title starts with no extra tap.
+  else if(over){if(!(document.activeElement===field.current&&window.matchMedia('(pointer:coarse)').matches))nextButton.current?.focus(o);}
   else field.current?.focus(o);
  },[phase,idx,over]);
- useEffect(()=>{window.scrollTo({top:0});},[phase,idx]);
+ useEffect(()=>{if(phase!=='run')window.scrollTo({top:0});else hud.current?.scrollIntoView({block:'start'});},[phase,idx]);
+ useEffect(()=>{if(over)revealCard.current?.scrollIntoView({block:'nearest'});},[over]);
+ // A new clue can land under the guess dock or the phone keyboard.
+ useEffect(()=>{if(stage>0&&!over)clueList.current?.querySelector('.clue.active')?.scrollIntoView({block:'nearest'});},[stage,over]);
  const count=poolCount(pool,era,only),rounds=effLength===0?count:Math.min(effLength,count);
  function start(){
   clearTimeout(flashTimer.current);
@@ -72,7 +76,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   if(!movie)return;
   const bonus=runPeek&&base>0?peekBonus(solvedOn):0,points=base+bonus;
   const round:PracticeRound={title:movie.title,year:movie.year,language:movie.language,points,solvedOn,...(runPeek?{bonus}:{})};
-  setOver(round);resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
+  setOver(round);settledAt.current=clock();resultsRef.current=[...resultsRef.current,round];setResults(resultsRef.current);setGuess('');
   if(points>0)juice('correct',{points,streak:currentStreak(resultsRef.current)});else if(lead.startsWith('Not quite')||survival)juice('wrong');
   awardProgress({kind:'round',id:`p${startedAt.current}:${resultsRef.current.length}`,at:clock(),mode:progressMode,solvedOn:points>0?solvedOn:0,streak:currentStreak(resultsRef.current),tv:movie.region==='tv',index:idx});
   const left=survival?survivalLives(resultsRef.current):0;
@@ -108,7 +112,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  function next(){
   if(!over)return;
   if(idx+1>=total||(survival&&survivalOver(resultsRef.current))){finish(resultsRef.current);return;}
-  const n=idx+1,up=survival&&survivalLevelUp(n);setIdx(n);setStage(0);setGuess('');setWrong([]);setOver(null);setLevelUp(up);
+  const n=idx+1,up=survival&&survivalLevelUp(n);setIdx(n);setStage(0);if(!blitz)setGuess('');setWrong([]);setOver(null);setLevelUp(up);
   setAnnounce(`${up?`Level up. ${survivalRules(n).seconds} seconds a title${survivalRules(n).clueCount===2?', and only two clues':''}. `:''}Round ${n+1} of ${effLength===0?'endless':total}. Clue 1: ${movies[deck[n]].clues[0]}`);
  }
  useEffect(()=>{advanceRef.current=()=>{if(phaseRef.current==='run'&&blitzRemainingMs(startedAt.current,Date.now())>0)next();else finish(resultsRef.current);};});
@@ -146,7 +150,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const summary=summarize(results),streak=currentStreak(results),best=bestFor(bests,pool,mode,phase==='setup'?peekReady:runPeek),urgent=blitz&&blitzUrgent(remaining),lives=survivalLives(results),titleUrgent=survival&&!over&&titleLeft<=5000;
  return <section className="practice-area" aria-labelledby="practice-title">
   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce}</p>
-  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{runPeek?'🖼️ PEEK · ':''}{blitz?'BLITZ · ':survival?'SURVIVAL · ':''}{poolLabel(pool).toUpperCase()}</span>}</div>
+  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{runPeek?'🖼️ PEEK · ':''}{blitz?'BLITZ · ':survival?'SURVIVAL · ':''}{poolLabel(pool).toUpperCase()}</span>}{phase==='run'&&(blitz||survival||length===0)&&<button type="button" className="text-button practice-end" onClick={()=>finish(resultsRef.current)}>End run</button>}</div>
   {phase==='setup'&&<div className="practice-panel">
    <span className="practice-eyebrow">{blitz?'BEAT THE CLOCK. JUST YOU.':survival?'HOW LONG CAN YOU LAST?':'NO TIMER. NO ROOM. JUST YOU.'}</span>
    <h1 id="practice-title" tabIndex={-1} ref={heading}>SOLO <em>PRACTICE.</em></h1>
@@ -165,35 +169,35 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
     <p className="practice-lede solo-rule" role="status"><Dices size={16} aria-hidden="true"/> {count} {pool==='tv'?'shows':'titles'} {peekReady?'with posters ':''}in this pool</p>
    </div>}
   </div>}
-  {phase==='run'&&movie&&<div className="practice-panel">
+  {phase==='run'&&movie&&<div className="practice-panel solo-run">
    <h1 id="practice-title" className="sr-only">Solo practice</h1>
-   <div className="practice-score" aria-label="Score">
+   <div ref={hud} className="practice-score" aria-label="Score">
     {blitz?<div className="practice-timer" data-urgent={urgent} role="timer" aria-label="Time left"><b>{formatClock(remaining)}</b><span>Timer keeps running</span></div>:<div><b>{effLength===0?`${idx+1}`:`${idx+1}/${total}`}</b><span>{survival?'Title':'Round'}</span></div>}
     {survival&&<div className="survival-lives" role="img" aria-label={`Lives: ${lives} of ${survivalMaxLives}`} data-lost={over&&over.points<=0}><b aria-hidden="true">{[...Array(survivalMaxLives)].map((_,i)=><span key={i} className="survival-heart" data-on={i<lives} data-just-lost={over!==null&&over.points<=0&&i===lives}>{i<lives?'❤️':'🖤'}</span>)}</b><span>Lives</span></div>}
     <div><b>{summary.total}</b><span>Points</span></div>
     <div><b><Flame size={22} aria-hidden="true"/>{streak}</b><span>Streak</span></div>
-    {(blitz||survival||length===0)&&<button type="button" className="text-button practice-end" onClick={()=>finish(resultsRef.current)}>End run</button>}
    </div>
    {survival&&!over&&rules&&<div className="survival-timer" data-urgent={titleUrgent} role="timer" aria-label="Time left for this title"><div className="survival-timer-bar"><i style={{width:`${Math.min(100,titleLeft/survivalTimeMs(idx)*100)}%`}}/></div><span>{Math.ceil(titleLeft/1000)}s · LEVEL {rules.tier+1}{rules.clueCount===2?' · 2 CLUES':''}</span></div>}
    {survival&&levelUp&&!over&&rules&&<p className="survival-levelup" aria-hidden="true">LEVEL UP · {rules.seconds}s a title{rules.clueCount===2?' · clue 3 removed':''}</p>}
    <StreakBadge streak={streak}/>
    <h2 className="practice-question">{movie.region==='tv'?'Which show is this?':'Which movie is this?'}</h2>
-   {(()=>{const slug=runPeek?posters?.get(deck[idx]):undefined,cluesBlock=<div className="clues practice-clues">{[0,1,2].map(i=>survival&&clueCount===2&&i===2&&!over?<div key={i} className="clue locked survival-removed"><span className="clue-num">03</span><div><span className="clue-points">REMOVED</span><p><Lock size={14} aria-hidden="true"/> No third clue at this level</p></div></div>:<div key={i} className={`clue ${over?'':i>stage?'locked':i===stage?'active':''}`}><span className="clue-num">0{i+1}</span><div><span className="clue-points">{pointsForClue(i)} POINTS</span><p>{over||i<=stage?movie.clues[i]:<><Lock size={14} aria-hidden="true"/> Still under wraps</>}</p>{i<stage&&!over&&<p className="practice-attempt">{wrong[i]?`Not quite: ${wrong[i]}`:'Skipped'}</p>}</div></div>)}</div>;return slug?<div className="peek-stage"><PosterPeek key={`${idx}:${slug}`} slug={slug} stage={stage} revealed={!!over} title={movie.title}/>{cluesBlock}</div>:cluesBlock;})()}
-   {over?<div className="practice-reveal" data-solved={over.points>0} data-flash={blitz}>
+   {over&&<div ref={revealCard} className="practice-reveal" data-solved={over.points>0} data-flash={blitz}>
     <span className="practice-eyebrow">{over.points?`SOLVED ON CLUE ${over.solvedOn}`:'THE ANSWER'}</span>
     <h2>{over.title}</h2>
     <p className="practice-meta">{over.year} · {over.language}</p>
     <div className="practice-gain">{over.points?`+${over.points}`:'+0'}<span>points</span></div>
     {runPeek&&!!over.bonus&&<p className="peek-bonus-line">🖼️ Includes +{over.bonus} Poster Peek bonus</p>}
     {survival&&over.points<=0&&<p className="survival-lost" role="status">{lives>0?`−1 ❤️ · ${lives} ${lives===1?'life':'lives'} left`:'No hearts left. Game over.'}</p>}
-    {!blitz&&<button type="button" ref={nextButton} className="practice-primary" onClick={next}>{idx+1>=total||(survival&&lives<=0)?'See results':'Next round'}</button>}
-   </div>:<>
-    <form onSubmit={e=>{e.preventDefault();submit();}}>
-     <label htmlFor="practice-guess" className="practice-label">Your guess for clue {stage+1}</label>
-     <div className="guess-row"><MovieTitleInput inputRef={field} id="practice-guess" value={guess} onChange={setGuess} placeholder="Trust your memory…" disabled={false}/><button type="submit" className="practice-primary" disabled={!guess.trim()}>Guess</button></div>
+   </div>}
+   {(()=>{const slug=runPeek?posters?.get(deck[idx]):undefined,cluesBlock=<div ref={clueList} className="clues practice-clues">{[0,1,2].map(i=>survival&&clueCount===2&&i===2&&!over?<div key={i} className="clue locked survival-removed"><span className="clue-num">03</span><div><span className="clue-points">REMOVED</span><p><Lock size={14} aria-hidden="true"/> No third clue at this level</p></div></div>:<div key={i} className={`clue ${over?'':i>stage?'locked':i===stage?'active':''}`}><span className="clue-num">0{i+1}</span><div><span className="clue-points">{pointsForClue(i)} POINTS</span><p>{over||i<=stage?movie.clues[i]:<><Lock size={14} aria-hidden="true"/> Still under wraps</>}</p>{i<stage&&!over&&<p className="practice-attempt">{wrong[i]?`Not quite: ${wrong[i]}`:'Skipped'}</p>}</div></div>)}</div>;return slug?<div className="peek-stage"><PosterPeek key={`${idx}:${slug}`} slug={slug} stage={stage} revealed={!!over} title={movie.title}/>{cluesBlock}</div>:cluesBlock;})()}
+   <div className="solo-dock" data-over={!!over}>
+    <form onSubmit={e=>{e.preventDefault();if(!over)submit();else if(!blitz&&!guess.trim()&&clock()-settledAt.current>500)next();}}>
+     <label htmlFor="practice-guess" className="practice-label">{!over?`Your guess for clue ${stage+1}`:blitz?'Keep typing, next title is coming':'Press Enter for the next one'}</label>
+     <div className="guess-row"><MovieTitleInput inputRef={field} id="practice-guess" value={guess} onChange={setGuess} placeholder={over?'Ready when you are…':'Trust your memory…'} disabled={false}/>
+      {over&&!blitz?<button type="button" ref={nextButton} className="practice-primary" onPointerDown={e=>e.preventDefault()} onClick={next}>{idx+1>=total||(survival&&lives<=0)?'See results':'Next round'}</button>:<button type="submit" className="practice-primary" disabled={!!over||!guess.trim()}>Guess</button>}</div>
     </form>
-    <button type="button" className="text-button practice-skip" onClick={reveal}>{stage<2?<span>Reveal next clue · worth <Tick value={pointsForClue(stage+1)}/> pts</span>:blitz?'Skip and show the answer':'Give up and show the answer'}</button>
-   </>}
+    {!over&&<button type="button" className="text-button practice-skip" onPointerDown={e=>e.preventDefault()} onClick={reveal}>{stage<clueCount-1?<span>Reveal next clue · worth <Tick value={pointsForClue(stage+1)}/> pts</span>:blitz?'Skip and show the answer':'Give up and show the answer'}</button>}
+   </div>
   </div>}
   {phase==='end'&&<div className="practice-panel practice-end-panel">
    <span className="practice-eyebrow">{blitz?"TIME'S UP":survival?'GAME OVER':'RUN COMPLETE'} · {poolLabel(pool).toUpperCase()}</span>

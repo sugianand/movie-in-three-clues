@@ -142,3 +142,38 @@
  .practice-area .solo-coach{grid-template-columns:1fr;gap:6px}
  .practice-area .solo-coach li{padding:6px 10px}
 }
+
+/* Solo round: one-row score, slim locked clues, and a guess dock that stays in reach above the keyboard. */
+.practice-area .solo-run{gap:12px}
+.practice-area .solo-run .practice-score{display:flex;flex-wrap:nowrap;gap:8px;scroll-margin-top:84px}
+.practice-area .solo-run .practice-score>div{flex:1 1 0;min-width:0;padding:8px 12px}
+.practice-area .solo-run .practice-score>.practice-timer{flex:1.7 1 0}
+.practice-area .solo-run .practice-score b{font-size:26px;min-height:30px}
+.practice-area .solo-run .practice-timer b{font-size:32px}
+.practice-area .solo-run .practice-question{font-size:clamp(20px,3vw,28px)}
+.practice-area .solo-run .clue.locked{padding:6px 18px;align-items:center}
+.practice-area .solo-run .clue.locked .clue-num{font-size:18px}
+.practice-area .solo-run .clue.locked>div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;flex-wrap:wrap}
+.practice-area .solo-run .clue.locked p{margin:0;font-size:13px}
+.practice-area .solo-run .clue{scroll-margin:90px 0 190px}
+.practice-area .practice-reveal{scroll-margin:84px 0 170px}
+.practice-area .solo-dock{position:sticky;bottom:8px;z-index:20;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:rgba(10,12,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.practice-area .solo-dock .practice-label{margin-bottom:6px}
+.practice-area .solo-dock .practice-skip{align-self:stretch}
+.practice-area .solo-dock .title-autocomplete ul{top:auto;bottom:calc(100% + 6px);max-height:min(240px,32dvh)}
+.practice-area .practice-nav .practice-end{margin-left:auto}
+@media (max-width:640px){
+ .practice-area .solo-run{padding:12px 10px;gap:10px}
+ .practice-area .solo-run .practice-score>div{padding:6px 8px}
+ .practice-area .solo-run .practice-score b{font-size:20px}
+ .practice-area .solo-run .practice-timer b{font-size:26px}
+ .practice-area .solo-run .practice-score .practice-timer span{display:none}
+ .practice-area .solo-run .survival-heart{font-size:13px}
+ .practice-area .solo-run .clue.locked{padding:4px 12px}
+ .practice-area .solo-dock{bottom:4px;margin:0 -4px;padding:8px;gap:6px}
+ .practice-area .solo-dock .practice-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .practice-area .solo-dock .guess-row{flex-direction:row;gap:8px}
+ .practice-area .solo-dock .guess-row>*:first-child{width:auto}
+ .practice-area .solo-dock .guess-row .practice-primary{width:auto;padding:0 18px}
+ .practice-area .solo-dock .practice-skip{min-height:40px;font-size:13px}
+}
