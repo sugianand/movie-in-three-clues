@@ -36,11 +36,12 @@
  .practice-area .survival-heart[data-just-lost=true],.practice-area .survival-timer[data-urgent=true] .survival-timer-bar i,.practice-area .survival-levelup{animation:none}
 }
 @media (max-width:640px){
- .practice-area .mode-cards{grid-template-columns:1fr}
- .practice-area .mode-card{min-height:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:4px;align-items:center}
- .practice-area .mode-icon{grid-row:1/3}
- .practice-area .mode-tag{grid-column:3;grid-row:1}
- .practice-area .mode-blurb{grid-column:2/4}
+ .practice-area .mode-cards{gap:8px}
+ .practice-area .mode-card{min-height:104px;align-items:center;justify-content:center;text-align:center;padding:12px 4px;border-radius:16px}
+ .practice-area .mode-name{font-size:clamp(12px,3.6vw,18px)}
+ .practice-area .mode-tag{padding:4px 6px;font-size:9.5px;letter-spacing:.04em}
+ /* The line under the cards explains the picked mode, so the card text stays for screen readers only. */
+ .practice-area .mode-blurb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
 /* Share image card */
@@ -53,10 +54,3 @@
 .share-card-note{margin:0;font-size:13px;color:#c9cfdb}
 .share-card button:focus-visible,.share-card a:focus-visible{outline:3px solid #8ea5ff;outline-offset:2px}
 @media (max-width:420px){.share-card-actions>*{flex:1 1 100%;justify-content:center}}
-/* Narrow phones: "Survival" and its tag do not fit on one line, so the tag drops below the name. */
-@media(max-width:420px){
- .practice-area .mode-card{grid-template-columns:auto 1fr}
- .practice-area .mode-tag{grid-column:2;grid-row:2;justify-self:start}
- .practice-area .mode-blurb{grid-column:2;grid-row:3}
- .practice-area .mode-icon{grid-row:1/4}
-}

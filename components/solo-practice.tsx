@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Dices,Flame,Lock,Share2,Timer,Trophy} from 'lucide-react';
+import {ChevronDown,Dices,Flame,Lock,Share2,SlidersHorizontal,Trophy} from 'lucide-react';
+import {parseSetup,setupSummary,soloDefaults,soloSetupKey} from '@/lib/solo';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
 import {juice} from '@/lib/juice';
@@ -16,6 +17,7 @@ import {SubmitScorePrompt} from '@/components/leaderboard';
 import {practicePools,practiceEras,practiceLengths,poolCount,buildDeck,runLength,resolveGuess,guessMatches,pointsForClue,summarize,currentStreak,updateBest,readBests,writeBests,bestFor,blitzDurationMs,blitzRemainingMs,blitzUrgent,formatClock,blitzFlashFor,buildShareText,type PracticeMode,type PracticePool,type PracticeEra,type PracticeLength,type PracticeRound,type PracticeBests} from '@/lib/practice';
 
 const clock=()=>Date.now();
+const coachSteps=['Read one clue','Name the title','Fewer clues, more points'];
 const modeCards=[{value:'classic',icon:'🎬',name:'Classic',tag:'Chill',blurb:'No timer. 5, 10 or endless rounds. Warm up at your own pace.'},{value:'blitz',icon:'⚡',name:'Blitz',tag:'90 seconds',blurb:'One clock for the whole run. Solve as many as you can before it hits zero.'},{value:'survival',icon:'❤️',name:'Survival',tag:'3 lives',blurb:'Endless titles. Every miss costs a heart, and it gets harder every 5 titles.'}] as const;
 const poolLabel=(pool:PracticePool)=>practicePools.find(p=>p.value===pool)?.label??'';
 export function SoloPractice({onBack}:{onBack:()=>void}){
@@ -28,9 +30,14 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const [peek,setPeek]=useState(false),[runPeek,setRunPeek]=useState(false),[posterIndex,setPosterIndex]=useState<PosterIndex|null>(null),[peekFailed,setPeekFailed]=useState(false);
  const blitz=mode==='blitz',survival=mode==='survival',progressMode:PracticeMode=blitz?'blitz':survival?'survival':'classic';
  usePrimeJuice();
+ const [custom,setCustom]=useState(false),[firstRun,setFirstRun]=useState(false);
  const [bests,setBests]=useState<PracticeBests>({}),[newBest,setNewBest]=useState(false),[announce,setAnnounce]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),field=useRef<HTMLInputElement>(null),nextButton=useRef<HTMLButtonElement>(null),endHeading=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{try{setBests(readBests(localStorage));}catch{}},[]);
+ useEffect(()=>{try{
+  setBests(readBests(localStorage));
+  const raw=localStorage.getItem(soloSetupKey);setFirstRun(!raw);
+  const s=raw?parseSetup(raw):soloDefaults;setMode(s.mode);setPool(s.pool);setEra(s.era);setLength(s.length);setPeek(s.peek);
+ }catch{}},[]);
  useEffect(()=>{
   if(!peek||posterIndex)return;
   let live=true;
@@ -55,7 +62,8 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   clearTimeout(flashTimer.current);
   const next=buildDeck(pool,era,effLength,Math.random,only);
   if(!next.length)return;
-  setRunPeek(peekReady);
+  setRunPeek(peekReady);setFirstRun(false);
+  try{localStorage.setItem(soloSetupKey,JSON.stringify({mode,pool,era,length,peek}));}catch{}
   setDeck(next);setIdx(0);setStage(0);setGuess('');setWrong([]);setOver(null);setResults([]);setNewBest(false);setShareNote('');setShareFallback('');
   resultsRef.current=[];phaseRef.current='run';urgentSaid.current=false;startedAt.current=Date.now();setRemaining(blitzDurationMs);
   setLevelUp(false);setAnnounce(`${peekReady?'Poster Peek is on. The poster sharpens with every clue. ':''}${blitz?'Blitz started, 90 seconds. ':survival?'Survival started. 3 lives. ':''}Round 1 of ${effLength===0?'endless':next.length}. Clue 1: ${movies[next[0]].clues[0]}`);setPhase('run');
@@ -142,16 +150,20 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
   {phase==='setup'&&<div className="practice-panel">
    <span className="practice-eyebrow">{blitz?'BEAT THE CLOCK. JUST YOU.':survival?'HOW LONG CAN YOU LAST?':'NO TIMER. NO ROOM. JUST YOU.'}</span>
    <h1 id="practice-title" tabIndex={-1} ref={heading}>SOLO <em>PRACTICE.</em></h1>
-   <p className="practice-lede">Three clues per title, revealed when you ask. Warm up on a pool you choose.</p>
+   {firstRun?<ol className="solo-coach" aria-label="How to play">{coachSteps.map((step,i)=><li key={step}><b aria-hidden="true">{i+1}</b>{step}</li>)}</ol>:<p className="practice-lede">Three clues per title, revealed when you ask. Fewer clues, more points.</p>}
    {modePicker}
-   {blitz&&<p className="practice-lede practice-blitz-note"><Timer size={16} aria-hidden="true"/> 90 seconds on the clock. Solve as many titles as you can. A wrong guess or skip reveals the next clue; miss clue 3 and the next title starts at once. Timer keeps running, even if you switch tabs.</p>}
-   {survival&&<p className="practice-lede practice-blitz-note mode-note"><span aria-hidden="true">❤️</span> {survivalMaxLives} lives. A miss, a skip or a timeout costs one. Every 5 titles the timer gets shorter ({survivalRules(0).seconds}s down to {survivalRules(99).seconds}s), and from title 16 the easiest clue is gone. The run ends at zero hearts.</p>}
-   {choice('Pool',practicePools,pool,setPool)}
-   {choice('Release era',practiceEras,era,setEra)}
-   {!blitz&&!survival&&choice('Run length',practiceLengths,length,v=>setLength(v as PracticeLength))}
-   <div className="peek-toggle" data-on={peek}><button type="button" role="switch" aria-checked={peek} id="peek-switch" aria-describedby="peek-desc" onClick={()=>{setPeekFailed(false);setPeek(v=>!v);}}><span className="peek-toggle-icon" aria-hidden="true">🖼️</span><span className="peek-toggle-text"><b>Poster Peek</b><span id="peek-desc">The poster sharpens with every clue. Bonus points for solving early (+{peekBonus(1)} on clue 1). Only titles with a poster are used.</span></span><span className="peek-switch" aria-hidden="true"><i/></span></button>{peek&&!posterIndex&&<p className="peek-note" role="status">Loading posters…</p>}{peekFailed&&!peek&&<p className="peek-note" role="status">Couldn’t load the poster list. Poster Peek is off.</p>}{peekReady&&count<peekMinTitles&&<p className="peek-note" role="status">{count===0?'No titles with posters match these filters. Try another pool or era.':`Only ${count} ${count===1?'title has':'titles have'} a poster with these filters. You can still start with fewer.`}</p>}</div>
-   <div className="practice-count"><Dices size={22} aria-hidden="true"/><div><strong>{count} {pool==='tv'?'shows':'titles'} {peekReady?'with posters ':''}in this pool</strong><span>{blitz?'90 second run':survival?`${survivalMaxLives} lives · endless run`:`${rounds} ${rounds===1?'round':'rounds'} this run${length===0?' · stop any time':''}`} · 300 / 200 / 100 points{best?` · Your best here: ${best.score}`:''}</span></div></div>
+   <p className="practice-lede solo-rule">{blitz?'One 90 second clock, even if you switch tabs. A wrong guess or skip reveals the next clue.':survival?`${survivalMaxLives} lives. A miss, skip or timeout costs one. The timer shrinks from ${survivalRules(0).seconds}s to ${survivalRules(99).seconds}s, and from title 16 there are only two clues.`:`No timer. ${length===0?'Endless titles, stop any time':`${rounds} ${rounds===1?'title':'titles'}`} · 300 / 200 / 100 points.`}{best?<b> Your best here: {best.score}</b>:null}</p>
    <button type="button" className="practice-start" disabled={count<1||(peek&&!peekReady)} onClick={start}>Start practice</button>
+   <button type="button" className="solo-custom" aria-expanded={custom} aria-controls="solo-custom-panel" onClick={()=>setCustom(v=>!v)}><SlidersHorizontal size={18} aria-hidden="true"/><span><b>Customize</b><small>{setupSummary({mode,pool,era,length,peek})}</small></span><ChevronDown size={18} aria-hidden="true"/></button>
+   {peek&&!peekReady&&<p className="peek-note" role="status">Loading posters…</p>}
+   {peekFailed&&!peek&&<p className="peek-note" role="status">Couldn’t load the poster list. Poster Peek is off.</p>}
+   {(custom||count<1)&&<div id="solo-custom-panel" className="solo-custom-panel">
+    {choice('Pool',practicePools,pool,setPool)}
+    {choice('Release era',practiceEras,era,setEra)}
+    {!blitz&&!survival&&choice('Run length',practiceLengths,length,v=>setLength(v as PracticeLength))}
+   <div className="peek-toggle" data-on={peek}><button type="button" role="switch" aria-checked={peek} id="peek-switch" aria-describedby="peek-desc" onClick={()=>{setPeekFailed(false);setPeek(v=>!v);}}><span className="peek-toggle-icon" aria-hidden="true">🖼️</span><span className="peek-toggle-text"><b>Poster Peek</b><span id="peek-desc">The poster sharpens with every clue. Bonus points for solving early (+{peekBonus(1)} on clue 1). Only titles with a poster are used.</span></span><span className="peek-switch" aria-hidden="true"><i/></span></button>{peekReady&&count<peekMinTitles&&<p className="peek-note" role="status">{count===0?'No titles with posters match these filters. Try another pool or era.':`Only ${count} ${count===1?'title has':'titles have'} a poster with these filters. You can still start with fewer.`}</p>}</div>
+    <p className="practice-lede solo-rule" role="status"><Dices size={16} aria-hidden="true"/> {count} {pool==='tv'?'shows':'titles'} {peekReady?'with posters ':''}in this pool</p>
+   </div>}
   </div>}
   {phase==='run'&&movie&&<div className="practice-panel">
    <h1 id="practice-title" className="sr-only">Solo practice</h1>

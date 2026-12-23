@@ -143,7 +143,7 @@ export default function Home(){
    <a href="?play=1" className="gz-btn gz-btn-primary landing-play" onClick={e=>follow(e,'rooms')}><Users size={20} aria-hidden="true"/>Play with friends</a>
    <DailyHomeLaunch className="gz-btn gz-btn-ghost" href="?daily=1" onOpen={()=>open('daily')}/>
   </div>
-  <a href="?practice=1" className="gz-solo" onPointerEnter={()=>warmScreen('practice')} onClick={e=>follow(e,'practice')}><Timer size={17} aria-hidden="true"/>Practice solo<span className="gz-solo-tag">Blitz mode</span></a>
+  <a href="?practice=1" className="gz-solo" onPointerEnter={()=>warmScreen('practice')} onClick={e=>follow(e,'practice')}><Timer size={17} aria-hidden="true"/>Practice solo<span className="gz-solo-tag">3 modes</span></a>
   <LeaderboardHomeLink/>
   <ul className="gz-stats" aria-label="At a glance"><li><b>2–8</b>players</li><li><b>1,200+</b>titles</li><li><b>0</b>sign-ups</li></ul>
  </div>
