@@ -51,7 +51,7 @@ assert.equal(sectionAt([{name:'a',bars:2},{name:'b',bars:3}],4).last,true);
 assert.deepEqual(steps('X.xo','kick').map(h=>[h.at,h.vel]),[[0,1],[2,.72],[3,.4]]);
 
 /* ---------- Every track: shape, sections, and every note in its key ---------- */
-assert.ok(Object.keys(tracks).every(id=>trackIds.includes(id)),'only known tracks are registered');
+assert.deepEqual(Object.keys(tracks).sort(),[...trackIds].sort(),'six tracks, all registered');
 assert.equal(trackIds.length,6);
 assert.deepEqual(trackInfo.map(t=>t.id).sort(),[...trackIds].sort());
 const banned=/squid|stranger|anirudh|abhyank|pink soldier|way back/i;
@@ -83,4 +83,4 @@ for(const [id,t] of Object.entries(tracks)){
  assert.equal(quiet,0,`${id}: no empty bars`);
  assert.ok(notes>bars*4,`${id}: enough notes`);
 }
-console.log(`PASS: music settings, theme matching, scheduler maths, and ${Object.keys(tracks).length} tracks stay in key.`);
+console.log('PASS: music settings, theme matching, scheduler maths, and all six tracks stay in key.');
