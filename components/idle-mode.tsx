@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import {BrandMark} from '@/components/brand-mark';
+import {IdleAmbience} from '@/components/idle-ambience';
 import type {Question} from '@/components/idle-spotlight';
 import {canIdle,idleDelay,idleDelayKey,idleWaitLeft,realMove,type IdleSurroundings,type Point} from '@/lib/idle-mode';
 
@@ -135,6 +136,7 @@ export function IdleMode(){
  return <div className="idle-root">
   {idle&&<div className="idle-layer" ref={shield} aria-hidden="true">
    <div className="idle-dim"/>
+   <IdleAmbience/>
    <SpotlightCard onQuestion={onQuestion}/>
    <div className="idle-badge"><BrandMark/><span>Tap anywhere to play</span></div>
   </div>}

@@ -72,3 +72,45 @@ html[data-idle] main .cinema-backdrop .cinema-backdrop-shade{opacity:.3;transiti
    On phones it sits right at the top, clear of the keyboard. */
 @media (max-width:640px){.idle-quiz{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.idle-reveal img,.idle-offer{animation:none}.idle-spot,.idle-stage{animation:none!important}}
+
+/* ---------- Theme ambience, building the longer the page waits ---------- */
+.idle-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.idle-fx i{position:absolute;display:block}
+
+/* Stranger Things: vines creep in from the corners, then the lights start to fail. */
+.idle-vine{position:absolute;width:min(62vw,62vh,520px);height:min(62vw,62vh,520px);filter:drop-shadow(0 0 7px rgba(255,30,60,.45));animation:idle-creep 55s cubic-bezier(.15,.6,.3,1) both}
+.idle-vine-0{left:-14px;top:-14px;transform-origin:0 0}
+.idle-vine-1{right:-14px;top:-14px;transform-origin:100% 0;animation-delay:4s}
+.idle-vine-2{left:-14px;bottom:-14px;transform-origin:0 100%;animation-delay:11s}
+.idle-vine-3{right:-14px;bottom:-14px;transform-origin:100% 100%;animation-delay:19s}
+@keyframes idle-creep{from{opacity:0;transform:scale(.12)}8%{opacity:1}to{opacity:1;transform:none}}
+.idle-flicker{inset:0;background:#05000a;opacity:0;animation:idle-flicker 7s linear 14s infinite}
+/* Two soft dips, well apart: a failing bulb, never a strobe. */
+@keyframes idle-flicker{0%,60%,100%{opacity:0}63%{opacity:.34}67%{opacity:.05}74%{opacity:.26}82%{opacity:0}}
+
+/* Squid Game: masked sentries walk the bottom edge, one more joining as time passes. */
+.idle-patrol{position:absolute;bottom:0;left:0;width:clamp(54px,9vmin,86px);transform:translateX(12vw);animation:idle-patrol 34s linear 3s infinite both}
+.idle-patrol svg{display:block;width:100%;height:auto;fill:#12131c;stroke:#ff2d87;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(255,45,135,.55));animation:idle-step .9s ease-in-out infinite}
+.idle-patrol .idle-plate{fill:#05050a;stroke:#3df5c4}
+.idle-patrol .idle-shape{fill:none;stroke:#fff;stroke-width:3}
+.idle-patrol-2{animation-delay:20s;transform:translateX(48vw)}
+.idle-patrol-3{animation-delay:42s;transform:translateX(80vw)}
+@keyframes idle-patrol{0%{transform:translateX(-110%) scaleX(1)}49.9%{transform:translateX(100vw) scaleX(1)}50%{transform:translateX(100vw) scaleX(-1)}99.9%{transform:translateX(-110%) scaleX(-1)}100%{transform:translateX(-110%) scaleX(1)}}
+@keyframes idle-step{50%{transform:translateY(-4px)}}
+
+/* Classic Cinema: the projector warms up, throws a beam, and the film gathers grain. */
+.idle-beam{top:-20vh;right:-6vw;width:110vmax;height:80vmax;transform-origin:100% 0;transform:rotate(-24deg);background:linear-gradient(248deg,rgba(255,226,170,.42),rgba(255,226,170,.1) 45%,transparent 75%);clip-path:polygon(100% 0,0 58%,0 100%,28% 100%);animation:idle-fade 12s ease both,idle-beam 5s steps(12,end) infinite}
+@keyframes idle-beam{0%,100%{filter:brightness(1)}17%{filter:brightness(.8)}34%{filter:brightness(1.12)}52%{filter:brightness(.9)}71%{filter:brightness(1.05)}}
+.idle-grain{inset:-160px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.22;mix-blend-mode:overlay;animation:idle-fade 35s ease both,idle-grain .6s steps(1,end) infinite}
+@keyframes idle-grain{0%{transform:translate(0,0)}20%{transform:translate(61px,-37px)}40%{transform:translate(-43px,71px)}60%{transform:translate(89px,29px)}80%{transform:translate(-77px,-53px)}}
+.idle-projector{inset:0;background:radial-gradient(75% 70% at 50% 50%,transparent 45%,rgba(20,8,0,.75));animation:idle-fade 25s ease both,idle-projector 4s steps(16,end) 10s infinite}
+@keyframes idle-projector{0%,100%{opacity:1}19%{opacity:.82}23%{opacity:1}57%{opacity:.9}81%{opacity:.78}87%{opacity:1}}
+@keyframes idle-fade{from{opacity:0}}
+
+/* Original: soft neon pools drifting. */
+.idle-glow{width:80vmax;height:80vmax;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);mix-blend-mode:screen;opacity:.5;animation:idle-fade 20s ease both,idle-drift 34s ease-in-out infinite alternate}
+.idle-glow-1{--glow:var(--gz-b,#a855f7);left:-35vmax;top:-30vmax}
+.idle-glow-2{--glow:var(--gz-c,#22d3ee);right:-40vmax;bottom:-35vmax;animation-delay:8s,-12s}
+.idle-glow-3{--glow:var(--gz-a,#3d63f5);left:30vw;bottom:-55vmax;animation-delay:22s,-20s}
+@keyframes idle-drift{to{transform:translate3d(18vw,14vh,0) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.idle-flicker{display:none}}
