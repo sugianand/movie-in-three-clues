@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ChevronDown,Dices,Flame,Heart,Lock,RotateCcw,Share2,SlidersHorizontal,Trophy,Zap} from 'lucide-react';
+import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel} from '@/components/ui/alert-dialog';
 import {nearMiss,nearMissText,verdicts,solveTime,highlights,type NearMiss,parseSetup,setupSummary,soloDefaults,soloSetupKey} from '@/lib/solo';
 import {MovieTitleInput} from '@/components/movie-title-input';
 import {CountUp,StreakBadge,Tick,usePrimeJuice} from '@/components/juice';
@@ -31,7 +32,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const blitz=mode==='blitz',survival=mode==='survival',progressMode:PracticeMode=blitz?'blitz':survival?'survival':'classic';
  usePrimeJuice();
  const [miss,setMiss]=useState<{title:string;near:NearMiss|null}|null>(null),titleShownAt=useRef(0);
- const [custom,setCustom]=useState(false),[firstRun,setFirstRun]=useState(false);
+ const [custom,setCustom]=useState(false),[firstRun,setFirstRun]=useState(false),[leaving,setLeaving]=useState(false),backButton=useRef<HTMLButtonElement>(null);
  const [bests,setBests]=useState<PracticeBests>({}),[newBest,setNewBest]=useState(false),[announce,setAnnounce]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),field=useRef<HTMLInputElement>(null),nextButton=useRef<HTMLButtonElement>(null),endHeading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{try{
@@ -64,6 +65,8 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  // A new clue can land under the guess dock or the phone keyboard.
  useEffect(()=>{if(stage>0&&!over)clueList.current?.querySelector('.clue.active')?.scrollIntoView({block:'nearest'});},[stage,over]);
  const count=poolCount(pool,era,only),rounds=effLength===0?count:Math.min(effLength,count);
+ // Only a run with something in it is worth asking about; a title nobody has touched is not.
+ const partWay=phase==='run'&&(results.length>0||stage>0||!!guess.trim());
  /** `as` starts another mode straight from the results, with the same pool and era. */
  function start(as:PracticeMode=mode){
   const blitz=as==='blitz',survival=as==='survival',effLength:PracticeLength=blitz||survival?0:length;
@@ -158,7 +161,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
  const summary=summarize(results),streak=currentStreak(results),best=bestFor(bests,pool,mode,phase==='setup'?peekReady:runPeek),urgent=blitz&&blitzUrgent(remaining),lives=survivalLives(results),titleUrgent=survival&&!over&&titleLeft<=5000;
  return <section className="practice-area" aria-labelledby="practice-title">
   <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announce}</p>
-  <div className="practice-nav"><button type="button" className="text-button" onClick={onBack}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{runPeek?'🖼️ PEEK · ':''}{blitz?'BLITZ · ':survival?'SURVIVAL · ':''}{poolLabel(pool).toUpperCase()}</span>}{phase==='run'&&(blitz||survival||length===0)&&<button type="button" className="text-button practice-end" onClick={()=>finish(resultsRef.current)}>End run</button>}</div>
+  <div className="practice-nav"><button type="button" ref={backButton} className="text-button" onClick={()=>{if(partWay)setLeaving(true);else onBack();}}>Back to game intro</button>{phase!=='setup'&&<span className="practice-badge">{runPeek?'🖼️ PEEK · ':''}{blitz?'BLITZ · ':survival?'SURVIVAL · ':''}{poolLabel(pool).toUpperCase()}</span>}{phase==='run'&&(blitz||survival||length===0)&&<button type="button" className="text-button practice-end" onClick={()=>finish(resultsRef.current)}>End run</button>}</div>
   {phase==='setup'&&<div className="practice-panel">
    <span className="practice-eyebrow">{blitz?'BEAT THE CLOCK. JUST YOU.':survival?'HOW LONG CAN YOU LAST?':'NO TIMER. NO ROOM. JUST YOU.'}</span>
    <h1 id="practice-title" tabIndex={-1} ref={heading}>SOLO <em>PRACTICE.</em></h1>
@@ -236,5 +239,7 @@ export function SoloPractice({onBack}:{onBack:()=>void}){
    {results.length>0&&<ShareCardButton data={practiceCardData(mode,pool,results,{bestStreak:summary.bestStreak,isNewBest:newBest,personalBest:best?.score,peek:runPeek})}/>}
    {shareFallback&&<textarea className="practice-share-text" readOnly rows={3} aria-label="Result text to copy" value={shareFallback} onFocus={e=>e.currentTarget.select()}/>}
   </div>}
+  {/* A timed run keeps going behind the question; if it ends there, the results replace it. */}
+  <AlertDialog open={leaving&&phase==='run'} onOpenChange={setLeaving}><AlertDialogContent className="leave-dialog" onCloseAutoFocus={e=>{if(phaseRef.current==='run'){e.preventDefault();backButton.current?.focus({preventScroll:true});}}}><AlertDialogHeader><AlertDialogTitle>Leave this run?</AlertDialogTitle><AlertDialogDescription>{summary.total>0?`Your ${summary.total} points so far won’t count toward your best. `:'This run won’t be saved. '}{blitz||survival?'The clock is still running.':''}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep playing</AlertDialogCancel><button type="button" className="leave-confirm" onClick={onBack}>Leave run</button></AlertDialogFooter></AlertDialogContent></AlertDialog>
  </section>;
 }
