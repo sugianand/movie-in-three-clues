@@ -24,7 +24,7 @@ export function dailyCardSvg(result:DailyCardResult):string{
  ${cells}
  <text x="540" y="825" text-anchor="middle" font-size="36" font-weight="700">${score===300?'One clue. That’s all I needed.':score?'Your turn. Can you beat my score?':'Three clues. A fresh chance tomorrow.'}</text>
  <text x="540" y="875" text-anchor="middle" font-size="23" fill="#C9D3E5">One movie every day. No spoilers here.</text>
- <rect x="80" y="930" width="920" height="70" rx="16" fill="#182446"/><text x="540" y="974" text-anchor="middle" font-size="24" fill="#DAE3FF">movie-in-three-clues.sugianand89.chatgpt.site</text>
+ <rect x="80" y="930" width="920" height="70" rx="16" fill="#182446"/><text x="540" y="974" text-anchor="middle" font-size="24" fill="#DAE3FF">movie-in-three-clues.vercel.app</text>
  </g></svg>`;
 }
 

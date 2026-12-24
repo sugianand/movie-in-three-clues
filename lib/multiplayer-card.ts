@@ -47,6 +47,6 @@ export function multiplayerCardSvg(result:MultiplayerCardResult):string{
  <rect x="80" y="410" width="920" height="82" rx="18" fill="#182446"/><text x="110" y="462" font-size="24" fill="#DAE3FF">MY SCORE · ${xml(short(me.name,28))}</text><text x="970" y="463" text-anchor="end" font-size="38" font-weight="900">${me.score} PTS</text>
  <text x="80" y="520" font-size="19" letter-spacing="2.5" fill="#B8C8FF">MY CLUE TRAIL · NUMBER = SOLVED ON CLUE</text>${marks}
  <text x="80" y="654" font-size="19" letter-spacing="2.5" fill="#B8C8FF">FINAL ${result.matchMode==='teams'?'TEAM ':''}STANDINGS</text>${scoreRows}
- ${fastest}<text x="540" y="1040" text-anchor="middle" font-size="18" fill="#8290A8">NO MOVIE SPOILERS · movie-in-three-clues.sugianand89.chatgpt.site</text>
+ ${fastest}<text x="540" y="1040" text-anchor="middle" font-size="18" fill="#8290A8">NO MOVIE SPOILERS · movie-in-three-clues.vercel.app</text>
  </g></svg>`;
 }
