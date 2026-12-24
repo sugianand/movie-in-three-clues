@@ -78,7 +78,7 @@ export function ProgressionHud(){
       <span className="pg-toast-icon" aria-hidden="true"><Icon size={t.kind==='xp'?16:22}/></span>
       <div className="pg-toast-copy"><strong>{t.title}</strong>{t.detail&&<span>{t.detail}</span>}</div>
       {t.kind!=='xp'&&<button type="button" className="pg-toast-view" onClick={()=>{dismiss(t.id);setOpen(true);}}>View</button>}
-      <button type="button" className="pg-toast-close" aria-label="Dismiss" onClick={()=>dismiss(t.id)}><X size={14} aria-hidden="true"/></button>
+      <button type="button" className="pg-toast-close" aria-label={`Dismiss: ${t.title}`} onClick={()=>dismiss(t.id)}><X size={14} aria-hidden="true"/></button>
      </div>;})}
    </div>
   </div>,document.body)}
