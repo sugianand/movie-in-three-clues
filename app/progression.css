@@ -82,7 +82,7 @@
  .pg-toast:not(.pg-toast-xp){gap:10px;padding:5px 6px 5px 8px}
  .pg-toast:not(.pg-toast-xp) .pg-toast-icon{width:36px;height:36px}
  .pg-toast .pg-toast-copy strong{font-size:14px}
- .pg-toast .pg-toast-copy span{font-size:13px;line-height:1.25}
+ .pg-toast .pg-toast-copy span{font-size:12px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 }
 @keyframes pg-sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){
