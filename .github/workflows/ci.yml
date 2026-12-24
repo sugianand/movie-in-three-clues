@@ -50,4 +50,25 @@ jobs:
           cache: npm
           cache-dependency-path: vercel/package-lock.json
       - run: npm ci --prefix vercel --workspaces=false
-      - run: npm run build --prefix vercel
+      - name: libSQL adapter tests (real @libsql/client)
+        run: node --experimental-strip-types tests/libsql-d1.test.mjs
+      - name: Build with a local Turso (libSQL file) database
+        run: npm run build --prefix vercel
+        env:
+          TURSO_DATABASE_URL: file:/tmp/three-clues-ci.db
+      - name: Start the Vercel build
+        run: npx --prefix vercel next start -p 3150 -H 127.0.0.1 > vercel-api.log 2>&1 &
+        env:
+          TURSO_DATABASE_URL: file:/tmp/three-clues-ci.db
+          LEGACY_BACKEND: 'off'
+      - name: API health check and integration tests on the Vercel build
+        run: |
+          for i in $(seq 30); do curl -fs http://127.0.0.1:3150/ > /dev/null && break; sleep 1; done
+          node scripts/health-check.mjs
+          node scripts/run-integration.mjs
+        env:
+          BASE_URL: http://127.0.0.1:3150
+          GAME_TEST_URL: http://127.0.0.1:3150
+      - name: Server log
+        if: failure()
+        run: cat vercel-api.log || true
