@@ -392,17 +392,27 @@ Open http://localhost:3000 after startup. Port 3000 must be free.
 
 ### Deployment
 
-**Backend (Cloudflare Worker + D1).** The game server, room state, scoring, timers, and Daily Premiere run on the Cloudflare/D1 deployment at `movie-in-three-clues.sugianand89.chatgpt.site`. That backend must stay deployed; Vercel does not host the database.
+**Backend on Vercel (Turso).** The API runs on Vercel next to the frontend, so every push to `main` deploys both together.
+
+- `vercel/prepare.mjs` ships the real route handlers from `app/api` unchanged (moved to `api-handlers/`) behind thin `app/api` wrappers (`vercel/server/backend.ts`). Only `@/db/rooms` differs from the Cloudflare build: `vercel/server/db.ts` wraps a [Turso](https://turso.tech) libSQL client in the D1 calls the routes use (`lib/libsql-d1.ts`).
+- The drizzle migrations in `drizzle/*.sql` are applied automatically on the first query after each cold start (recorded in `_three_clues_migrations`), so a new table never needs a manual step.
+- Environment variables (set by the Vercel Marketplace "Turso Cloud" integration): `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`. The switch is made per request: without `TURSO_DATABASE_URL` every API call is forwarded to the old Cloudflare backend at `movie-in-three-clues.sugianand89.chatgpt.site`, exactly as before.
+- Moving over: until 2027-03-01 a room code that is not in Turso is passed to the old backend (rooms last 24 hours), and a Daily Premiere pass is imported from the old backend the first time it is seen, with its streak and stats (`lib/daily-import.ts`). Optional: `LEGACY_BACKEND=off` stops this early.
+- Functions run in `iad1` (US East, `vercel/vercel.json`); create the Turso database in AWS `us-east-1` to match.
+- Run locally with no account: `npm ci --prefix vercel --workspaces=false`, then `TURSO_DATABASE_URL=file:/tmp/three-clues.db npm run build --prefix vercel` and `TURSO_DATABASE_URL=file:/tmp/three-clues.db npx --prefix vercel next start -p 3150`.
+- Health check: `BASE_URL=http://127.0.0.1:3150 node scripts/health-check.mjs` plays a short real session (create, join, settings, Elimination start, guess, leave), reads the Daily and every leaderboard, and sends invalid leaderboard writes that must be refused. It never writes scores or nicknames, and exits non-zero on any failure. `.github/workflows/live-health.yml` runs it against production after each production deployment and daily.
+
+**Backend (Cloudflare Worker + D1, legacy).** The original deployment at `movie-in-three-clues.sugianand89.chatgpt.site` still builds from this repo (`pnpm build`), but GitHub pushes do not redeploy it.
 
 **Frontend (Vercel).**
 
 - Import this repository into Vercel with Root Directory `vercel`, enable access to source files outside that directory, and use the included Next.js preset and build configuration.
 - `npm ci --workspaces=false` installs the independent locked dependencies.
-- Each build copies the current shared frontend, so pushes to GitHub rebuild the Vercel UI without a second copy to maintain.
-- Vercel serves the frontend and same-origin API forwarding functions. Forwarding checks the browser origin, limits request size, uses a fixed upstream destination, disables caching, and times out after 15 seconds. No credentials or API keys are required.
+- Each build copies the current shared frontend and API, so pushes to GitHub rebuild the Vercel site without a second copy to maintain.
+- The API checks the browser origin, limits request size and disables caching. The database token lives only in Vercel's environment variables.
 - Local Vercel build: `npm ci --prefix vercel --workspaces=false && npm run build --prefix vercel`
 
-Notes: the persisted collection key `hollywood` is kept for compatibility with existing rooms. The larger server-side catalog is retained only to resolve movie IDs in existing room decks and histories; new games draw from the active 200. No database migration or extra dependency is needed for Daily Premiere; the global leaderboards do need `drizzle/0001_leaderboards.sql` applied to D1 and a backend redeploy (see above).
+Notes: the persisted collection key `hollywood` is kept for compatibility with existing rooms. The larger server-side catalog is retained only to resolve movie IDs in existing room decks and histories; new games draw from the active 200. No database migration or extra dependency is needed for Daily Premiere; the leaderboard tables are created automatically on Turso (see above).
 
 ## Credits
 
