@@ -75,3 +75,28 @@ main .screen-playing .locked-in>div>small{font-size:12.5px;color:rgba(255,255,25
  main .screen-playing .stakes b,main .screen-playing .stakes s,main .screen-playing .locked-in,main .screen-playing .timer.urgent{animation:none}
  main .screen-playing .timer::before{transition:none}
 }
+
+/* The reveal: the poster lands, then the standings show who moved. */
+main .screen-reveal .reveal-poster{width:min(150px,36vw);aspect-ratio:2/3;margin:6px auto 14px;border-radius:16px;overflow:hidden;border:1px solid var(--gz-line,rgba(255,255,255,.12));box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px color-mix(in srgb,var(--gz-c,#22d3ee) 25%,transparent);animation:poster-land .8s cubic-bezier(.2,1.2,.4,1) both}
+main .screen-reveal .reveal-poster img{display:block;width:100%;height:100%;object-fit:cover}
+main .screen-reveal h1.answer{animation:answer-land .7s .15s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes poster-land{0%{transform:perspective(700px) rotateY(-80deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+@keyframes answer-land{0%{transform:translateY(12px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+main .round-standings{width:min(100%,560px);margin:18px auto;padding:14px 16px;border-radius:20px;border:1px solid var(--gz-line,rgba(255,255,255,.12));background:rgba(255,255,255,.04);text-align:left}
+main .round-standings-heading span{font:800 11px var(--gz-body,inherit);letter-spacing:.14em;color:var(--gz-lime,#c6ff3d)}
+main .round-standings ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+main .round-standings li{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto minmax(56px,auto);align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);animation:rs-in .45s cubic-bezier(.2,1,.4,1) both}
+main .round-standings li:nth-child(2){animation-delay:.06s}main .round-standings li:nth-child(3){animation-delay:.12s}main .round-standings li:nth-child(n+4){animation-delay:.18s}
+main .round-standings li.is-you{outline:2px solid color-mix(in srgb,var(--gz-lime,#c6ff3d) 70%,transparent);outline-offset:-2px}
+main .round-standings li.is-out{opacity:.5}
+main .round-standings .rs-rank{font:900 18px/1 var(--gz-display,inherit);text-align:center}
+main .round-standings .rs-move{font:800 13px var(--gz-body,inherit);color:rgba(255,255,255,.45);text-align:center}
+main .round-standings .rs-move.up{color:var(--gz-lime,#c6ff3d)}main .round-standings .rs-move.down{color:#ff5c7a}
+main .round-standings .rs-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+main .round-standings .rs-name small{margin-left:8px;font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.6)}
+main .round-standings .rs-gain{font:800 13px var(--gz-body,inherit);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+main .round-standings .rs-gain.plus{background:color-mix(in srgb,var(--gz-lime,#c6ff3d) 22%,transparent);color:var(--gz-lime,#c6ff3d)}
+main .round-standings .rs-gain.minus{background:rgba(255,92,122,.18);color:#ff8fa3}
+main .round-standings .rs-total{font:900 18px/1 var(--gz-display,inherit);text-align:right}
+@keyframes rs-in{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){main .screen-reveal .reveal-poster,main .screen-reveal h1.answer,main .round-standings li{animation:none}}
