@@ -44,6 +44,7 @@ import "./themes-fx.css";
 import "./theme-modal.css";
 import "./music.css";
 import "./idle.css";
+import "./match.css";
 import {IdleMode} from "@/components/idle-mode";
 import {tuneBootScript} from "@/lib/screens";
 import {themeBootScript} from "@/lib/themes";

@@ -1,0 +1,41 @@
+/* The live Three Clues match. Loaded last, so these rules win over the older room styles they refine. */
+
+/* Inside a room the header keeps a backdrop, so the stage never shows through it as the page scrolls. */
+header.tc-header.in-room{background:color-mix(in srgb,var(--background,#0b0c12) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--gz-line,rgba(255,255,255,.1))}
+
+/* Locked clues are one slim line, so the guess box sits higher on every screen. */
+main .screen-playing .clue.locked{padding:10px 16px!important;align-items:center;opacity:.78}
+main .screen-playing .clue.locked .clue-num{width:44px;height:34px;font-size:15px}
+main .screen-playing .clue.locked>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px}
+main .screen-playing .clue.locked p{margin:0;font-size:14px!important;line-height:1.3;color:rgba(255,255,255,.72);display:inline-flex;align-items:center;gap:6px}
+
+/* The box and its button share one thumb-height line, phones included. */
+main .screen-playing .guess-form{margin-top:4px}
+main .screen-playing .guess-form>label{display:block;margin:0 0 8px}
+main .screen-playing .guess-row{flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch;gap:10px}
+main .screen-playing .guess-row>.title-autocomplete{flex:1 1 0%!important;width:auto!important;min-width:0!important}
+main .screen-playing .guess-row>button.primary{flex:none!important;width:auto!important;min-width:96px!important;padding-inline:18px}
+
+/* Double Down lives under the box: arm it, then guess. */
+main .screen-playing .double-down{margin:14px 0 0!important;gap:12px}
+main .screen-playing .double-down p{flex:1 1 180px;font-size:13px;min-width:0;line-height:1.4}
+main .screen-playing .double-down-reminder{flex:1 1 100%;margin:0!important}
+
+/* Your private guesses sit under the box. As a floating tray they covered the box on phones. */
+main .screen-playing .private-guess-tray{position:static;inset:auto;width:auto;margin:14px 0 0;padding:12px 14px;gap:8px;box-shadow:none;z-index:auto}
+main .screen-playing .private-guess-tray>div:first-child strong{font:700 12px var(--gz-body,inherit)!important;letter-spacing:.04em!important;white-space:nowrap}
+main .screen-playing .private-guess-tray>div:nth-child(2) span{font-size:13px;text-decoration:line-through;text-decoration-color:rgba(255,92,122,.75);text-decoration-thickness:2px}
+main .screen-playing .private-guess-tray>div:nth-child(2) span.correct{text-decoration:none;color:#0b0c12;background:var(--gz-lime,#c6ff3d);font-weight:700}
+main .screen-playing .private-guess-tray small{font-size:12px}
+
+@media (max-width:560px){
+ main .screen-playing .clues{gap:8px;margin-bottom:14px}
+ main .screen-playing .clue.locked{padding:8px 12px!important}
+ main .screen-playing .clue.locked .clue-num{width:40px;height:30px;font-size:14px}
+ main .screen-playing .clue.locked p{font-size:13px!important}
+ main .screen-playing .guess-row>button.primary{min-width:84px!important;padding-inline:14px}
+ main .screen-playing .double-down{flex-direction:row!important;align-items:center!important}
+ main .screen-playing .double-down button.secondary{width:auto!important;min-height:44px;padding-inline:14px;font-size:13px}
+ main .screen-playing .double-down p{font-size:12px}
+}
+
