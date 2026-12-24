@@ -19,6 +19,16 @@ export function RevealPoster({title,year,shows}:{title:string;year:number|null;s
  return <div className="reveal-poster" aria-hidden="true"><img src={posterUrl(slug)} alt="" width={180} height={270} decoding="async" onError={()=>setFailed(true)}/></div>;
 }
 
+type Solver={id:string;name:string;clue:number;ms?:number};
+/** Who got it on which clue. An older backend sends no list at all, and then there is nothing to show. */
+export function RevealSolvers({solvers,me}:{solvers?:Solver[];me:string}){
+ if(!solvers?.length)return null;
+ return <section className="reveal-solvers" aria-labelledby="reveal-solvers-title">
+  <h2 id="reveal-solvers-title">WHO GOT IT, AND WHEN</h2>
+  <dl>{[1,2,3].map(clue=>{const rows=solvers.filter(s=>s.clue===clue);return rows.length?<div key={clue}><dt>Clue {clue}</dt>{rows.map(s=><dd key={s.id} className={s.id===me?'is-you':''}>{s.name}{s.ms!==undefined&&<small>{(s.ms/1000).toFixed(1)}s</small>}</dd>)}</div>:null;})}</dl>
+ </section>;
+}
+
 /** Standings after a reveal: everyone's round, their new total and how far they moved. */
 export function RoundStandings({players,me,round,solvedIds}:{players:StandingsPlayer[];me:string;round:number;solvedIds:string[]}){
  const rows=roundStandings(players);

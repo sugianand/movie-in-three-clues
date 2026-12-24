@@ -11,7 +11,7 @@ const miss=(r,p,now)=>act(r,p.token,{action:'guess',round:r.round,stage:0,guess:
 const T=1000;
 // 3-player minimum, advertised feature
 {const {r,ps}=setup(2);assert.throws(()=>act(r,ps[0].token,{action:'start'},T),/Elimination needs 3-8/);
- const v=view(r,ps[0].token,T);assert.deepEqual(v.features,['elimination']);assert.equal(v.totalRounds,10);}
+ const v=view(r,ps[0].token,T);assert.deepEqual(v.features,['elimination','reveal-solvers']);assert.equal(v.totalRounds,10);}
 // Basic: lowest scorer out; unsolved counts as 0; eliminated guesses rejected
 {const {r,ps}=setup(4);act(r,ps[0].token,{action:'start'},T);assert.equal(r.matchMode,'elimination');
  const t0=r.started;

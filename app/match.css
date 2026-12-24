@@ -139,3 +139,13 @@ main .lobby-bar button.secondary[aria-pressed=true]{background:var(--brand-accen
  main .screen-lobby .lobby-bar>button{flex:1 1 0;min-width:0;width:auto!important;min-height:52px;margin:0!important;padding-inline:10px;font-size:14px;line-height:1.2;white-space:normal}
  html:has(main .screen-lobby .lobby-bar){scroll-padding-bottom:100px}
 }
+
+/* Who solved on which clue, under the standings. */
+main .reveal-solvers{width:min(100%,560px);margin:-6px auto 18px;padding:14px 16px;border-radius:20px;border:1px solid var(--gz-line,rgba(255,255,255,.12));background:rgba(255,255,255,.04);text-align:left}
+main .screen .reveal-solvers h2{margin:0;font:800 11px var(--gz-body,inherit);letter-spacing:.14em;color:var(--gz-lime,#c6ff3d)}
+main .reveal-solvers dl{margin:10px 0 0;display:grid;gap:8px}
+main .reveal-solvers dl>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+main .reveal-solvers dt{flex:none;width:56px;font:800 12px var(--gz-body,inherit);color:rgba(255,255,255,.65)}
+main .reveal-solvers dd{margin:0;display:inline-flex;align-items:baseline;gap:6px;max-width:100%;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px;color:#fff;overflow-wrap:anywhere}
+main .reveal-solvers dd.is-you{outline:2px solid color-mix(in srgb,var(--gz-lime,#c6ff3d) 70%,transparent);outline-offset:-2px}
+main .reveal-solvers dd small{font-size:12px;font-weight:600;color:rgba(255,255,255,.65)}

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {newRoom,player,act,view,movies} from '../lib/game.ts';
+const host=player('Host'),bo=player('Bo'),cy=player('Cy'),dee=player('Dee'),room=newRoom('ABC234',host,1000);room.players.push(bo,cy,dee);
+act(room,host.token,{action:'start'},1000);
+const title=movies[room.deck[0]].title;
+const guess=(p,stage,at,text=title)=>act(room,p.token,{action:'guess',round:0,stage,guess:text},at);
+guess(bo,0,3000);guess(host,0,5000,'definitely incorrect');
+assert.deepEqual(view(room,dee.token,5001).solvers,[],'a live round never says who has solved it');
+guess(cy,0,2000+3000);guess(host,1,18000);
+assert(view(room,dee.token,18001).features.includes('reveal-solvers'));
+const revealed=view(room,dee.token,46000);
+assert.equal(revealed.status,'reveal');
+assert.deepEqual(revealed.solvers,[{id:bo.id,name:'Bo',clue:1,ms:2000},{id:cy.id,name:'Cy',clue:1,ms:4000},{id:host.id,name:'Host',clue:2,ms:2000}]);
+console.log('PASS: the reveal lists who solved on which clue, and only after the answer is out.');
