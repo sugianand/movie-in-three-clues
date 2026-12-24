@@ -221,3 +221,6 @@ main .daily-area .daily-result[data-fresh=true] .daily-marks>li:nth-child(3){ani
 }
 @media(prefers-reduced-motion:reduce){main .daily-area .daily-result[data-fresh=true] :is(.daily-poster,.daily-marks>li){animation:none}}
 main .daily-area .daily-marks>li[class^=mark-]{width:auto;height:auto;background:none;border:0;box-shadow:none}
+main .daily-area .daily-grid-preview{margin:0 0 12px;padding:14px 16px;overflow-wrap:anywhere;white-space:pre-wrap;text-align:center;font:600 14px/1.7 var(--gz-body,var(--tc-font));color:#e7eaf1;background:rgba(0,0,0,.32);border:1px dashed rgba(255,255,255,.22);border-radius:16px}
+main .daily-area .daily-copy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;font:700 15px/1 var(--gz-body,var(--tc-font));cursor:pointer}
+main .daily-area .daily-copy:hover{background:rgba(255,255,255,.12)}
