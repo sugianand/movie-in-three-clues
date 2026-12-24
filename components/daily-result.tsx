@@ -22,7 +22,7 @@ export function DailyResult({data,fresh,children}:{data:DailyView;fresh:boolean;
  const answer=data.answer!,poster=usePoster(answer.title,answer.year);
  return <div className="daily-result" data-fresh={fresh} data-won={data.score>0}>
   <div className="daily-reveal">
-   <div className="daily-poster">{poster?<img src={poster} alt={`Poster for ${answer.title}`} width={500} height={750} onError={e=>{e.currentTarget.hidden=true;}}/>:<Ticket size={44} aria-hidden="true"/>}</div>
+   <div className="daily-poster" data-empty={poster===null}>{poster?<img src={poster} alt={`Poster for ${answer.title}`} width={500} height={750} onError={e=>{e.currentTarget.hidden=true;}}/>:<Ticket size={44} aria-hidden="true"/>}</div>
    <div className="daily-verdict">
     <span className="eyebrow">{dailyVerdict(data.score)}</span>
     <h2 className="daily-answer" tabIndex={-1}>{answer.title}</h2>

@@ -224,3 +224,47 @@ main .daily-area .daily-marks>li[class^=mark-]{width:auto;height:auto;background
 main .daily-area .daily-grid-preview{margin:0 0 12px;padding:14px 16px;overflow-wrap:anywhere;white-space:pre-wrap;text-align:center;font:600 14px/1.7 var(--gz-body,var(--tc-font));color:#e7eaf1;background:rgba(0,0,0,.32);border:1px dashed rgba(255,255,255,.22);border-radius:16px}
 main .daily-area .daily-copy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:12px 0 0;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;font:700 15px/1 var(--gz-body,var(--tc-font));cursor:pointer}
 main .daily-area .daily-copy:hover{background:rgba(255,255,255,.12)}
+
+/* ---- While playing: clue one and the guess box reach the first screen sooner ---- */
+main .daily-area .daily-poster[data-empty=true]{width:96px;aspect-ratio:1;border-style:dashed}
+main .daily-area .daily-stake{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:10px 14px;font-size:14px;color:#fff;border-radius:14px;background:rgba(255,138,61,.14);border:1px solid rgba(255,160,90,.5)}
+main .daily-area .clue.locked{padding-block:10px}
+main .daily-area .clue.locked p{margin-top:2px}
+main .daily-area .daily-screen .clues{margin:18px 0}
+main .daily-area .daily-heading h1{font-size:clamp(34px,5vw,54px)}
+@media(min-width:761px){main .daily-area .daily-screen{padding:28px 36px}}
+@media(max-width:760px){
+ main .daily-area .daily-badge,main .daily-area .daily-heading .eyebrow,main .daily-area .daily-heading>p{display:none}
+ main .daily-area .daily-nav{margin-bottom:10px}
+ main .daily-area .daily-heading{margin:0 0 12px}
+ main .daily-area .daily-heading h1{margin:0;font-size:clamp(26px,8vw,40px)}
+ main .daily-area .daily-screen{padding:18px 14px}
+ main .daily-area .daily-question{margin-bottom:6px}
+ main .daily-area .daily-instructions{font-size:14px;line-height:1.45}
+ main .daily-area .daily-screen .clues{margin:14px 0}
+ main .daily-area .daily-screen .clue{gap:12px;padding:14px 12px}
+ main .daily-area .clue .clue-num{width:40px;height:40px;font-size:16px}
+}
+/* A laptop screen: the guess box belongs on the first screen, so the title and spacing give way. */
+@media(min-width:761px) and (max-height:950px){
+ main .daily-area{padding-top:0;margin-top:0}
+ main .daily-area .daily-nav{margin:0 0 6px}
+ main .daily-area .daily-heading{margin:0 0 12px}
+ main .daily-area .daily-heading .eyebrow{display:none}
+ main .daily-area .daily-heading h1{margin:0;font-size:40px}
+ main .daily-area .daily-screen{padding:20px 32px}
+ main .daily-area .daily-topline{padding-bottom:10px;margin-bottom:12px}
+ main .daily-area .daily-question{font-size:28px;margin-bottom:4px}
+ main .daily-area .daily-screen .clues{gap:8px;margin:14px 0}
+ main .daily-area .daily-screen .clue{padding-block:12px}
+ main .daily-area .daily-screen .clue.locked{padding-block:6px}
+ main .daily-area .clue.locked .clue-num{height:38px}
+}
+/* On a phone the two locked clues are one line each, so the guess box fits under clue one. */
+@media(max-width:760px){
+ main .daily-area .clue.locked>div{display:flex;flex-wrap:wrap;flex:1;align-items:center;justify-content:space-between;gap:2px 10px}
+ main .daily-area .clue.locked{align-items:center;padding-block:6px}
+ main .daily-area .clue.locked p{margin:0}
+ main .daily-area .clue.locked .clue-num{height:32px}
+ main .daily-area .daily-topline{padding-bottom:10px;margin-bottom:12px}
+}
