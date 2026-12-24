@@ -129,3 +129,13 @@ main .result-fold[open]>summary svg{transform:rotate(180deg)}
 main .result-fold[data-folds="true"] .result-fold-body>*{width:100%!important;margin:8px 0 0!important}
 /* A part with nothing to show (no passport yet) gets no expander. */
 main .result-fold:not(:has(>.result-fold-body>*)){display:none}
+
+/* Lobby: ready and start travel together. On phones they ride the bottom edge until their place scrolls into view. */
+main .lobby-bar{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,560px);margin:0 auto 14px}
+main .lobby-bar button.secondary{width:100%;min-height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gz-lime,#c6ff3d) 60%,transparent);background:rgba(255,255,255,.06);font-weight:700}
+main .lobby-bar button.secondary[aria-pressed=true]{background:var(--brand-accent);border-color:var(--brand-accent)}
+@media (max-width:560px){
+ main .screen-lobby .lobby-bar{position:sticky;bottom:0;z-index:20;flex-direction:row;align-items:stretch;gap:8px;width:100%;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border-top:1px solid var(--gz-line,rgba(255,255,255,.14));background:var(--gz-panel-solid,rgba(14,15,26,.97));box-shadow:0 -12px 30px rgba(0,0,0,.4)}
+ main .screen-lobby .lobby-bar>button{flex:1 1 0;min-width:0;width:auto!important;min-height:52px;margin:0!important;padding-inline:10px;font-size:14px;line-height:1.2;white-space:normal}
+ html:has(main .screen-lobby .lobby-bar){scroll-padding-bottom:100px}
+}
