@@ -20,3 +20,14 @@ test('prefix matches rank ahead of substring matches',()=>{
  const rows=[{title:'The Arrival',year:2000,aliases:[]},{title:'Arrival',year:2016,aliases:[]}];
  assert.equal(findTitles(rows,'arrival')[0].title,'Arrival');
 });
+test('typos, later words, years and short titles rank sensibly',()=>{
+ assert.equal(findTitles(catalog,'godfater')[0]?.title,'The Godfather','a one-letter slip still finds it');
+ assert.equal(findTitles(catalog,'intersteller')[0]?.title,'Interstellar');
+ assert.equal(findTitles(catalog,'dark knight')[0].title,'The Dark Knight','"the" is optional and the shortest fit comes first');
+ const indi=findTitles(catalog,'indi').map(row=>row.title);
+ assert.ok(indi.indexOf('Chak De! India')<0||indi.indexOf('Chak De! India')<(indi.indexOf('Finding Nemo')<0?99:indi.indexOf('Finding Nemo')),'a word that starts with it beats letters across words');
+ const titanic=findTitles(catalog,'titanic 1997');
+ assert.equal(titanic[0]?.title,'Titanic');assert.equal(titanic[0]?.year,1997);
+ const rows=[{title:'Up',year:2009,aliases:[]},{title:'Upgrade',year:2018,aliases:[]},{title:'Pop Up',year:2001,aliases:[]}];
+ assert.deepEqual(findTitles(rows,'up').map(row=>row.title),['Up','Upgrade','Pop Up']);
+});
