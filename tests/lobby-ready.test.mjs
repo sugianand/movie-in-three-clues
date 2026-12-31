@@ -20,6 +20,7 @@ assert.throws(()=>act(room,guest.token,{action:'ready',ready:true},12),/lobby or
 
 const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
 const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
-assert.match(page,/aria-label="Lobby readiness"/);assert.match(page,/Ready for the first clue/);\nassert.match(page,/<small aria-live="polite">\\{description\\}<\\/small>/,'Auto Continue countdown updates are announced to assistive technology');
+assert.match(page,/aria-label="Lobby readiness"/);assert.match(page,/Ready for the first clue/);
+assert.match(page,/Everyone is ready\\. The host can continue now\\./,'ready check explains when the room can move on');\nassert.match(page,/<small aria-live="polite">\\{description\\}<\\/small>/,'Auto Continue countdown updates are announced to assistive technology');
 assert.match(page,/players seated/);assert.match(page,/Start game ·/);assert.match(css,/\.lobby-ready\{/);
 console.log('PASS: lobby readiness is visible, player-controlled, and reset by setup changes or match start.');
