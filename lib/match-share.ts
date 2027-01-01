@@ -9,7 +9,7 @@ export function seriesShareStatus(game:ShareMatch){
 export function matchShareText(game:ShareMatch,href:string){
  if(game.status!=='finished'||game.me.spectator)return null;
  const player=game.players.find(p=>p.id===game.me.id);if(!player)return null;
- const current=new URL(href);if(!['http:','https:'].includes(current.protocol))return null;
+ let origin:string;try{const current=new URL(href);if(!['http:','https:'].includes(current.protocol))return null;origin=current.origin;}catch{return null;}
  const lines=['Three Clues · Movie night',`${game.totalRounds} rounds · ${game.matchMode==='teams'?'Team play':'Free-for-all'}`,`My score: ${player.score} points`];
  // Recaps from older backends may be absent: never invent a solve count.
  if(game.recap?.length===game.totalRounds){
@@ -17,7 +17,7 @@ export function matchShareText(game:ShareMatch,href:string){
   lines.push(`Movies solved: ${solved}/${game.totalRounds}`);
  }
  const series=seriesShareStatus(game);if(series)lines.push(series.line);
- lines.push('Think you can beat me?',`${current.origin}/`);
+ lines.push('Think you can beat me?',`${origin}/`);
  return lines.join('\n');
 }
 

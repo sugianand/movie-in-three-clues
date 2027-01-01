@@ -8,6 +8,8 @@ assert.match(text,/3 rounds · Team play/);assert.match(text,/My score: -100 poi
 assert.match(text,/Series champion: 3\/3 wins · 5 matches/);assert.equal(seriesShareStatus(game)?.champion,true);
 for(const secret of ['Private name','Secret film','ABC123','private-token','#secret'])assert(!text.includes(secret));
 assert.equal(matchShareText({...game,status:'playing'},'https://example.com'),null);
+assert.equal(matchShareText(game,'not a valid URL'),null);
+assert.equal(matchShareText(game,'javascript:alert(1)'),null);
 assert.equal(matchShareText({...game,me:{id:'p1',spectator:true}},'https://example.com'),null);
 assert.equal(matchShareText({...game,me:{id:'missing'}},'https://example.com'),null);
 assert(!matchShareText({...game,recap:undefined},'https://example.com').includes('Movies solved'));
