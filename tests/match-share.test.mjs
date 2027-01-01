@@ -23,5 +23,5 @@ assert.equal(await shareMatchResult(text,{share:async()=>{throw Error('blocked')
 assert.equal(await shareMatchResult(text,{copy:async()=>{throw Error('blocked');}},false),'manual');
 assert.equal(await shareMatchResult(text,{}),'manual');
 const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8'),css=readFileSync(new URL('../components/match-share.css',import.meta.url),'utf8');
-assert.match(page,/MatchShare key=\{`\$\{game\.code\}-\$\{game\.roundStarted\}`\}/);assert.match(css,/@media\(max-width:480px\)/);
+assert.match(page,/MatchShare key=\{`\$\{game!?\.code\}-\$\{game!?\.roundStarted\}`\}/);assert.match(css,/@media\(max-width:480px\)/);
 console.log('PASS: match and championship shares include only personal progress with native, copy, and manual paths.');
