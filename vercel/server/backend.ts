@@ -48,9 +48,7 @@ function local(req:Request,body?:string){
 
 /** Forwards a request to the old backend (the behaviour before the move; also the fallback without Turso). */
 export async function forwardLegacy(req:Request,endpoint:Endpoint,body?:string,timeoutMs=15000){
- const origin=req.headers.get('origin');
- const host=req.headers.get('x-forwarded-host')||req.headers.get('host');
- if(origin&&new URL(origin).host!==host)return json({error:'Request origin not allowed.'},403);
+ if(!originAllowed(req))return json({error:'Request origin not allowed.'},403);
  const get=req.method==='GET';
  if(!get&&body===undefined){const read=await readBody(req);if(read instanceof Response)return read;body=read;}
  if(body!==undefined&&body.length>4096)return json({error:'Request too large.'},413);
