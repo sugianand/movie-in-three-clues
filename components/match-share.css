@@ -1,0 +1,7 @@
+.match-share{margin:24px 0;padding:24px 0;border-top:1px solid color-mix(in srgb,var(--foreground) 30%,transparent);display:grid;gap:12px;background:transparent}
+.match-share h2{font-size:1.25rem;margin:0 0 6px}
+.match-share p{margin:0;font-size:14px;line-height:1.5}
+.match-share .invite-actions{display:flex;flex-wrap:wrap;gap:10px}
+.match-share .invite-actions button{min-height:44px}
+.match-share textarea{width:100%;max-width:100%}
+@media(max-width:480px){.match-share .invite-actions{display:grid;grid-template-columns:1fr}.match-share .invite-actions button{width:100%}}
