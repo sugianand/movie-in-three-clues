@@ -179,7 +179,7 @@ export function encoreShareText(progress:EncoreProgress,href:string){
 
 export function encoreOutcomeShareText(outcome:EncoreOutcome,href:string){
  const invite=encoreInviteUrl(outcome.mission,href);if(!invite)return null;
- return ['Three Clues · Friend Encore',outcome.complete?'Challenge cleared.':'Challenge missed — rematch accepted.',outcome.mission.target,'Try the same spoiler-free challenge:',invite].join('\n');
+ return ['Three Clues · Friend Encore',outcome.complete?'Challenge cleared.':'Challenge missed — try again.',outcome.mission.target,'Try the same spoiler-free challenge:',invite].join('\n');
 }
 
 export async function shareEncore(text:string,platform:{share?:(data:{title:string;text:string})=>Promise<void>;copy?:(text:string)=>Promise<void>},native=true,title='Three Clues · My Encore'){
