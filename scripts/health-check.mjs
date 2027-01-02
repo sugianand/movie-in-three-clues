@@ -68,7 +68,7 @@ try{
   }
   await check('Cross-origin request refused','POST','/api/game',{...me,action:'state'},403,()=>true,{Origin:'https://example.com'});
   for(const [i,p] of [...players].reverse().entries())await game(`Leave (player ${players.length-i})`,{...p,action:'leave'},200,d=>d?.left===true||'not left');
-  if(players.length){await game('Room deleted after everyone left',{...me,action:'state'},400,d=>/not found/i.test(d?.error||'')||'room still exists');players.length=0;}
+  if(players.length){const deleted=await game('Room deleted after everyone left',{...me,action:'state'},400,d=>/not found/i.test(d?.error||'')||'room still exists');if(deleted.ok)players.length=0;}
  }
  await check('Daily Premiere state','POST','/api/daily',{action:'state',token:randomUUID()},200,d=>/^\d{4}-\d{2}-\d{2}$/.test(d?.date)&&d?.clues?.length>=1||'no daily');
  for(const board of ['daily','blitz','survival','xp'])
