@@ -72,7 +72,7 @@ assert.equal(challengeResult.activeInvited,false,'the automatically generated ne
 const outcomeText=encoreOutcomeShareText(challengeResult.lastOutcome,'https://example.com/private?room=SECRET&token=PRIVATE#movie');
 assert.equal(outcomeText,'Three Clues · Friend Encore\nChallenge cleared.\nLand 1 first-clue solve.\nTry the same spoiler-free challenge:\nhttps://example.com/?encore=first-clue');
 const missedText=encoreOutcomeShareText({...challengeResult.lastOutcome,complete:false},'https://example.com/private?room=SECRET&token=PRIVATE#movie');
-assert.match(missedText,/Challenge missed — try again\\./,'missed replies invite a retry without implying automatic acceptance');
+assert.match(missedText,/Challenge missed — try again\./,'missed replies invite a retry without implying automatic acceptance');
 for(const secret of ['FRIEND-MATCH','SECRET','PRIVATE','#movie',String(summary.score)])assert(!outcomeText.includes(secret),'friend challenge replies must not expose match, room, identity or score details');
 assert.equal(encoreOutcomeShareText(challengeResult.lastOutcome,'javascript:alert(1)'),null);
 const rateShare=encoreShareText({...shareProgress,active:rate},'https://example.com/private?room=secret');
